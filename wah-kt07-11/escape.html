@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Küchen-Escape</title>
+<style>
+:root{
+  --bg:#f4f6f9; --karte:#ffffff; --text:#1b2430; --gedaempft:#5b6779;
+  --akzent:#1f6b4f; --akzent-hell:#2e9b72; --rand:#d9dfe7;
+  --richtig:#1e7f4f; --falsch:#b3352c; --hinweis:#8a6d1f;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+.huelle{max-width:820px;margin:0 auto;padding:16px 16px 64px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.2rem;margin:.4em 0 .5em}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:18px;margin-bottom:14px}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:10px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;
+       touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.link{background:none;border:none;color:var(--gedaempft);text-decoration:underline;padding:8px}
+.antworten{display:grid;gap:10px;margin:14px 0}
+.antwort{text-align:left;width:100%}
+.antwort.gewaehlt{border:2px solid var(--akzent);background:#e8f3ee}
+.antwort.richtig,.feld.richtig{background:#e6f4ec;border-color:var(--richtig);color:var(--richtig);font-weight:600}
+.antwort.falsch,.feld.falsch{background:#fbeceb;border-color:var(--falsch);color:var(--falsch)}
+.antwort.fehlt{border:2px dashed var(--richtig)}
+.antwort[disabled],.feld[disabled],.rf button[disabled],.reihe-el button[disabled]{opacity:1}
+.reihe-el button[disabled]{color:#c3cad4}
+.leiste{height:8px;background:var(--rand);border-radius:99px;overflow:hidden;margin:10px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.etikett{display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:99px;background:#e8f3ee;color:var(--akzent);font-weight:600}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.halb{background:#fbf4e1;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8c271f}
+.verborgen{display:none !important}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rand);vertical-align:top}
+input[type=text],input[type=password]{font:inherit;min-height:var(--tap);
+  padding:10px;border:1px solid var(--rand);border-radius:10px;width:100%;background:#fff}
+.aussage{font-size:1.15rem;font-weight:600;padding:14px;border-left:5px solid var(--akzent-hell);background:#f6f9f7;border-radius:8px}
+.rf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.rf button{font-weight:600}
+/* Zuordnung: antippen statt ziehen */
+.zuordnung{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.spalte{display:grid;gap:10px;align-content:start}
+.feld{text-align:left;width:100%;position:relative;padding-left:40px;font-size:.98rem}
+.feld .nr{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;
+          display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;background:#bbb}
+.feld.aktiv{border:2px solid var(--akzent);background:#e8f3ee}
+.feld .soll{display:block;font-size:.85rem;font-weight:400;color:var(--richtig)}
+/* Reihenfolge */
+.reihe{display:grid;gap:8px;margin:14px 0}
+.reihe-el{display:flex;align-items:center;gap:8px;border:1px solid var(--rand);border-radius:10px;padding:6px 6px 6px 12px;background:#fff}
+.reihe-el .pos{font-weight:700;color:var(--gedaempft);width:24px}
+.reihe-el .txt{flex:1}
+.reihe-el button{min-width:var(--tap);padding:6px}
+.reihe-el.richtig{border-color:var(--richtig);background:#e6f4ec}
+.reihe-el.falsch{border-color:var(--falsch);background:#fbeceb}
+/* Themenwahl */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{min-height:44px;padding:8px 14px;border-radius:99px;font-size:.95rem}
+.chip.an{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+.block{font-weight:600}
+.block.an{background:#e8f3ee;border:2px solid var(--akzent);color:var(--akzent)}
+/* Eigener Dialog statt confirm() */
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;
+           align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:420px;width:100%}
+@media (max-width:520px){ .zuordnung{gap:6px} .feld{font-size:.9rem;padding-left:36px} }
+@media print{
+  body{background:#fff;font-size:12pt}
+  button,.nicht-drucken{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+
+/* Fallkarte */
+.fall{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1px solid #f2d68a;border-radius:10px;padding:10px 12px;margin:10px 0}
+.fall-icon{font-size:1.6rem;line-height:1}
+/* Lückentext */
+.lueckentext{line-height:2.4;font-size:1.05rem}
+.luecke{min-height:38px;padding:2px 10px;margin:0 2px;border:2px dashed #9aa7b8;background:#f6f8fb;border-radius:8px;font-weight:600}
+.luecke.aktiv{border-color:var(--akzent);background:#e8f3ee}
+.luecke.voll{border-style:solid}
+.luecke.richtig{border-color:var(--richtig);background:#e6f4ec;color:var(--richtig)}
+.luecke.falsch{border-color:var(--falsch);background:#fbeceb;color:var(--falsch)}
+.luecke .soll{color:var(--richtig);font-weight:400}
+.wortbank{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip.wort[disabled]{opacity:.35}
+/* Schnellsortierer */
+.sortierkarte{font-size:1.25rem;font-weight:700;text-align:center;padding:26px 16px;border:2px solid var(--rand);border-radius:14px;background:#fff;margin:10px 0;transition:background .2s}
+.sortierkarte.richtig{background:#e6f4ec;border-color:var(--richtig);color:var(--richtig)}
+.sortierkarte.falsch{background:#fbeceb;border-color:var(--falsch);color:var(--falsch);font-size:1.05rem}
+.sortierkarte.erledigt{font-size:1.05rem}
+.sortierknoepfe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sortierknoepfe button{min-height:60px;font-weight:700}
+/* Schätzfrage */
+.schaetzer{display:flex;align-items:center;gap:10px;margin:16px 0 4px}
+.schaetzer input[type=range]{flex:1;height:36px}
+.schaetzer button{min-width:var(--tap);font-size:1.3rem}
+.schaetzwert{display:block;text-align:center;font-size:1.6rem;font-weight:700;color:var(--akzent)}
+
+body.escape{background:#1b1f2a;color:#eef1f6}
+body.escape .karte{color:var(--text)}
+.esc-kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.esc-uhr{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;color:#ffd257}
+.tueren{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tuer{min-height:170px;border-radius:16px;border:3px solid #3a4560;background:linear-gradient(160deg,#2b3448,#20283a);color:#eef1f6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:1rem;text-align:center;padding:12px}
+.tuer .ico{font-size:2.6rem}
+.tuer.offen{border-color:#7bd88f;background:linear-gradient(160deg,#21452f,#1a3324)}
+.tuer.gesperrt{opacity:.45}
+.code{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.code span{width:42px;height:52px;border-radius:8px;background:#0f1320;border:2px solid #3a4560;display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;font-weight:800;color:#ffd257;font-variant-numeric:tabular-nums}
+.code span.leer{color:#55607a}
+.ziffernblock{display:grid;grid-template-columns:repeat(3,80px);gap:8px;justify-content:center;margin:10px 0}
+.ziffernblock button{min-height:64px;font-size:1.5rem;font-weight:700}
+.geschichte{background:#262c3b;border-radius:12px;padding:14px;line-height:1.6}
+.strafe{color:#ff8a7a;font-weight:700}
+</style>
+</head>
+<body class="escape">
+<div id="app"></div>
+<script>
+const DATEN = {
+"titel": "KT 7–11: Jeans, Wirtschaft & Grundteige",
+"untertitel": "3. Oberstufe Real · 1. Semester (HS26)",
+"icon": "👖",
+"speicher": "wah_kt711",
+"lehrerPin": "2604",
+"blockseite": true,
+"bloecke": {
+"7": "KT 7",
+"8": "KT 8",
+"9": "KT 9",
+"10": "KT 10",
+"11": "KT 11"
+},
+"themen": {
+"jeansweg": {
+"name": "Weg der Jeans",
+"kt": "KT 7, 8",
+"pruefung": [
+7,
+8
+]
+},
+"wertschoepfung": {
+"name": "Wertschöpfung",
+"kt": "KT 7, 8",
+"pruefung": [
+7,
+8
+]
+},
+"lohn": {
+"name": "Brutto- und Nettolohn",
+"kt": "KT 7, 8",
+"pruefung": [
+7,
+8
+]
+},
+"marke": {
+"name": "Markenjeans",
+"kt": "KT 7, 8",
+"pruefung": [
+7,
+8
+]
+},
+"nachhaltig": {
+"name": "Nachhaltig produzieren",
+"kt": "KT 9",
+"pruefung": [
+9
+]
+},
+"greenwashing": {
+"name": "Green- und Bluewashing",
+"kt": "KT 9",
+"pruefung": [
+9
+]
+},
+"faktoren": {
+"name": "Produktionsfaktoren",
+"kt": "KT 10",
+"pruefung": [
+10
+]
+},
+"gerieben": {
+"name": "Geriebener Teig",
+"kt": "KT 8, 11",
+"pruefung": [
+8,
+11
+]
+},
+"geruehrt": {
+"name": "Gerührter Teig",
+"kt": "KT 8, 11",
+"pruefung": [
+8,
+11
+]
+},
+"hefeteig": {
+"name": "Zusatz: Hefeteig (Pide)",
+"kt": "KT 11",
+"pruefung": [
+11
+]
+},
+"frittieren": {
+"name": "Zusatz: Frittieren (Apfelküchlein)",
+"kt": "KT 11",
+"pruefung": [
+11
+]
+}
+},
+"aufgaben": [
+{
+"thema": "jeansweg",
+"typ": "reihe",
+"frage": "Die vier Phasen im Lebensweg eines Produkts: Bring sie in die richtige Reihenfolge.",
+"elemente": [
+"Produktion",
+"Handel",
+"Gebrauch",
+"Entsorgung"
+],
+"erklaerung": "Produktion (Rohstoff gewinnen, verarbeiten) – Handel (Transport, Lager, Verkauf) – Gebrauch – Entsorgung."
+},
+{
+"thema": "jeansweg",
+"typ": "reihe",
+"frage": "Bring die Stationen der Jeans in die richtige Reihenfolge.",
+"elemente": [
+"Baumwolle wird angebaut",
+"Baumwolle wird geerntet",
+"Baumwolle wird zu Garn gesponnen",
+"Aus dem Garn wird Stoff gewoben",
+"Der Stoff wird zu Jeans genäht",
+"Die Jeans wird nach Europa transportiert",
+"Die Jeans wird im Laden verkauft"
+],
+"erklaerung": "Dieser Weg heisst Produktionsprozess. Eine Jeans legt oft Zehntausende Kilometer zurück."
+},
+{
+"thema": "jeansweg",
+"typ": "zuordnung",
+"frage": "In welche Phase gehört die Station?",
+"paare": [
+[
+"Stoff wird blau gefärbt",
+"Produktion"
+],
+[
+"Jeans wird im Onlineshop verkauft",
+"Handel"
+],
+[
+"Du trägst die Jeans zur Schule",
+"Gebrauch"
+],
+[
+"Aus alten Jeans werden Putzlappen",
+"Entsorgung"
+]
+],
+"erklaerung": "Auch Secondhand und Kleidersammlung gehören zur Entsorgung (Wiederverwertung)."
+},
+{
+"thema": "jeansweg",
+"typ": "zuordnung",
+"frage": "Gebrauch oder Verbrauch?",
+"paare": [
+[
+"Schokolade",
+"Verbrauch"
+],
+[
+"Velo",
+"Gebrauch"
+],
+[
+"Shampoo",
+"Verbrauch"
+],
+[
+"Handy",
+"Gebrauch"
+]
+],
+"erklaerung": "Verbrauch: einmal benutzt, danach weg. Gebrauch: viele Male benutzt (z.B. Jeans)."
+},
+{
+"thema": "jeansweg",
+"typ": "mc",
+"frage": "Wie viel Wasser braucht es ungefähr für eine einzige Jeans?",
+"antworten": [
+"Rund 8000 Liter",
+"Rund 80 Liter",
+"Rund 800 Liter",
+"Rund 80 000 Liter"
+],
+"richtig": 0,
+"erklaerung": "Das entspricht etwa 160 Duschgängen."
+},
+{
+"thema": "jeansweg",
+"typ": "kurz",
+"frage": "Warum wird eine Jeans in vielen verschiedenen Ländern hergestellt? Nenne einen Grund.",
+"stichworte": [
+[
+"lohn",
+"billig",
+"guenstig",
+"kosten"
+],
+[
+"klima",
+"warm",
+"waechst"
+],
+[
+"wissen",
+"maschine",
+"spezial",
+"fachkraft"
+],
+[
+"transport"
+]
+],
+"mindestens": 1,
+"loesung": "Z.B. tiefe Löhne in manchen Ländern, Baumwolle wächst nur in warmen Ländern, spezielles Wissen/Maschinen, billiger Transport."
+},
+{
+"thema": "wertschoepfung",
+"typ": "zuordnung",
+"frage": "So verteilt sich der Preis einer Jeans:",
+"paare": [
+[
+"Einzelhandel",
+"50 %"
+],
+[
+"Jeansfirma (Marke)",
+"25 %"
+],
+[
+"Material",
+"13 %"
+],
+[
+"Transport und Zoll",
+"11 %"
+],
+[
+"Arbeiterinnen und Arbeiter",
+"1 %"
+]
+],
+"erklaerung": "Für den Lohn aller Arbeiterinnen und Arbeiter bleibt nur rund 1 %."
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Eine Jeans kostet CHF 90.-. Wie viel erhalten alle Arbeiterinnen und Arbeiter zusammen?",
+"antworten": [
+"CHF 0.90",
+"CHF 9.00",
+"CHF 45.00",
+"CHF 22.50"
+],
+"richtig": 0,
+"erklaerung": "1 % von 90 Franken = 90 Rappen."
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Eine Jeans kostet CHF 70.-. Wie viel erhält der Einzelhandel?",
+"antworten": [
+"CHF 35.00",
+"CHF 17.50",
+"CHF 7.70",
+"CHF 0.70"
+],
+"richtig": 0,
+"erklaerung": "50 % von 70 Franken = 35 Franken."
+},
+{
+"thema": "lohn",
+"typ": "kurz",
+"frage": "Was ist der Unterschied zwischen Brutto- und Nettolohn? (1 Satz)",
+"stichworte": [
+[
+"abzug",
+"abgezogen",
+"ahv",
+"sozial",
+"konto",
+"ausbezahlt",
+"vor",
+"nach"
+]
+],
+"mindestens": 1,
+"loesung": "Bruttolohn = Lohn vor den Abzügen (AHV, IV, EO, ALV …), Nettolohn = Lohn, der tatsächlich aufs Konto kommt."
+},
+{
+"thema": "lohn",
+"typ": "mc",
+"frage": "Was ist der Nettolohn?",
+"antworten": [
+"Der Lohn nach den Abzügen",
+"Der Lohn vor den Abzügen",
+"Das Trinkgeld",
+"Der 13. Monatslohn"
+],
+"richtig": 0,
+"erklaerung": "Vom Bruttolohn werden Sozialabgaben abgezogen; ausbezahlt wird der Nettolohn."
+},
+{
+"thema": "wertschoepfung",
+"typ": "kurz",
+"frage": "Was bedeutet «Wertschöpfung»? (1 Satz)",
+"stichworte": [
+[
+"mehrwert",
+"wert",
+"leistung"
+]
+],
+"mindestens": 1,
+"loesung": "Jedes Unternehmen im Produktionsprozess schafft einen Mehrwert. Alle diese Leistungen zusammen nennt man Wertschöpfung."
+},
+{
+"thema": "marke",
+"typ": "kurz",
+"frage": "Warum ist eine Markenjeans viel teurer als eine No-Name-Jeans? Nenne einen Grund.",
+"stichworte": [
+[
+"marketing",
+"werbung",
+"sponsoring",
+"image",
+"marke",
+"design",
+"gewinn",
+"marge",
+"laden"
+]
+],
+"mindestens": 1,
+"loesung": "Die Markenfirma braucht viel Geld für Marketing, Design und Gewinn; auch der Laden verlangt mehr. Material und Löhne sind oft fast gleich."
+},
+{
+"thema": "nachhaltig",
+"typ": "zuordnung",
+"frage": "Sozial, ökologisch oder wirtschaftlich?",
+"paare": [
+[
+"Funktionierende Notausgänge in der Fabrik",
+"sozial"
+],
+[
+"Färbewasser wird gereinigt und wiederverwendet",
+"ökologisch"
+],
+[
+"Geld für schlechte Jahre zurücklegen",
+"wirtschaftlich"
+],
+[
+"Baumwolle ohne Pestizide",
+"ökologisch"
+],
+[
+"Der Betrieb bildet Lernende aus",
+"sozial"
+],
+[
+"Mehrere Lieferanten statt nur einer",
+"wirtschaftlich"
+]
+],
+"erklaerung": "Ein nachhaltiges Unternehmen hält alle drei Bereiche im Gleichgewicht."
+},
+{
+"thema": "nachhaltig",
+"typ": "mc",
+"frage": "Faire Löhne für Näherinnen sind ein …",
+"antworten": [
+"sozialer Aspekt",
+"ökologischer Aspekt",
+"wirtschaftlicher Aspekt",
+"technischer Aspekt"
+],
+"richtig": 0,
+"erklaerung": "Sozial = wie das Unternehmen mit Menschen umgeht."
+},
+{
+"thema": "nachhaltig",
+"typ": "kurz",
+"frage": "Erkläre einen Zielkonflikt, den eine Jeansfirma hat.",
+"stichworte": [
+[
+"teurer",
+"preis",
+"kosten",
+"gewinn"
+],
+[
+"bio",
+"oeko",
+"lohn",
+"umwelt",
+"fair"
+]
+],
+"mindestens": 2,
+"loesung": "Z.B.: Bio-Baumwolle (ökologisch) macht die Jeans teurer, die Kundschaft will aber einen tiefen Preis (wirtschaftlich). Oder: höhere Löhne senken den Gewinn."
+},
+{
+"thema": "greenwashing",
+"typ": "mc",
+"frage": "Was ist «Greenwashing»?",
+"antworten": [
+"Ein Unternehmen stellt sich umweltfreundlicher dar, als es ist",
+"Kleider werden besonders umweltfreundlich gewaschen",
+"Ein Unternehmen pflanzt Bäume",
+"Ein grünes Label für Bio-Baumwolle"
+],
+"richtig": 0,
+"erklaerung": "Mit schönen Aussagen werden Missstände vertuscht. Bluewashing ist dasselbe bei sozialen Themen (z.B. Fairness)."
+},
+{
+"thema": "nachhaltig",
+"typ": "kurz",
+"frage": "Was kannst DU für nachhaltigere Kleidung tun? Nenne zwei Dinge.",
+"stichworte": [
+[
+"laenger",
+"flick",
+"reparier"
+],
+[
+"secondhand",
+"second hand",
+"brocki",
+"gebraucht"
+],
+[
+"30 grad",
+"kalt wasch",
+"weniger wasch"
+],
+[
+"label",
+"gots",
+"fairtrade"
+],
+[
+"weniger kaufen",
+"weniger",
+"bessere"
+],
+[
+"nachfrag",
+"informier"
+]
+],
+"mindestens": 2,
+"loesung": "Z.B. Kleider länger tragen und flicken, Secondhand kaufen, bei 30 Grad waschen, auf Labels achten (GOTS, Fairtrade), weniger und bessere Kleider kaufen."
+},
+{
+"thema": "faktoren",
+"typ": "kurz",
+"frage": "Nenne die vier Produktionsfaktoren.",
+"stichworte": [
+[
+"arbeit"
+],
+[
+"wissen"
+],
+[
+"kapital"
+],
+[
+"boden"
+]
+],
+"mindestens": 4,
+"loesung": "Arbeit, Wissen, Kapital und Boden."
+},
+{
+"thema": "faktoren",
+"typ": "zuordnung",
+"frage": "Welcher Produktionsfaktor ist es?",
+"paare": [
+[
+"Die Bäckerin hat eine Lehre abgeschlossen",
+"Wissen"
+],
+[
+"Ladenlokal an der Hauptstrasse",
+"Boden"
+],
+[
+"Kredit für den neuen Backofen",
+"Kapital"
+],
+[
+"Drei Angestellte in der Backstube",
+"Arbeit"
+]
+],
+"erklaerung": "Es braucht immer alle vier Faktoren – je nach Produkt mehr vom einen oder anderen."
+},
+{
+"thema": "faktoren",
+"typ": "zuordnung",
+"frage": "Welcher Produktionsfaktor ist es (Bäckerei)?",
+"paare": [
+[
+"Der Backofen",
+"Kapital"
+],
+[
+"Das Rezept für den Zopf",
+"Wissen"
+],
+[
+"Der Bäcker, der um 3 Uhr Teig knetet",
+"Arbeit"
+],
+[
+"Mehl und Strom",
+"Boden"
+]
+],
+"erklaerung": "Zum Boden gehören auch Rohstoffe und Energie."
+},
+{
+"thema": "faktoren",
+"typ": "kurz",
+"frage": "Warum werden Jeans selten in der Schweiz genäht?",
+"stichworte": [
+[
+"lohn",
+"arbeitskost",
+"teuer",
+"kosten",
+"60"
+]
+],
+"mindestens": 1,
+"loesung": "Nähen braucht viel Arbeit. Eine Arbeitsstunde kostet in der Schweiz rund CHF 60, in Bulgarien rund EUR 5 – dort ist die Produktion viel günstiger."
+},
+{
+"thema": "faktoren",
+"typ": "mc",
+"frage": "Ein Coiffeursalon braucht vor allem …",
+"antworten": [
+"Arbeit und Wissen",
+"Kapital und Boden",
+"Nur Boden",
+"Nur Kapital"
+],
+"richtig": 0,
+"erklaerung": "Die Dienstleistung entsteht durch die Person. Eine Autofabrik braucht dagegen viel Kapital und Boden."
+},
+{
+"thema": "faktoren",
+"typ": "mc",
+"frage": "Wenn die Preise über die Zeit steigen, nennt man das …",
+"antworten": [
+"Inflation",
+"Wertschöpfung",
+"Import",
+"Rabatt"
+],
+"richtig": 0,
+"erklaerung": "Für dasselbe Geld bekommst du weniger (Wissens-Bite 16)."
+},
+{
+"thema": "gerieben",
+"typ": "mc",
+"frage": "Wie muss die Butter beim geriebenen Teig sein?",
+"antworten": [
+"Kalt",
+"Weich",
+"Geschmolzen",
+"Das ist egal"
+],
+"richtig": 0,
+"erklaerung": "Kalte Butter: So bleiben die Butterkrümel erhalten und der Teig wird mürb."
+},
+{
+"thema": "gerieben",
+"typ": "kurz",
+"frage": "Warum darf man geriebenen Teig nicht kneten?",
+"stichworte": [
+[
+"zaeh",
+"hart",
+"kleber",
+"nicht muerb",
+"elastisch"
+]
+],
+"mindestens": 1,
+"loesung": "Sonst entwickelt sich der Kleber im Mehl und der Teig wird zäh statt mürb."
+},
+{
+"thema": "gerieben",
+"typ": "kurz",
+"frage": "Die Apfelwähe hat einen harten, zähen Boden. Was ist schiefgegangen?",
+"stichworte": [
+[
+"geknetet",
+"kneten",
+"zu warm",
+"warm",
+"weich"
+]
+],
+"mindestens": 1,
+"loesung": "Der Teig wurde zu stark geknetet oder die Butter war zu warm."
+},
+{
+"thema": "gerieben",
+"typ": "rf",
+"aussage": "Der Wähenteig wird vor dem Belegen kühl gestellt.",
+"stimmt": true,
+"erklaerung": "Richtig. Am schnellsten geht es, wenn er schon ausgewallt in der Form liegt (TT S. 57)."
+},
+{
+"thema": "gerieben",
+"typ": "mc",
+"frage": "Wie sieht es aus, wenn Butter und Mehl richtig verrieben sind?",
+"antworten": [
+"Gleichmässig krümelig, wie Reibkäse",
+"Glatt und glänzend",
+"Flüssig wie Milch",
+"Hell und schaumig"
+],
+"richtig": 0,
+"erklaerung": "Dann erst kommt das Wasser dazu und der Teig wird nur zusammengefügt."
+},
+{
+"thema": "gerieben",
+"typ": "kurz",
+"frage": "Nenne zwei Gerichte mit geriebenem Teig.",
+"stichworte": [
+[
+"waehe"
+],
+[
+"kuchenboden",
+"kuchen"
+],
+[
+"pastete"
+],
+[
+"quiche"
+],
+[
+"muerbeteig",
+"guetzli",
+"spitzbueb"
+]
+],
+"mindestens": 2,
+"loesung": "Z.B. Apfelwähe, Käsewähe, Kuchenboden, Pastete."
+},
+{
+"thema": "geruehrt",
+"typ": "reihe",
+"frage": "Gerührter Teig: Bring die vier Schritte in die richtige Reihenfolge.",
+"elemente": [
+"Weiche Butter, Zucker, Eier, Mehl und Backpulver bereitstellen",
+"Butter und Zucker hell und schaumig rühren",
+"Eier einzeln darunterrühren",
+"Mehl und Backpulver dazusieben, nur kurz darunterrühren"
+],
+"erklaerung": "Je länger die Masse vor dem Mehl gerührt wird, desto besser gelingt der Kuchen."
+},
+{
+"thema": "geruehrt",
+"typ": "kurz",
+"frage": "Warum rührt man Butter und Zucker hell und schaumig?",
+"stichworte": [
+[
+"luft"
+],
+[
+"locker",
+"luftig",
+"aufgeh"
+]
+],
+"mindestens": 1,
+"loesung": "Damit die Masse Luft aufnimmt – so wird der Teig locker und luftig."
+},
+{
+"thema": "geruehrt",
+"typ": "mc",
+"frage": "Wie muss die Butter beim gerührten Teig sein?",
+"antworten": [
+"Weich",
+"Kalt",
+"Geschmolzen",
+"Gefroren"
+],
+"richtig": 0,
+"erklaerung": "Nur weiche Butter lässt sich schaumig rühren."
+},
+{
+"thema": "geruehrt",
+"typ": "mc",
+"frage": "Was lockert den gerührten Teig?",
+"antworten": [
+"Backpulver und Luft",
+"Hefe",
+"Salz",
+"Wasser"
+],
+"richtig": 0,
+"erklaerung": "Backpulver lockert den Teig, er geht beim Backen besser auf."
+},
+{
+"thema": "geruehrt",
+"typ": "rf",
+"aussage": "Eine Cakeform füllt man ganz bis an den Rand.",
+"stimmt": false,
+"erklaerung": "Nur zu drei Vierteln füllen, weil der Teig beim Backen aufgeht (TT S. 57)."
+},
+{
+"thema": "geruehrt",
+"typ": "zuordnung",
+"frage": "Wann kommen die Zutaten in den gerührten Teig?",
+"paare": [
+[
+"Kakaopulver, geriebene Mandeln",
+"vor dem Mehl unterrühren"
+],
+[
+"Schokoladewürfeli, ganze Nüsse",
+"erst nach dem Mehl beigeben"
+]
+],
+"erklaerung": "Feine Zutaten vor dem Mehl, grobe Zutaten danach."
+},
+{
+"thema": "geruehrt",
+"typ": "kurz",
+"frage": "Warum muss die Masse beim gerührten Teig rasch gebacken werden?",
+"stichworte": [
+[
+"backpulver",
+"wirkung",
+"laesst nach",
+"aufgeh"
+]
+],
+"mindestens": 1,
+"loesung": "Damit die Wirkung des Backpulvers nicht nachlässt (TT S. 57)."
+},
+{
+"thema": "geruehrt",
+"typ": "kurz",
+"frage": "Nenne zwei Gerichte mit gerührtem Teig.",
+"stichworte": [
+[
+"cake"
+],
+[
+"muffin"
+],
+[
+"cupcake"
+],
+[
+"kuchen",
+"gleichschwer"
+],
+[
+"guetzli",
+"cookie"
+]
+],
+"mindestens": 2,
+"loesung": "Z.B. Cake, Muffins, Cupcakes, Gleichschwer-Kuchen."
+},
+{
+"thema": "hefeteig",
+"typ": "mc",
+"frage": "Wie warm muss die Flüssigkeit für den Hefeteig sein?",
+"antworten": [
+"Lauwarm",
+"Kochend heiss",
+"Eiskalt",
+"Das ist egal"
+],
+"richtig": 0,
+"erklaerung": "Lauwarm, nicht heiss – sonst stirbt die Hefe ab."
+},
+{
+"thema": "hefeteig",
+"typ": "mc",
+"frage": "Bei welcher Wärme geht ein Hefeteig am besten auf?",
+"antworten": [
+"Bis etwa 35 °C",
+"Bei 0 °C",
+"Bei 100 °C",
+"Bei 200 °C"
+],
+"richtig": 0,
+"erklaerung": "Zugedeckt an der Wärme (maximal 35 °C) gehen lassen. Wärme beschleunigt die Hefegärung (TT S. 56)."
+},
+{
+"thema": "hefeteig",
+"typ": "kurz",
+"frage": "Wie lange knetest du den Hefeteig? Woran erkennst du, dass es genug ist?",
+"stichworte": [
+[
+"glatt"
+],
+[
+"geschmeidig",
+"elastisch"
+],
+[
+"blaeschen",
+"blasen"
+]
+],
+"mindestens": 1,
+"loesung": "Kneten, bis der Teig glatt und geschmeidig ist und der Schnitt Bläschen aufweist (TT S. 56)."
+},
+{
+"thema": "hefeteig",
+"typ": "kurz",
+"frage": "Wie lange lässt du den Hefeteig aufgehen?",
+"stichworte": [
+[
+"doppelt",
+"doppel",
+"zweimal",
+"2 mal",
+"2x"
+]
+],
+"mindestens": 1,
+"loesung": "Zugedeckt an der Wärme ruhen lassen, bis er ums Doppelte aufgegangen ist."
+},
+{
+"thema": "hefeteig",
+"typ": "kurz",
+"frage": "Der Hefeteig ist nach einer Stunde nicht aufgegangen. Was könnte die Ursache sein?",
+"stichworte": [
+[
+"heiss",
+"hitze",
+"abgetoetet",
+"tot",
+"gestorben"
+],
+[
+"kalt",
+"kaelte"
+]
+],
+"mindestens": 1,
+"loesung": "Die Flüssigkeit war zu heiss und hat die Hefe abgetötet – oder der Teig stand zu kalt."
+},
+{
+"thema": "hefeteig",
+"typ": "multi",
+"frage": "Welche Gerichte macht man mit Hefeteig?",
+"antworten": [
+"Pizza",
+"Zopf",
+"Pide",
+"Hefeschnecken",
+"Muffins",
+"Apfelwähe"
+],
+"richtig": [
+0,
+1,
+2,
+3
+],
+"erklaerung": "Muffins sind aus gerührtem Teig, die Apfelwähe aus geriebenem Teig."
+},
+{
+"thema": "hefeteig",
+"typ": "mc",
+"frage": "Wodurch wird der Hefeteig gelockert?",
+"antworten": [
+"Durch die Hefe",
+"Durch Backpulver",
+"Durch kalte Butter",
+"Gar nicht"
+],
+"richtig": 0,
+"erklaerung": "Hefeteig ist fest und elastisch, die Lockerung kommt von der Hefe."
+},
+{
+"thema": "jeansweg",
+"typ": "luecke",
+"frage": "Zusammenfassung 3.1: Ergänze die Lücken (Alltagsstark S. 56–57).",
+"text": "Eine Jeans durchläuft vier Phasen: [Produktion], Handel, Gebrauch und [Entsorgung]. Die Baumwolle kommt zum Beispiel aus [Indien], genäht wird oft in Asien. Ein Produkt, das man nur einmal benutzt (z.B. Schokolade), wird [verbraucht]. Eine Jeans trägt man viele Male: Sie wird [gebraucht].",
+"ablenker": [
+"Werbung",
+"Schweiz",
+"gekauft"
+],
+"erklaerung": "Aus der Zusammenfassung Kapitel 3 (KT 11)."
+},
+{
+"thema": "wertschoepfung",
+"typ": "luecke",
+"frage": "Zusammenfassung 3.2: Ergänze die Lücken (Alltagsstark S. 60–63).",
+"text": "Jedes Unternehmen im Produktionsprozess schafft einen [Mehrwert]. Alle diese Leistungen zusammen nennt man [Wertschöpfung]. Vom Preis einer Jeans erhält der Einzelhandel rund [50 %], die Arbeiterinnen und Arbeiter nur rund [1 %]. Vom [Bruttolohn] werden AHV, IV, EO und ALV abgezogen; ausbezahlt wird der Nettolohn.",
+"ablenker": [
+"25 %",
+"Gewinn",
+"Nettolohn"
+],
+"erklaerung": "Aus der Zusammenfassung Kapitel 3 (KT 11)."
+},
+{
+"thema": "faktoren",
+"typ": "luecke",
+"frage": "Zusammenfassung 3.5: Ergänze die vier Produktionsfaktoren (Alltagsstark S. 74–76).",
+"text": "[Arbeit] sind die Angestellten, [Wissen] ist Können und Erfahrung, [Kapital] sind Geld, Maschinen und Gebäude, [Boden] sind Fläche, Rohstoffe und Energie.",
+"ablenker": [
+"Werbung",
+"Handel"
+],
+"erklaerung": "Darum werden Jeans meist dort hergestellt, wo die Arbeitskosten tief sind."
+},
+{
+"thema": "nachhaltig",
+"typ": "sortieren",
+"frage": "Sozial, ökologisch oder wirtschaftlich? (REP-Blatt)",
+"kategorien": [
+"sozial",
+"ökologisch",
+"wirtschaftlich"
+],
+"elemente": [
+[
+"Lohn, von dem die Näherinnen leben können",
+"sozial"
+],
+[
+"Färben mit weniger Wasser und ohne Gift",
+"ökologisch"
+],
+[
+"So viele Jeans verkaufen, dass die Firma Gewinn macht",
+"wirtschaftlich"
+],
+[
+"Papier- statt Plastiktaschen im Laden",
+"ökologisch"
+],
+[
+"Flexible Arbeitszeiten",
+"sozial"
+],
+[
+"Geld für neue Maschinen zur Seite legen",
+"wirtschaftlich"
+]
+],
+"erklaerung": "Ein nachhaltiges Unternehmen hält alle drei Bereiche im Gleichgewicht."
+},
+{
+"thema": "jeansweg",
+"typ": "sortieren",
+"frage": "Gebrauch oder Verbrauch?",
+"kategorien": [
+"Gebrauch",
+"Verbrauch"
+],
+"elemente": [
+[
+"Schokolade",
+"Verbrauch"
+],
+[
+"Velo",
+"Gebrauch"
+],
+[
+"Shampoo",
+"Verbrauch"
+],
+[
+"Jeans",
+"Gebrauch"
+],
+[
+"Brot",
+"Verbrauch"
+],
+[
+"Handy",
+"Gebrauch"
+]
+],
+"erklaerung": "Verbrauch: einmalig, danach weg. Gebrauch: mehrmals benutzt."
+},
+{
+"thema": "wertschoepfung",
+"typ": "schaetzen",
+"frage": "Eine Jeans kostet CHF 120.-. Wie viel Franken bekommen alle Arbeiterinnen und Arbeiter zusammen (1 %)?",
+"min": 0,
+"max": 30,
+"schritt": 0.1,
+"richtig": 1.2,
+"toleranz": 0.2,
+"einheit": "Franken",
+"erklaerung": "1 % von 120 Franken = CHF 1.20."
+},
+{
+"thema": "jeansweg",
+"typ": "schaetzen",
+"frage": "Wie viele Kilometer legt eine typische Jeans bis zu dir zurück?",
+"min": 0,
+"max": 100000,
+"schritt": 1000,
+"richtig": 50000,
+"toleranz": 10000,
+"einheit": "km",
+"erklaerung": "Bis zu 50 000 km – über mehrere Kontinente (AB 8)."
+},
+{
+"thema": "marke",
+"typ": "mc",
+"frage": "Zwei Jeans aus derselben Fabrik: die Markenjeans kostet CHF 150.-, die No-Name-Jeans CHF 50.-. Verdient die Näherin bei der Markenjeans mehr?",
+"antworten": [
+"Nein, ihr Lohn ist fast gleich – der Mehrpreis geht vor allem an Marke und Handel",
+"Ja, dreimal so viel",
+"Ja, sie bekommt die Hälfte vom Mehrpreis",
+"Das hängt vom Wetter ab"
+],
+"richtig": 0,
+"erklaerung": "Marketing, Design, Gewinn und die Marge der Läden machen den Unterschied, nicht die Löhne.",
+"situation": "Im Laden hängen zwei Jeans aus derselben Fabrik: eine Markenjeans für CHF 150.- und eine No-Name-Jeans für CHF 50.-.",
+"icon": "👖"
+},
+{
+"thema": "faktoren",
+"typ": "kurz",
+"frage": "Du organisierst ein Fest für 30 Leute. Was brauchst du als «Kapital»?",
+"stichworte": [
+[
+"geld",
+"essen",
+"getraenk",
+"deko",
+"miete",
+"anlage",
+"lautsprecher"
+]
+],
+"mindestens": 1,
+"loesung": "Geld für Essen, Getränke, Dekoration, Miete der Musikanlage.",
+"erklaerung": "",
+"situation": "Du organisierst ein Fest für 30 Leute.",
+"icon": "🎉"
+},
+{
+"thema": "geruehrt",
+"typ": "sortieren",
+"frage": "Geriebener oder gerührter Teig?",
+"kategorien": [
+"geriebener Teig",
+"gerührter Teig"
+],
+"elemente": [
+[
+"Kalte Butter",
+"geriebener Teig"
+],
+[
+"Weiche Butter",
+"gerührter Teig"
+],
+[
+"Backpulver lockert",
+"gerührter Teig"
+],
+[
+"Nicht kneten, kühl stellen",
+"geriebener Teig"
+],
+[
+"Apfelwähe",
+"geriebener Teig"
+],
+[
+"Muffins",
+"gerührter Teig"
+],
+[
+"Butter und Zucker schaumig rühren",
+"gerührter Teig"
+],
+[
+"Krümelig wie Reibkäse",
+"geriebener Teig"
+]
+],
+"erklaerung": "Kalt beim geriebenen, weich beim gerührten Teig."
+},
+{
+"thema": "jeansweg",
+"typ": "sortieren",
+"frage": "In welche Phase gehört die Station?",
+"kategorien": [
+"Produktion",
+"Handel",
+"Gebrauch",
+"Entsorgung"
+],
+"elemente": [
+[
+"Baumwolle wird in Indien geerntet",
+"Produktion"
+],
+[
+"Stoff wird blau gefärbt",
+"Produktion"
+],
+[
+"Jeans wird im Onlineshop verkauft",
+"Handel"
+],
+[
+"Container fährt nach Europa",
+"Handel"
+],
+[
+"Du trägst die Jeans zur Schule",
+"Gebrauch"
+],
+[
+"Du flickst ein Loch im Knie",
+"Gebrauch"
+],
+[
+"Jeans kommt in die Altkleidersammlung",
+"Entsorgung"
+],
+[
+"Aus alten Jeans werden Putzlappen",
+"Entsorgung"
+]
+],
+"erklaerung": "AB 8, Info 1: Produktion – Handel – Gebrauch – Entsorgung (Alltagsstark S. 56-57)."
+},
+{
+"thema": "jeansweg",
+"typ": "mc",
+"frage": "Schokolade isst du einmal, dann ist sie weg. Eine Jeans trägst du viele Male. Welche Aussage stimmt?",
+"antworten": [
+"Schokolade wird verbraucht, die Jeans wird gebraucht",
+"Schokolade wird gebraucht, die Jeans wird verbraucht",
+"Beide werden verbraucht",
+"Beide werden gebraucht"
+],
+"richtig": 0,
+"erklaerung": "Verbrauch = einmal benutzt, danach weg. Gebrauch = viele Male benutzt (Alltagsstark S. 57)."
+},
+{
+"thema": "jeansweg",
+"typ": "schaetzen",
+"frage": "Eine Jeans braucht rund 8000 Liter Wasser. Ein Duschgang braucht rund 50 Liter. Wie vielen Duschgängen entspricht eine Jeans?",
+"min": 0,
+"max": 400,
+"schritt": 10,
+"richtig": 160,
+"toleranz": 10,
+"einheit": "Duschgänge",
+"erklaerung": "8000 ÷ 50 = 160 Duschgänge – mehr als fünf Monate lang jeden Tag duschen (AB 8, Aufgabe 5)."
+},
+{
+"thema": "jeansweg",
+"typ": "multi",
+"frage": "Warum wird eine Jeans in vielen Ländern hergestellt? Wähle alle richtigen Gründe.",
+"antworten": [
+"Die Löhne sind nicht überall gleich hoch",
+"Baumwolle wächst nur in warmen Ländern",
+"Der Transport ist billig geworden",
+"In der Schweiz ist es verboten, Jeans zu nähen",
+"Jeans werden schöner, wenn sie weit reisen"
+],
+"richtig": [
+0,
+1,
+2
+],
+"erklaerung": "AB 8, Aufgabe 6: tiefe Löhne, Klima für Baumwolle, spezialisierte Länder, billiger Transport."
+},
+{
+"thema": "jeansweg",
+"typ": "rf",
+"aussage": "Eine typische Jeans legt bis zu 50 000 km zurück, bevor sie im Laden liegt.",
+"stimmt": true,
+"erklaerung": "AB 8, Info 4: bis zu 50 000 km, oft 5 bis 8 beteiligte Länder."
+},
+{
+"thema": "wertschoepfung",
+"typ": "luecke",
+"frage": "So verteilt sich der Preis einer Jeans. Ergänze die Prozente.",
+"text": "Einzelhandel [50 %] · Jeansfirma [25 %] · Material [13 %] · Transport und Gebühren [11 %] · Arbeiterinnen und Arbeiter [1 %]",
+"ablenker": [
+"5 %",
+"30 %"
+],
+"erklaerung": "AB 9, Info 1 (Alltagsstark S. 60-63)."
+},
+{
+"thema": "wertschoepfung",
+"typ": "schaetzen",
+"frage": "Eine Jeans kostet CHF 80.-. Wie viel erhält der Einzelhandel (50 %)?",
+"min": 0,
+"max": 80,
+"schritt": 1,
+"richtig": 40,
+"toleranz": 0,
+"einheit": "CHF",
+"erklaerung": "50 % von 80 = 80 ÷ 100 × 50 = CHF 40.-"
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Eine Jeans kostet CHF 100.-. Wie viel erhält die Jeansfirma (25 %)?",
+"antworten": [
+"CHF 25.-",
+"CHF 2.50",
+"CHF 50.-",
+"CHF 75.-"
+],
+"richtig": 0,
+"erklaerung": "25 % von 100 = CHF 25.-"
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Eine Jeans kostet CHF 60.-. Wie viel kostet das Material (13 %)?",
+"antworten": [
+"CHF 7.80",
+"CHF 13.-",
+"CHF 0.60",
+"CHF 78.-"
+],
+"richtig": 0,
+"erklaerung": "1 % von 60 = 0.60. 0.60 × 13 = CHF 7.80."
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Was bedeutet «Wertschöpfung»?",
+"antworten": [
+"Alle Mehrwerte zusammen, die im Produktionsprozess geschaffen werden",
+"Der Gewinn des Ladens",
+"Der Lohn der Näherin",
+"Der Preis im Laden minus die Steuern"
+],
+"richtig": 0,
+"erklaerung": "Jedes Unternehmen schafft einen Mehrwert; alle zusammen sind die Wertschöpfung (ZF 3.2)."
+},
+{
+"thema": "wertschoepfung",
+"typ": "mc",
+"frage": "Würde eine Jeans CHF 50.- mehr kosten und der ganze Aufpreis an die Arbeiterinnen gehen: Wie viel bekämen sie bei einem Preis von 100 auf 150 Franken?",
+"antworten": [
+"CHF 51.-",
+"CHF 50.-",
+"CHF 1.50",
+"CHF 26.-"
+],
+"richtig": 0,
+"erklaerung": "1 Franken + 50 Franken = 51 Franken, das sind 34 % des neuen Preises (AB 9, Aufgabe 4)."
+},
+{
+"thema": "wertschoepfung",
+"typ": "kurz",
+"frage": "Wer bekommt vom Preis einer Jeans am meisten, wer am wenigsten?",
+"stichworte": [
+[
+"einzelhandel",
+"laden",
+"handel"
+],
+[
+"arbeiter",
+"naeher",
+"lohn"
+]
+],
+"mindestens": 2,
+"loesung": "Am meisten der Einzelhandel (50 %), am wenigsten die Arbeiterinnen und Arbeiter (1 %).",
+"erklaerung": ""
+},
+{
+"thema": "lohn",
+"typ": "zuordnung",
+"frage": "Was gehört zusammen?",
+"paare": [
+[
+"Bruttolohn",
+"Lohn vor den Abzügen (steht im Vertrag)"
+],
+[
+"Nettolohn",
+"Lohn, der aufs Konto kommt"
+],
+[
+"AHV",
+"Rente im Alter"
+],
+[
+"ALV",
+"Arbeitslosenversicherung"
+]
+],
+"erklaerung": "AB 9, Wissens-Bite 1: Vom Bruttolohn werden Sozialabgaben abgezogen."
+},
+{
+"thema": "lohn",
+"typ": "schaetzen",
+"frage": "Lena verdient brutto CHF 900.-. Es werden 6.4 % abgezogen (AHV, IV, EO, ALV). Wie hoch ist ihr Nettolohn ungefähr?",
+"min": 700,
+"max": 900,
+"schritt": 1,
+"richtig": 842,
+"toleranz": 3,
+"einheit": "CHF",
+"erklaerung": "900 × 0.064 = 57.60. 900 − 57.60 = CHF 842.40 (REP, Aufgabe 4)."
+},
+{
+"thema": "lohn",
+"typ": "mc",
+"frage": "Dein Bruttolohn im 1. Lehrjahr ist CHF 800.-. Abgezogen werden 7.4 %. Wie viel bleibt netto?",
+"antworten": [
+"CHF 740.80",
+"CHF 859.20",
+"CHF 792.60",
+"CHF 59.20"
+],
+"richtig": 0,
+"erklaerung": "800 × 0.074 = 59.20 Abzüge. 800 − 59.20 = CHF 740.80 (AB 9, Info 5)."
+},
+{
+"thema": "lohn",
+"typ": "rf",
+"aussage": "Der Nettolohn ist höher als der Bruttolohn.",
+"stimmt": false,
+"erklaerung": "Umgekehrt: Vom Bruttolohn werden Abzüge gemacht, darum ist der Nettolohn tiefer."
+},
+{
+"thema": "marke",
+"typ": "multi",
+"frage": "Eine Markenjeans kostet dreimal so viel wie eine No-Name-Jeans aus derselben Fabrik. Woran liegt das? Wähle alle richtigen Gründe.",
+"antworten": [
+"Die Marke gibt viel Geld für Werbung, Design und Sponsoring aus",
+"Markenläden haben höhere Mieten und Margen",
+"Die Näherin bekommt bei der Markenjeans dreimal mehr Lohn",
+"Der Markenname selbst wird mitbezahlt",
+"Der Stoff ist immer dreimal so teuer"
+],
+"richtig": [
+0,
+1,
+3
+],
+"erklaerung": "AB 9, Aufgabe 6: Der Aufpreis fliesst an Marke und Handel, nicht an die Herstellung."
+},
+{
+"thema": "marke",
+"typ": "kurz",
+"frage": "Warum verdient die Näherin bei der teuren Markenjeans trotzdem nicht mehr?",
+"stichworte": [
+[
+"marke",
+"firma",
+"handel",
+"laden",
+"werbung"
+],
+[
+"gleich",
+"fast gleich",
+"prozent",
+"produktionskosten",
+"herstellung",
+"fabrik"
+]
+],
+"mindestens": 1,
+"loesung": "Ihr Lohn ist Teil der Produktionskosten – die sind bei beiden Jeans fast gleich (rund 1 %). Der Aufpreis geht an Marke und Handel.",
+"erklaerung": "",
+"situation": "Mia sagt: «Meine Markenjeans hat 150 Franken gekostet. Da verdient die Näherin sicher viel mehr als bei deiner für 50 Franken.»",
+"icon": "👖"
+},
+{
+"thema": "marke",
+"typ": "rf",
+"aussage": "Marken- und No-Name-Jeans werden manchmal in derselben Fabrik genäht.",
+"stimmt": true,
+"erklaerung": "AB 9, Aufgabe 6."
+},
+{
+"thema": "nachhaltig",
+"typ": "sortieren",
+"frage": "Sozial, ökologisch oder wirtschaftlich?",
+"kategorien": [
+"sozial",
+"ökologisch",
+"wirtschaftlich"
+],
+"elemente": [
+[
+"Die Fabrik hat Notausgänge",
+"sozial"
+],
+[
+"Färbewasser wird gereinigt",
+"ökologisch"
+],
+[
+"Geld für schlechte Jahre zurücklegen",
+"wirtschaftlich"
+],
+[
+"Bio-Baumwolle ohne Pestizide",
+"ökologisch"
+],
+[
+"Der Betrieb bildet Lernende aus",
+"sozial"
+],
+[
+"Mehrere Lieferanten statt einer",
+"wirtschaftlich"
+],
+[
+"Keine Kinderarbeit",
+"sozial"
+],
+[
+"Kurze Transportwege",
+"ökologisch"
+]
+],
+"erklaerung": "AB 10, Info 1 und Aufgabe 2 (Alltagsstark S. 64-66)."
+},
+{
+"thema": "nachhaltig",
+"typ": "mc",
+"frage": "Eine Firma kauft Bio-Baumwolle. Die Jeans wird teurer, die Kundschaft will aber billig kaufen. Wie nennt man das?",
+"antworten": [
+"Zielkonflikt",
+"Wertschöpfung",
+"Greenwashing",
+"Inflation"
+],
+"richtig": 0,
+"erklaerung": "Ziele widersprechen sich: ökologisch gegen wirtschaftlich (ZF 3.3)."
+},
+{
+"thema": "nachhaltig",
+"typ": "kurz",
+"frage": "Eine Jeansfirma will den Näherinnen höhere Löhne zahlen. Welcher Zielkonflikt entsteht?",
+"stichworte": [
+[
+"sozial",
+"lohn",
+"naeher"
+],
+[
+"wirtschaft",
+"gewinn",
+"teurer",
+"preis",
+"kosten"
+]
+],
+"mindestens": 2,
+"loesung": "Höhere Löhne (sozial) erhöhen die Kosten und senken den Gewinn oder machen die Jeans teurer (wirtschaftlich).",
+"erklaerung": "",
+"situation": "Die Chefin einer Jeansfirma will den Näherinnen höhere Löhne zahlen. Der Finanzchef ist dagegen.",
+"icon": "⚖️"
+},
+{
+"thema": "nachhaltig",
+"typ": "mc",
+"frage": "Warum gehört «wirtschaftlich» auch zur Nachhaltigkeit?",
+"antworten": [
+"Ohne Gewinn kann die Firma keine Löhne zahlen und geht Konkurs",
+"Weil Geld immer wichtiger ist als die Umwelt",
+"Weil nur reiche Firmen nachhaltig sein dürfen",
+"Das gehört nicht dazu"
+],
+"richtig": 0,
+"erklaerung": "Wer kein Geld verdient, kann auch nichts für Mensch und Umwelt tun (AB 10, Info 1)."
+},
+{
+"thema": "nachhaltig",
+"typ": "multi",
+"frage": "Was kannst DU tun, damit Kleidung nachhaltiger wird? Wähle alle sinnvollen Möglichkeiten.",
+"antworten": [
+"Kleider länger tragen und flicken",
+"Secondhand kaufen",
+"Bei 30 statt 60 Grad waschen",
+"Jeden Monat drei neue billige Jeans kaufen",
+"Auf Labels wie GOTS oder Fairtrade achten"
+],
+"richtig": [
+0,
+1,
+2,
+4
+],
+"erklaerung": "AB 10, Aufgabe 4."
+},
+{
+"thema": "greenwashing",
+"typ": "mc",
+"frage": "Eine Modefirma stellt sich in der Werbung umweltfreundlicher dar, als sie wirklich ist. Wie nennt man das?",
+"antworten": [
+"Greenwashing",
+"Bluewashing",
+"Recycling",
+"Wertschöpfung"
+],
+"richtig": 0,
+"erklaerung": "HA Greenwashing (KT 9)."
+},
+{
+"thema": "greenwashing",
+"typ": "mc",
+"frage": "Eine Firma wirbt mit «fair und sozial», obwohl die Näherinnen sehr tiefe Löhne haben. Wie nennt man das?",
+"antworten": [
+"Bluewashing",
+"Greenwashing",
+"Zielkonflikt",
+"Nettolohn"
+],
+"richtig": 0,
+"erklaerung": "Bluewashing = sich sozialer darstellen, als man ist. Greenwashing betrifft die Umwelt."
+},
+{
+"thema": "greenwashing",
+"typ": "multi",
+"frage": "Woran kannst du Greenwashing erkennen? Wähle alle Warnzeichen.",
+"antworten": [
+"Ungenaue Wörter wie «natürlich» ohne Beweis",
+"Nur eine kleine «grüne» Kollektion, der Rest bleibt gleich",
+"Widersprüchliche Aussagen",
+"Ein unabhängiges Label wie GOTS mit Nachweis"
+],
+"richtig": [
+0,
+1,
+2
+],
+"erklaerung": "HA Greenwashing: vage Versprechen, symbolische Massnahmen, Widersprüche. Ein geprüftes Label ist kein Warnzeichen."
+},
+{
+"thema": "greenwashing",
+"typ": "kurz",
+"frage": "Warum machen Firmen Greenwashing? Nenne einen Grund.",
+"stichworte": [
+[
+"image",
+"verkauf",
+"kund",
+"gewinn",
+"umsatz",
+"geld",
+"besser da"
+]
+],
+"mindestens": 1,
+"loesung": "Ein grünes Image verkauft sich besser – mehr Kundschaft und Gewinn, ohne teure Änderungen.",
+"erklaerung": ""
+},
+{
+"thema": "faktoren",
+"typ": "sortieren",
+"frage": "Welcher Produktionsfaktor ist es?",
+"kategorien": [
+"Arbeit",
+"Wissen",
+"Kapital",
+"Boden"
+],
+"elemente": [
+[
+"Die Näherin sitzt acht Stunden an der Maschine",
+"Arbeit"
+],
+[
+"Die Bäckerin hat eine Lehre abgeschlossen",
+"Wissen"
+],
+[
+"Kredit für einen neuen Backofen",
+"Kapital"
+],
+[
+"Ein Bauer besitzt 5 Hektaren Land",
+"Boden"
+],
+[
+"Zehn neue Computer",
+"Kapital"
+],
+[
+"Ladenlokal an der Hauptstrasse",
+"Boden"
+],
+[
+"Der Coiffeur kennt neue Schnitttechniken",
+"Wissen"
+],
+[
+"Drei Angestellte in der Backstube",
+"Arbeit"
+]
+],
+"erklaerung": "AB 11, Aufgabe 2 (Alltagsstark S. 74-75)."
+},
+{
+"thema": "faktoren",
+"typ": "luecke",
+"frage": "Ergänze: Warum kostet die Produktion nicht überall gleich viel?",
+"text": "Eine Arbeitsstunde kostet in der Schweiz rund CHF [60], in Bulgarien nur rund EUR [5]. Nähen braucht viel Handarbeit. Darum werden Jeans dort genäht, wo die [Arbeitskosten] tief sind.",
+"ablenker": [
+"600",
+"50",
+"Bodenpreise"
+],
+"erklaerung": "Alltagsstark S. 76; ZF 3.5."
+},
+{
+"thema": "faktoren",
+"typ": "mc",
+"frage": "Eine Autofabrik braucht vor allem …",
+"antworten": [
+"viel Kapital (Roboter, Fliessband) und viel Boden (grosse Hallen)",
+"vor allem Arbeit und Wissen, kaum Maschinen",
+"nur Boden",
+"gar kein Kapital"
+],
+"richtig": 0,
+"erklaerung": "AB 11, Aufgabe 6: Beim Coiffeur überwiegen Arbeit und Wissen, bei der Autofabrik Kapital und Boden."
+},
+{
+"thema": "faktoren",
+"typ": "kurz",
+"frage": "Warum werden Jeans selten in der Schweiz genäht?",
+"stichworte": [
+[
+"lohn",
+"arbeitskost",
+"arbeitsstunde",
+"teuer",
+"60"
+],
+[
+"guenstig",
+"billig",
+"tief",
+"bulgarien",
+"asien",
+"ausland",
+"anderen laender"
+]
+],
+"mindestens": 1,
+"loesung": "Eine Arbeitsstunde ist in der Schweiz sehr teuer (rund CHF 60.-). In Ländern mit tiefen Arbeitskosten ist das Nähen viel günstiger.",
+"erklaerung": "",
+"situation": "Tim fragt: «Warum steht in meiner Jeans eigentlich nie ‹Made in Switzerland›?»",
+"icon": "🏷️"
+},
+{
+"thema": "faktoren",
+"typ": "schaetzen",
+"frage": "Ein Znüni kostete CHF 3.50, zehn Jahre später CHF 4.25. Um wie viel Prozent ist er teurer geworden (gerundet)?",
+"min": 0,
+"max": 50,
+"schritt": 1,
+"richtig": 21,
+"toleranz": 2,
+"einheit": "%",
+"erklaerung": "0.75 ÷ 3.50 = rund 21 %. Wenn die Preise steigen, heisst das Inflation (AB 11, Wissens-Bite 16)."
+},
+{
+"thema": "faktoren",
+"typ": "zuordnung",
+"frage": "Party für 30 Leute: Was gehört zu welchem Faktor?",
+"paare": [
+[
+"Arbeit",
+"Leute, die aufbauen und aufräumen"
+],
+[
+"Wissen",
+"Jemand kann die Musikanlage bedienen"
+],
+[
+"Kapital",
+"Geld für Essen und Getränke"
+],
+[
+"Boden",
+"Ein Raum für das Fest"
+]
+],
+"erklaerung": "AB 11, Aufgabe 3."
+},
+{
+"thema": "gerieben",
+"typ": "luecke",
+"frage": "Ergänze die Regeln für den geriebenen Teig.",
+"text": "Für den geriebenen Teig braucht es Mehl, Salz, [kalte] Butter und Wasser. Butter und Mehl werden zu [Krümeln] verrieben. Der Teig wird nicht [geknetet], sondern nur zusammengefügt und danach [kühl] gestellt.",
+"ablenker": [
+"weiche",
+"warm",
+"gerührt"
+],
+"erklaerung": "AB 6, Info 1 und 2; Tiptopf S. 56-57."
+},
+{
+"thema": "gerieben",
+"typ": "mc",
+"frage": "Leon knetet den Wähenteig fünf Minuten lang kräftig. Was passiert?",
+"antworten": [
+"Der Boden wird hart und zäh statt mürb",
+"Der Teig geht schön auf",
+"Der Boden wird besonders knusprig und mürb",
+"Nichts, Kneten ist richtig"
+],
+"richtig": 0,
+"erklaerung": "Durch Kneten entwickelt sich der Kleber im Mehl, der Teig wird zäh (AB 6, Aufgabe 5a).",
+"situation": "Leon knetet den Teig für die Apfelwähe fünf Minuten lang kräftig, bis er ganz glatt ist.",
+"icon": "🥧"
+},
+{
+"thema": "gerieben",
+"typ": "rf",
+"aussage": "Der Wähenteig wird vor dem Belegen kühl gestellt.",
+"stimmt": true,
+"erklaerung": "REP, Aufgabe 10."
+},
+{
+"thema": "geruehrt",
+"typ": "reihe",
+"frage": "Gerührter Teig: Bring die Schritte in die richtige Reihenfolge.",
+"elemente": [
+"Weiche Butter, Zucker, Eier, Mehl und Backpulver bereitstellen",
+"Butter und Zucker hell und schaumig rühren",
+"Eier einzeln darunterrühren",
+"Mehl und Backpulver dazusieben und kurz darunterrühren",
+"In die Form füllen und rasch backen"
+],
+"erklaerung": "«Gerührter Teig» (KT 8) und AB 6."
+},
+{
+"thema": "geruehrt",
+"typ": "mc",
+"frage": "Wie voll füllst du die Cakeform mit gerührtem Teig?",
+"antworten": [
+"Zu drei Vierteln",
+"Bis ganz an den Rand",
+"Nur zur Hälfte",
+"Ein Viertel"
+],
+"richtig": 0,
+"erklaerung": "Der Teig geht beim Backen auf, darum nur zu drei Vierteln füllen (Tiptopf S. 57; REP Aufgabe 10)."
+},
+{
+"thema": "geruehrt",
+"typ": "sortieren",
+"frage": "Wann kommen die Zutaten in den gerührten Teig?",
+"kategorien": [
+"vor dem Mehl",
+"nach dem Mehl"
+],
+"elemente": [
+[
+"Kakaopulver",
+"vor dem Mehl"
+],
+[
+"geriebene Mandeln",
+"vor dem Mehl"
+],
+[
+"Schokoladewürfeli",
+"nach dem Mehl"
+],
+[
+"ganze Nüsse",
+"nach dem Mehl"
+]
+],
+"erklaerung": "Feine Zutaten vor dem Mehl, grobe Zutaten nach dem Mehl («Gerührter Teig», KT 8)."
+},
+{
+"thema": "geruehrt",
+"typ": "mc",
+"frage": "Sara nimmt die Butter direkt aus dem Kühlschrank für den Cake. Was passiert?",
+"antworten": [
+"Die Masse wird nicht schaumig, der Cake wird kompakt",
+"Der Cake wird besonders luftig",
+"Der Teig muss dann geknetet werden",
+"Das spielt keine Rolle"
+],
+"richtig": 0,
+"erklaerung": "Beim gerührten Teig muss die Butter weich sein, sonst nimmt die Masse keine Luft auf (AB 6, Aufgabe 3).",
+"situation": "Sara will einen Zitronencake backen und nimmt die Butter direkt aus dem Kühlschrank.",
+"icon": "🍋"
+},
+{
+"thema": "geruehrt",
+"typ": "mc",
+"frage": "Was ist ein «Gleichschwer-Kuchen»?",
+"antworten": [
+"Butter, Zucker, Eier und Mehl sind gleich schwer",
+"Ein Kuchen, der gleich schwer ist wie die Form",
+"Ein Kuchen ohne Zucker",
+"Ein Hefeteig mit Früchten"
+],
+"richtig": 0,
+"erklaerung": "Das klassische Beispiel für gerührten Teig («Gerührter Teig», KT 8)."
+},
+{
+"thema": "frittieren",
+"typ": "mc",
+"frage": "Auf welche Temperatur erhitzt du das Öl für die Apfelküchlein?",
+"antworten": [
+"160–180 °C",
+"100 °C",
+"60–80 °C",
+"250 °C"
+],
+"richtig": 0,
+"erklaerung": "Rezept Apfelküchlein (KT 11): Öl auf 160–180 °C erhitzen, mit dem Thermometer kontrollieren."
+},
+{
+"thema": "frittieren",
+"typ": "mc",
+"frage": "Welches Öl eignet sich zum Frittieren?",
+"antworten": [
+"HOLL-Rapsöl oder High-Oleic-Sonnenblumenöl",
+"Kaltgepresstes Olivenöl",
+"Butter",
+"Nussöl"
+],
+"richtig": 0,
+"erklaerung": "Tiptopf S. 38-39: Diese Öle vertragen starkes Erhitzen. Kaltgepresste Öle nur für kalte Gerichte."
+},
+{
+"thema": "frittieren",
+"typ": "reihe",
+"frage": "Apfelküchlein: Bring die Schritte in die richtige Reihenfolge.",
+"elemente": [
+"Eischnee schlagen und unter den Ausbackteig ziehen",
+"Apfelringe im Zitronenwasser wenden",
+"Öl auf 160–180 °C erhitzen",
+"Apfelringe durch den Teig ziehen und portionenweise goldgelb frittieren",
+"Mit der Schaumkelle herausnehmen und auf Haushaltpapier abtropfen",
+"Im Zimtzucker wenden"
+],
+"erklaerung": "Rezept Apfelküchlein (KT 11)."
+},
+{
+"thema": "frittieren",
+"typ": "mc",
+"frage": "Das Öl in der Pfanne fängt Feuer. Was machst du?",
+"antworten": [
+"Herd ausschalten und Deckel darauflegen",
+"Mit Wasser löschen",
+"Die Pfanne zum Fenster tragen",
+"Hineinblasen"
+],
+"richtig": 0,
+"erklaerung": "Nie Wasser auf brennendes Öl – es gibt eine Stichflamme. Deckel drauf erstickt das Feuer.",
+"situation": "Beim Frittieren der Apfelküchlein fängt das Öl im Brattopf plötzlich Feuer.",
+"icon": "🔥"
+},
+{
+"thema": "frittieren",
+"typ": "rf",
+"aussage": "Man frittiert die Apfelringe portionenweise, damit das Öl nicht zu stark abkühlt.",
+"stimmt": true,
+"erklaerung": "Rezept Apfelküchlein (KT 11): portionenweise frittieren. Zu viel auf einmal kühlt das Öl ab, die Küchlein saugen sich voll."
+},
+{
+"thema": "frittieren",
+"typ": "mc",
+"frage": "Wozu dient der Eischnee im Ausbackteig?",
+"antworten": [
+"Er lockert den Teig",
+"Er färbt den Teig gelb",
+"Er macht den Teig salzig",
+"Er bindet das Öl"
+],
+"richtig": 0,
+"erklaerung": "Tiptopf S. 37: Eier können lockern (Eischnee), binden, emulgieren und färben."
+},
+{
+"thema": "hefeteig",
+"typ": "mc",
+"frage": "Mit welchem Teig ist die Pide gemacht?",
+"antworten": [
+"Hefeteig",
+"Geriebener Teig",
+"Gerührter Teig",
+"Angerührter Teig"
+],
+"richtig": 0,
+"erklaerung": "Pide wird wie Pizza mit Hefeteig gemacht (AB 6, Info 1; Rezept KT 11)."
+}
+],
+"lernziele": [
+{
+"text": "Du kannst die vier Phasen im Lebensweg einer Jeans ordnen und Gebrauch von Verbrauch unterscheiden.",
+"kriterien": [
+"Du ordnest Stationen den Phasen Produktion, Handel, Gebrauch, Entsorgung zu.",
+"Du erklärst Gebrauch und Verbrauch an je einem Beispiel."
+],
+"themen": [
+"jeansweg"
+]
+},
+{
+"text": "Du kannst berechnen, wie viel jede Gruppe vom Preis einer Jeans erhält, und Brutto- und Nettolohn erklären.",
+"kriterien": [
+"Du rechnest Prozente in Franken um.",
+"Du erklärst, warum eine Markenjeans teurer ist und die Näherin trotzdem nicht mehr verdient."
+],
+"themen": [
+"wertschoepfung",
+"lohn",
+"marke"
+]
+},
+{
+"text": "Du kannst soziale, ökologische und wirtschaftliche Nachhaltigkeit unterscheiden und einen Zielkonflikt erklären.",
+"kriterien": [
+"Du ordnest Massnahmen den drei Aspekten zu.",
+"Du erklärst einen Zielkonflikt und erkennst Greenwashing."
+],
+"themen": [
+"nachhaltig",
+"greenwashing"
+]
+},
+{
+"text": "Du kannst die vier Produktionsfaktoren an einem Beispiel erklären und begründen, warum die Kosten je nach Standort verschieden sind.",
+"kriterien": [
+"Du ordnest Beispiele Arbeit, Wissen, Kapital und Boden zu.",
+"Du begründest mit den Arbeitskosten, wo Jeans genäht werden."
+],
+"themen": [
+"faktoren"
+]
+},
+{
+"text": "Du kannst geriebenen und gerührten Teig vergleichen und die wichtigsten Regeln begründen.",
+"kriterien": [
+"Du nennst Zutaten und je zwei Gerichte.",
+"Du begründest «kalte Butter, nicht kneten» und «weiche Butter, schaumig rühren»."
+],
+"themen": [
+"gerieben",
+"geruehrt"
+]
+},
+{
+"text": "Zusatz KT 11 (nicht in Prüfung 2): Du kannst die Regeln für Hefeteig und Frittieren anwenden.",
+"kriterien": [
+"Du nennst die richtige Öltemperatur und wie du einen Fettbrand löschst.",
+"Du erklärst, warum die Flüssigkeit beim Hefeteig lauwarm sein muss."
+],
+"themen": [
+"hefeteig",
+"frittieren"
+]
+}
+],
+"kochtage": [
+{
+"kt": "KT 7",
+"inhalt": "Der Weg einer Jeans, Wertschöpfung: Wer verdient an einer Jeans? (Alltagsstark S. 56-63)"
+},
+{
+"kt": "KT 8",
+"inhalt": "Weg der Jeans, Kosten einer Jeans, Brutto- und Nettolohn, gerührter Teig"
+},
+{
+"kt": "KT 9",
+"inhalt": "Nachhaltig produzieren, Zielkonflikt, HA Greenwashing (S. 64-69)"
+},
+{
+"kt": "KT 10",
+"inhalt": "Produktionsfaktoren, Standort, Inflation (S. 74-77)"
+},
+{
+"kt": "KT 11",
+"inhalt": "Zusammenfassung Kapitel 3, Lernziele Prüfung 2 · Kochen: Pide (Hefeteig), Apfelküchlein (Frittieren)"
+}
+],
+"einsatz": [
+"Erster Kochtag des Blocks, Theorieblock (4'): Vorwissen-Check in Einzelarbeit. Themen mit vielen «↻ üben» im Input aufnehmen.",
+"Ab dem zweiten Kochtag (3–5'): Wiederholungsfenster ohne Unterlagen, danach Selbstkorrektur – Lücken als Lernschleife.",
+"Fälle unter «Anwenden» in Partnerarbeit: 1' Denkzeit, dann besprechen, dann gemeinsam antippen (Denken – Austauschen – Vorstellen).",
+"Wartezeiten beim Kochen (Teig ruht, Ofen backt): Lernkarten oder Üben in Einzelarbeit, 5–10'.",
+"Letzter Theorieblock vor der Prüfung (5'): Exit-Ticket. Auswertung in drei Stapel (sicher / teilweise / noch nicht) steuert die Repetition.",
+"Spiel «Gemüse-Invaders» als Übungsphase (10–15'), freiwillige Hausaufgabe oder Belohnung. Quiz-Show im Plenum vor der Prüfung, Küchen-Escape in 2er- oder 3er-Gruppen.",
+"Alle Ergebnisse bleiben auf dem Gerät. Unter «Für die Lehrperson» (PIN) sind Exit-Tickets und häufige Fehler pro Gerät einsehbar."
+],
+"wiederholung": [
+{
+"thema": "zuckerfett",
+"typ": "mc",
+"frage": "Ein Softdrink (5 dl) enthält rund 53 g Zucker. Wie viele Würfelzucker sind das?",
+"antworten": [
+"Rund 13",
+"Rund 5",
+"Rund 2",
+"Rund 30"
+],
+"richtig": 0,
+"erklaerung": "53 g ÷ 4 g ≈ 13 Würfelzucker.",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "zuckerfett",
+"typ": "kurz",
+"frage": "Warum macht ein Schokoriegel nur kurz satt, obwohl er viel Energie liefert?",
+"stichworte": [
+[
+"zucker",
+"blutzucker",
+"insulin"
+],
+[
+"schnell",
+"rasch",
+"kurz"
+],
+[
+"leer",
+"kaum naehrstoff",
+"wenig eiweiss",
+"keine nahrungsfaser",
+"wenig nahrungsfaser"
+]
+],
+"mindestens": 1,
+"loesung": "Der viele Zucker geht schnell ins Blut, der Blutzucker fällt danach rasch ab – man bekommt schnell wieder Hunger («leere Kalorien»).",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "pyramide",
+"typ": "kurz",
+"frage": "Was bedeutet es, wenn ein Lebensmittel ganz oben in der Pyramide steht?",
+"stichworte": [
+[
+"wenig",
+"selten",
+"0 1",
+"nicht unbedingt",
+"nicht noetig",
+"braucht man nicht",
+"kaum"
+]
+],
+"mindestens": 1,
+"loesung": "Davon soll man nur wenig essen (0–1 Portion pro Tag); man braucht es für die Gesundheit nicht.",
+"herkunft": "🔁 KT 1–6 · Lebensmittelpyramide"
+},
+{
+"thema": "reinigen",
+"typ": "zuordnung",
+"frage": "Welches Mittel nimmst du wofür?",
+"paare": [
+[
+"Fett auf Herd und Ablagen",
+"Abwaschmittel oder Fettlöser"
+],
+[
+"Kalk an Armatur und Wasserkocher",
+"Essig oder Entkalker"
+],
+[
+"Eingebranntes in der Pfanne",
+"Einweichen mit heissem Wasser"
+],
+[
+"Schneidbrett nach rohem Fleisch",
+"Heisses Wasser und Abwaschmittel"
+]
+],
+"erklaerung": "Fett löst sich nur mit Tensiden, Kalk mit Säure.",
+"herkunft": "🔁 KT 1–6 · Küche reinigen"
+},
+{
+"thema": "gerieben",
+"typ": "rf",
+"aussage": "Der Wähenteig wird vor dem Belegen kühl gestellt.",
+"stimmt": true,
+"erklaerung": "Richtig. Am schnellsten geht es, wenn er schon ausgewallt in der Form liegt (TT S. 57).",
+"herkunft": "🔁 KT 1–6 · Geriebener Teig"
+},
+{
+"thema": "zuckerfett",
+"typ": "multi",
+"frage": "Welche Werte machen ein Znüni länger sättigend?",
+"antworten": [
+"Viel Eiweiss",
+"Viele Nahrungsfasern",
+"Viel Zucker",
+"Wenig Eiweiss"
+],
+"richtig": [
+0,
+1
+],
+"erklaerung": "Eiweiss und Nahrungsfasern verzögern die Verdauung – das Sättigungsgefühl hält länger an.",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "reinigen",
+"typ": "sortieren",
+"frage": "Welches Mittel nimmst du?",
+"kategorien": [
+"Abwaschmittel/Fettlöser",
+"Essig/Entkalker"
+],
+"elemente": [
+[
+"Fettspritzer auf dem Herd",
+"Abwaschmittel/Fettlöser"
+],
+[
+"Kalkflecken an der Armatur",
+"Essig/Entkalker"
+],
+[
+"Fettige Pfanne",
+"Abwaschmittel/Fettlöser"
+],
+[
+"Wasserkocher mit Kalk",
+"Essig/Entkalker"
+]
+],
+"erklaerung": "Fett löst sich mit Tensiden, Kalk mit Säure. Nie Essig und Javelwasser mischen!",
+"herkunft": "🔁 KT 1–6 · Küche reinigen"
+},
+{
+"thema": "mahlzeiten",
+"typ": "zuordnung",
+"frage": "Welche Rolle hat die Mahlzeit?",
+"paare": [
+[
+"Frühstück",
+"lädt den Körper nach der Nacht wieder auf"
+],
+[
+"Znüni",
+"ergänzt Energie und Nährstoffe nach einem knappen Frühstück"
+],
+[
+"Mittagessen",
+"soll bekömmlich sein, damit man am Nachmittag nicht müde ist"
+],
+[
+"Zvieri",
+"liefert Energie im Formtief des Nachmittags"
+],
+[
+"Abendessen",
+"leicht verdaulich und nicht zu spät"
+],
+[
+"Spätimbiss",
+"liefert meist nur unnötige Kalorien"
+]
+],
+"erklaerung": "Die Mahlzeiten sollen den Körper regelmässig versorgen, ohne dass wir in ein «Hungerloch» fallen.",
+"herkunft": "🔁 KT 1–6 · Mahlzeiten"
+},
+{
+"thema": "energie",
+"typ": "schaetzen",
+"frage": "Wie viele kcal verbraucht ein 15-jähriger Junge mit normalem Alltag ungefähr pro Tag?",
+"min": 1000,
+"max": 4000,
+"schritt": 100,
+"richtig": 2600,
+"toleranz": 200,
+"einheit": "kcal",
+"erklaerung": "Mädchen ca. 2100 kcal, Jungen ca. 2600 kcal – je nach Grösse, Gewicht und Bewegung (AB 5).",
+"herkunft": "🔁 KT 1–6 · Energie rein und raus"
+},
+{
+"thema": "mahlzeiten",
+"typ": "kurz",
+"frage": "Was passiert, wenn du nicht frühstückst? (1 Satz)",
+"stichworte": [
+[
+"muede",
+"konzentration",
+"unaufmerksam",
+"nervoes",
+"schlecht gelaunt",
+"laune",
+"hunger",
+"schwach",
+"lernen"
+]
+],
+"mindestens": 1,
+"loesung": "Man wird im Laufe des Vormittags müde, unkonzentriert und schlechter gelaunt.",
+"herkunft": "🔁 KT 1–6 · Mahlzeiten"
+},
+{
+"thema": "angeruehrt",
+"typ": "mc",
+"frage": "Die Pancakes sind zäh und fest. Was ist wohl schiefgelaufen?",
+"antworten": [
+"Der Teig durfte nicht ruhen",
+"Es hatte zu viele Beeren",
+"Die Pfanne war zu gross",
+"Es hatte zu wenig Zucker"
+],
+"richtig": 0,
+"erklaerung": "Angerührten Teig ruhen lassen, sonst wird er beim Backen zäh (AB 6).",
+"situation": "Die Pancakes von Gruppe 2 sind zäh und fest geworden. Sie haben den Teig sofort gebacken.",
+"icon": "🥞",
+"herkunft": "🔁 KT 1–6 · Angerührter Teig"
+},
+{
+"thema": "zuckerfett",
+"typ": "mc",
+"frage": "Nina vergleicht zwei Joghurts. Joghurt A: 14 g Zucker pro 150 g Becher. Joghurt B: 12 g Zucker pro 100 g. Welcher enthält mehr Zucker?",
+"antworten": [
+"Joghurt B (12 g pro 100 g; A hat nur gut 9 g pro 100 g)",
+"Joghurt A",
+"Beide gleich",
+"Kann man nicht vergleichen"
+],
+"richtig": 0,
+"erklaerung": "Immer «pro 100 g» vergleichen: 14 g ÷ 150 g × 100 ≈ 9.3 g.",
+"situation": "Nina steht im Laden und vergleicht die Nährwerttabellen von zwei Fruchtjoghurts.",
+"icon": "🥄",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "gerieben",
+"typ": "kurz",
+"frage": "Warum darf man geriebenen Teig nicht kneten?",
+"stichworte": [
+[
+"zaeh",
+"hart",
+"kleber",
+"nicht muerb",
+"elastisch"
+]
+],
+"mindestens": 1,
+"loesung": "Sonst entwickelt sich der Kleber im Mehl und der Teig wird zäh statt mürb.",
+"herkunft": "🔁 KT 1–6 · Geriebener Teig"
+},
+{
+"thema": "pyramide",
+"typ": "mc",
+"frage": "Wie viele Portionen Gemüse und Früchte empfiehlt die Pyramide pro Tag?",
+"antworten": [
+"5 Portionen, davon 3 Gemüse und 2 Früchte",
+"2 Portionen",
+"3 Portionen, nur Früchte",
+"8 Portionen"
+],
+"richtig": 0,
+"erklaerung": "Eine Portion sind etwa 120 g – ungefähr eine Handvoll.",
+"herkunft": "🔁 KT 1–6 · Lebensmittelpyramide"
+},
+{
+"thema": "zuckerfett",
+"typ": "zuordnung",
+"frage": "Ab wann ist es «viel» pro 100 g? (Faustregeln)",
+"paare": [
+[
+"Energie",
+"über 400 kcal"
+],
+[
+"Fett",
+"über 20 g"
+],
+[
+"Zucker",
+"über 15 g"
+],
+[
+"Salz",
+"über 1.5 g"
+]
+],
+"erklaerung": "Mit diesen Faustregeln kannst du jede Nährwerttabelle schnell beurteilen.",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "angeruehrt",
+"typ": "zuordnung",
+"frage": "Wofür brauchst du das Arbeitsgerät beim Knöpfli?",
+"paare": [
+[
+"Schwingbesen",
+"Eier und Wasser verrühren"
+],
+[
+"Kelle / Knethaken",
+"Teig rühren, bis er Blasen wirft"
+],
+[
+"Knöpflisieb",
+"Teig ins siedende Wasser streichen"
+],
+[
+"Schaumkelle",
+"Knöpfli herausnehmen"
+]
+],
+"erklaerung": "Für 4 Personen: 400 g Mehl, 1 KL Salz, 2 dl Wasser, 4 Eier (TT S. 264).",
+"herkunft": "🔁 KT 1–6 · Angerührter Teig"
+},
+{
+"thema": "naehrstoffe",
+"typ": "zuordnung",
+"frage": "Wozu braucht der Körper diese Nährstoffe?",
+"paare": [
+[
+"Eiweisse und Mineralstoffe",
+"Baustoffe (z.B. Muskeln, Knochen)"
+],
+[
+"Kohlenhydrate und Fette",
+"Betriebsstoffe (liefern Energie)"
+],
+[
+"Vitamine",
+"Reglerstoffe (Schutz, z.B. Immunsystem)"
+],
+[
+"Nahrungsfasern",
+"für die Verdauung"
+],
+[
+"Wasser",
+"Transport- und Lösungsmittel, Wärmeregler"
+]
+],
+"erklaerung": "Ohne Wasser kein Leben – es ist kein Nährstoff, aber lebensnotwendig.",
+"herkunft": "🔁 KT 1–6 · Nährstoffe"
+},
+{
+"thema": "teller",
+"typ": "kurz",
+"frage": "Dein Teller: Kartoffeln und Pouletbrust. Was fehlt, damit er optimal ist?",
+"stichworte": [
+[
+"gemuese",
+"salat",
+"brokkoli",
+"rueebli",
+"frucht",
+"fruechte",
+"tomate",
+"gurke",
+"bohnen"
+]
+],
+"mindestens": 1,
+"loesung": "Gemüse oder Früchte (etwa 2/5 des Tellers), z.B. Brokkoli und Rüebli – dazu ein Glas Wasser.",
+"herkunft": "🔁 KT 1–6 · Optimaler Teller"
+},
+{
+"thema": "zuckerfett",
+"typ": "kurz",
+"frage": "Mit welcher Spalte der Nährwerttabelle kannst du zwei Produkte fair vergleichen?",
+"stichworte": [
+[
+"100"
+]
+],
+"mindestens": 1,
+"loesung": "Mit der Spalte «pro 100 g».",
+"herkunft": "🔁 KT 1–6 · Zucker und Fett"
+},
+{
+"thema": "energie",
+"typ": "kurz",
+"frage": "Warum ist ein Zvieri aus Brot, Käse und Apfel besser als Schokoriegel und Softdrink? Nenne einen Grund.",
+"stichworte": [
+[
+"satt",
+"saettig"
+],
+[
+"eiweiss",
+"protein"
+],
+[
+"nahrungsfaser",
+"ballast"
+],
+[
+"vitamin",
+"mineral",
+"kalzium"
+],
+[
+"weniger zucker",
+"zucker"
+],
+[
+"weniger energie",
+"kcal",
+"kalorien"
+]
+],
+"mindestens": 1,
+"loesung": "Er liefert weniger Zucker, macht länger satt (Eiweiss, Nahrungsfasern) und liefert Vitamine und Mineralstoffe.",
+"herkunft": "🔁 KT 1–6 · Energie rein und raus"
+},
+{
+"thema": "teller",
+"typ": "rf",
+"aussage": "Knöpfli enthalten Ei und zählen deshalb zu den proteinreichen Nahrungsmitteln.",
+"stimmt": false,
+"erklaerung": "Knöpfli enthalten zwar Ei, zählen aber als stärkereiche Beilage.",
+"herkunft": "🔁 KT 1–6 · Optimaler Teller"
+},
+{
+"thema": "naehrstoffe",
+"typ": "kurz",
+"frage": "Wofür braucht der Körper vor allem Eiweiss?",
+"stichworte": [
+[
+"bau",
+"muskel",
+"zelle",
+"wachstum",
+"aufbau"
+]
+],
+"mindestens": 1,
+"loesung": "Als Baustoff für Muskeln und Zellen.",
+"herkunft": "🔁 KT 1–6 · Nährstoffe"
+},
+{
+"thema": "reinigen",
+"typ": "rf",
+"aussage": "Essig und Javelwasser kann man mischen, dann putzt es doppelt so gut.",
+"stimmt": false,
+"erklaerung": "Nie mischen – dabei entsteht giftiges Gas. Reinigungsmittel nie mischen, Handschuhe tragen, lüften.",
+"herkunft": "🔁 KT 1–6 · Küche reinigen"
+},
+{
+"thema": "naehrstoffe",
+"typ": "mc",
+"frage": "Welche Nährstoffe liefern KEINE Energie?",
+"antworten": [
+"Vitamine und Mineralstoffe",
+"Fette",
+"Kohlenhydrate",
+"Eiweisse"
+],
+"richtig": 0,
+"erklaerung": "Vitamine und Mineralstoffe sind Schutz- und Reglerstoffe.",
+"herkunft": "🔁 KT 1–6 · Nährstoffe"
+}
+]
+};
+
+/* ========================================================================
+   2. SPEICHER — localStorage, wenn vorhanden, sonst Arbeitsspeicher
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    window.localStorage.setItem("__t", "1");
+    window.localStorage.removeItem("__t");
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(s, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(s) : ersatz[s];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(s, w) {
+      try {
+        const roh = JSON.stringify(w);
+        if (vorhanden) window.localStorage.setItem(s, roh); else ersatz[s] = roh;
+      } catch (e) {}
+    },
+    loesche(s) {
+      try { if (vorhanden) window.localStorage.removeItem(s); else delete ersatz[s]; } catch (e) {}
+    }
+  };
+})();
+
+/* Speicher-Präfix: jede App hat eigene Schlüssel (alle Dateien teilen sich file://) */
+const SP = (typeof DATEN !== "undefined" && DATEN.speicher ? DATEN.speicher : "kt") + "_";
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, w = document) => w.querySelector(sel);
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "disabled") { if (w) k.disabled = true; }
+    else if (w !== null && w !== undefined && w !== false) k.setAttribute(n, w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Ersatz für confirm(): eingebettete Ansichten blockieren Browserdialoge. */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen", beiNein = null) {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const zu = () => hg.remove();
+  hg.append(el("div", { class: "dialog" }, el("p", {}, text),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: () => { zu(); beiJa(); } }, jaText),
+      el("button", { onclick: () => { zu(); if (beiNein) beiNein(); } }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function csvHerunterladen(dateiname, zeilen) {
+  const inhalt = "﻿" + zeilen.map(z =>
+    z.map(f => `"${String(f).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([inhalt], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: dateiname });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* Text vergleichbar machen: klein, ä→ae, Satzzeichen weg */
+function norm(t) {
+  return " " + String(t).toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[éèê]/g, "e").replace(/à/g, "a")
+    .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+}
+
+/* Stichwort-Prüfung: kurze Wortteile (≤3 Zeichen) müssen am Wortanfang stehen */
+function pruefeKurz(a, text) {
+  const t = norm(text);
+  let treffer = 0;
+  for (const gruppe of a.stichworte) {
+    const ok = gruppe.some(roh => {
+      const s = norm(roh).trim();
+      if (!s) return false;
+      return s.replace(/ /g, "").length <= 3 ? t.includes(" " + s) : t.includes(s);
+    });
+    if (ok) treffer++;
+  }
+  const noetig = a.mindestens || 1;
+  return { treffer, noetig, ok: treffer >= noetig };
+}
+
+/* Lösung als Text (für Ergebnislisten, Lernkarten, Spielende) */
+function loesungText(a) {
+  switch (a.typ) {
+    case "mc": return a.antworten[a.richtig];
+    case "multi": return a.richtig.map(i => a.antworten[i]).join(" / ");
+    case "rf": return (a.stimmt ? "stimmt. " : "stimmt nicht. ") + (a.erklaerung || "");
+    case "zuordnung": return a.paare.map(x => x[0] + " → " + x[1]).join("; ");
+    case "reihe": return a.elemente.join(" → ");
+    case "kurz": return a.loesung;
+    case "luecke": return a.text.replace(/\[([^\]]+)\]/g, "$1");
+    case "sortieren": return a.elemente.map(e => e[0] + " → " + e[1]).join("; ");
+    case "schaetzen": return a.richtig + " " + (a.einheit || "");
+  }
+  return "";
+}
+
+/* Titelzeile einer Aufgabe */
+function aufgabeTitel(a) {
+  if (a.typ === "rf") return "Stimmt diese Aussage?";
+  return a.frage;
+}
+
+/* ========================================================================
+   AUFGABEN-ANZEIGE — für beide Apps gleich.
+   zeigeAufgabe(a, ziel, fertig, optionen)
+   fertig(ergebnis) wird einmal aufgerufen, sobald ausgewertet ist.
+   ergebnis = {score 0..1, korrekt, antwort}  (score kann sich durch
+   Selbstkorrektur noch ändern – erst beim «Weiter» auslesen)
+   ======================================================================== */
+function zeigeAufgabe(a, ziel, fertig, optionen = {}) {
+  const th = DATEN.themen[a.thema] || { name: a.thema, kt: "" };
+  const rm = el("div", { class: "rueckmeldung verborgen", role: "status" });
+  const karte = el("div", { class: "karte" },
+    el("span", { class: "etikett" }, a.herkunft || (th.name + (th.kt ? " · " + th.kt : ""))),
+    a.situation ? el("div", { class: "fall" }, el("span", { class: "fall-icon", "aria-hidden": "true" }, a.icon || "🧑‍🍳"),
+                     el("div", {}, el("strong", {}, "Fall: "), a.situation)) : null,
+    el("h2", {}, aufgabeTitel(a)));
+  ziel.append(karte);
+  const ergebnis = { score: 0, korrekt: false, antwort: "" };
+
+  function melde(stufe, kopf, text, zusatz) {
+    rm.className = "rueckmeldung " + stufe;
+    rm.replaceChildren(el("strong", {}, kopf + " "), text || "");
+    if (zusatz) rm.append(zusatz);
+  }
+  function abschliessen() { fertig(ergebnis); }
+
+  const typen = {
+    mc() {
+      const knoepfe = a.antworten.map((t, i) => el("button", { class: "antwort", onclick: () => {
+        knoepfe.forEach((b, j) => { b.disabled = true;
+          if (j === a.richtig) b.classList.add("richtig"); else if (j === i) b.classList.add("falsch"); });
+        ergebnis.korrekt = i === a.richtig; ergebnis.score = ergebnis.korrekt ? 1 : 0; ergebnis.antwort = t;
+        melde(ergebnis.korrekt ? "ok" : "nein", ergebnis.korrekt ? "Richtig." : "Noch nicht.", a.erklaerung);
+        abschliessen();
+      } }, t));
+      const reihenfolge = mischen(knoepfe.map((_, i) => i));
+      karte.append(el("div", { class: "antworten" }, reihenfolge.map(i => knoepfe[i])));
+    },
+
+    multi() {
+      const gew = new Set();
+      const pruefen = el("button", { class: "primaer", disabled: true, onclick: () => {
+        pruefen.disabled = true; pruefen.classList.add("verborgen");
+        const soll = new Set(a.richtig);
+        let alles = true;
+        knoepfe.forEach((b, i) => { b.disabled = true; b.classList.remove("gewaehlt");
+          if (soll.has(i) && gew.has(i)) b.classList.add("richtig");
+          else if (soll.has(i)) { b.classList.add("fehlt"); alles = false; }
+          else if (gew.has(i)) { b.classList.add("falsch"); alles = false; } });
+        ergebnis.korrekt = alles; ergebnis.score = alles ? 1 : 0;
+        ergebnis.antwort = [...gew].map(i => a.antworten[i]).join(" / ");
+        melde(alles ? "ok" : "nein", alles ? "Richtig." : "Noch nicht.",
+          (alles ? "" : "Gestrichelt = hättest du auch wählen müssen. ") + (a.erklaerung || ""));
+        abschliessen();
+      } }, "Antwort prüfen");
+      const knoepfe = a.antworten.map((t, i) => el("button", { class: "antwort", onclick: (e) => {
+        const b = e.currentTarget;
+        if (gew.has(i)) { gew.delete(i); b.classList.remove("gewaehlt"); b.textContent = "☐ " + t; }
+        else { gew.add(i); b.classList.add("gewaehlt"); b.textContent = "☑ " + t; }
+        pruefen.disabled = gew.size === 0;
+      } }, "☐ " + t));
+      karte.append(el("p", { class: "gedaempft" }, "Mehrere Antworten sind richtig. Tippe alle passenden an."),
+        el("div", { class: "antworten" }, mischen(knoepfe)), pruefen);
+    },
+
+    rf() {
+      const ja = el("button", { onclick: () => wahl(true) }, "✓ stimmt");
+      const nein = el("button", { onclick: () => wahl(false) }, "✗ stimmt nicht");
+      function wahl(w) {
+        ja.disabled = nein.disabled = true;
+        ergebnis.korrekt = w === a.stimmt; ergebnis.score = ergebnis.korrekt ? 1 : 0;
+        ergebnis.antwort = w ? "stimmt" : "stimmt nicht";
+        (a.stimmt ? ja : nein).classList.add("richtig");
+        if (!ergebnis.korrekt) (w ? ja : nein).classList.add("falsch");
+        melde(ergebnis.korrekt ? "ok" : "nein", ergebnis.korrekt ? "Richtig." : "Noch nicht.",
+          (a.stimmt ? "Die Aussage stimmt. " : "Die Aussage stimmt nicht. ") + (a.erklaerung || ""));
+        abschliessen();
+      }
+      karte.append(el("p", { class: "aussage" }, "«" + a.aussage + "»"), el("div", { class: "rf" }, ja, nein));
+    },
+
+    zuordnung() {
+      const farben = ["#2e6bb0", "#c0632b", "#7a4fb3", "#1f8a70", "#b3356b", "#6b7a1f"];
+      const links = mischen(a.paare.map((p, i) => ({ i, text: p[0] })));
+      let rechts = mischen(a.paare.map((p, i) => ({ i, text: p[1] })));
+      const paar = new Map();       // linksIndex(in links) -> rechtsIndex(in rechts)
+      let aktiv = null, fertigGemacht = false;
+      const lKn = [], rKn = [];
+      const pruefen = el("button", { class: "primaer", disabled: true, onclick: auswerten }, "Antwort prüfen");
+
+      function rechtsVon(r) { for (const [l, rr] of paar) if (rr === r) return l; return null; }
+      function aufbauen() {
+        lKn.forEach((b, l) => {
+          b.classList.toggle("aktiv", aktiv === l);
+          const nr = b.querySelector(".nr");
+          if (paar.has(l)) { nr.textContent = l + 1; nr.style.background = farben[l % 6]; }
+          else { nr.textContent = ""; nr.style.background = "#bbb"; }
+        });
+        rKn.forEach((b, r) => {
+          const l = rechtsVon(r); const nr = b.querySelector(".nr");
+          if (l != null) { nr.textContent = l + 1; nr.style.background = farben[l % 6]; }
+          else { nr.textContent = ""; nr.style.background = "#bbb"; }
+        });
+        pruefen.disabled = paar.size !== links.length;
+      }
+      links.forEach((x, l) => lKn.push(el("button", { class: "feld", onclick: () => {
+        if (fertigGemacht) return;
+        if (paar.has(l)) paar.delete(l);
+        aktiv = l;
+        aufbauen();
+      } }, el("span", { class: "nr" }), x.text)));
+      rechts.forEach((x, r) => rKn.push(el("button", { class: "feld", onclick: () => {
+        if (fertigGemacht) return;
+        const alt = rechtsVon(r);
+        if (aktiv == null) { if (alt != null) { paar.delete(alt); aufbauen(); } return; }
+        if (alt != null) paar.delete(alt);
+        paar.set(aktiv, r);
+        aktiv = links.findIndex((_, l) => !paar.has(l));
+        if (aktiv < 0) aktiv = null;
+        aufbauen();
+      } }, el("span", { class: "nr" }), x.text)));
+
+      function auswerten() {
+        fertigGemacht = true; pruefen.classList.add("verborgen");
+        let gut = 0;
+        lKn.forEach((b, l) => {
+          b.disabled = true;
+          const soll = a.paare[links[l].i][1];
+          const ist = rechts[paar.get(l)].text;
+          if (ist === soll) { gut++; b.classList.add("richtig"); }
+          else { b.classList.add("falsch"); b.append(el("span", { class: "soll" }, "→ " + soll)); }
+        });
+        rKn.forEach(b => b.disabled = true);
+        ergebnis.score = gut / links.length; ergebnis.korrekt = gut === links.length;
+        ergebnis.antwort = gut + " von " + links.length + " Paaren richtig";
+        melde(ergebnis.korrekt ? "ok" : (gut > 0 ? "halb" : "nein"),
+          ergebnis.korrekt ? "Alles richtig." : `${gut} von ${links.length} richtig.`, a.erklaerung);
+        abschliessen();
+      }
+      aktiv = 0;
+      karte.append(el("p", { class: "gedaempft" }, "Tippe links ein Feld an, dann rechts das passende. Antippen löst ein Paar wieder."),
+        el("div", { class: "zuordnung" }, el("div", { class: "spalte" }, lKn), el("div", { class: "spalte" }, rKn)), pruefen);
+      aufbauen();
+    },
+
+    reihe() {
+      let ord = a.elemente.map((_, i) => i);
+      do { ord = mischen(ord); } while (ord.every((v, i) => v === i) && ord.length > 1);
+      const liste = el("div", { class: "reihe" });
+      let fertigGemacht = false;
+      function aufbauen() {
+        liste.replaceChildren(...ord.map((idx, pos) => el("div", { class: "reihe-el" },
+          el("span", { class: "pos" }, pos + 1 + "."), el("span", { class: "txt" }, a.elemente[idx]),
+          el("button", { "aria-label": "nach oben", disabled: pos === 0 || fertigGemacht, onclick: () => tausch(pos, pos - 1) }, "▲"),
+          el("button", { "aria-label": "nach unten", disabled: pos === ord.length - 1 || fertigGemacht, onclick: () => tausch(pos, pos + 1) }, "▼"))));
+      }
+      function tausch(x, y) { [ord[x], ord[y]] = [ord[y], ord[x]]; aufbauen(); }
+      const pruefen = el("button", { class: "primaer", onclick: () => {
+        fertigGemacht = true; pruefen.classList.add("verborgen"); aufbauen();
+        let gut = 0;
+        [...liste.children].forEach((z, pos) => { const ok = ord[pos] === pos; if (ok) gut++; z.classList.add(ok ? "richtig" : "falsch"); });
+        ergebnis.score = gut / ord.length; ergebnis.korrekt = gut === ord.length;
+        ergebnis.antwort = ord.map(i => a.elemente[i]).join(" → ");
+        melde(ergebnis.korrekt ? "ok" : (gut > 0 ? "halb" : "nein"),
+          ergebnis.korrekt ? "Richtig." : `${gut} von ${ord.length} am richtigen Platz.`,
+          ergebnis.korrekt ? (a.erklaerung || "") : "Richtig ist: " + a.elemente.join(" → ") + ". " + (a.erklaerung || ""));
+        abschliessen();
+      } }, "Antwort prüfen");
+      karte.append(el("p", { class: "gedaempft" }, "Verschiebe mit ▲ und ▼. Ganz oben = zuerst."), liste, pruefen);
+      aufbauen();
+    },
+
+
+    /* Lückentext: Text mit [Lücke]-Stellen, Wörter antippen */
+    luecke() {
+      const teile = a.text.split(/(\[[^\]]+\])/).filter(t => t !== "");
+      const soll = [];
+      const fragmente = teile.map(t => {
+        if (/^\[.*\]$/.test(t)) { soll.push(t.slice(1, -1)); return { luecke: soll.length - 1 }; }
+        return { text: t };
+      });
+      const woerter = mischen(soll.concat(a.ablenker || []));
+      const belegt = soll.map(() => null);   // Index in woerter
+      let aktiv = 0, fertigGemacht = false;
+      const satz = el("p", { class: "lueckentext" });
+      const bank = el("div", { class: "wortbank" });
+      const pruefen = el("button", { class: "primaer", disabled: true, onclick: auswerten }, "Antwort prüfen");
+      function aufbauen() {
+        satz.replaceChildren(...fragmente.map(f => {
+          if (f.text !== undefined) return document.createTextNode(f.text);
+          const i = f.luecke, w = belegt[i];
+          return el("button", { class: "luecke" + (aktiv === i ? " aktiv" : "") + (w != null ? " voll" : ""), "data-i": i,
+            onclick: () => { if (fertigGemacht) return; if (belegt[i] != null) belegt[i] = null; aktiv = i; aufbauen(); } },
+            w != null ? woerter[w] : "…");
+        }));
+        bank.replaceChildren(...woerter.map((w, j) => el("button", { class: "chip wort", disabled: belegt.includes(j) || fertigGemacht,
+          onclick: () => {
+            if (aktiv == null) aktiv = belegt.findIndex(x => x == null);
+            if (aktiv < 0 || aktiv == null) return;
+            belegt[aktiv] = j;
+            const frei = belegt.findIndex(x => x == null);
+            aktiv = frei < 0 ? null : frei;
+            aufbauen();
+          } }, w)));
+        pruefen.disabled = belegt.some(x => x == null);
+      }
+      function auswerten() {
+        fertigGemacht = true; pruefen.classList.add("verborgen");
+        let gut = 0;
+        aufbauen();
+        satz.querySelectorAll(".luecke").forEach(b => {
+          const i = +b.dataset.i, ok = norm(woerter[belegt[i]]) === norm(soll[i]);
+          if (ok) gut++;
+          b.classList.add(ok ? "richtig" : "falsch"); b.disabled = true;
+          if (!ok) b.append(el("span", { class: "soll" }, " → " + soll[i]));
+        });
+        ergebnis.score = gut / soll.length; ergebnis.korrekt = gut === soll.length;
+        ergebnis.antwort = belegt.map(j => woerter[j]).join(", ");
+        melde(ergebnis.korrekt ? "ok" : (gut > 0 ? "halb" : "nein"),
+          ergebnis.korrekt ? "Alles richtig." : `${gut} von ${soll.length} Lücken richtig.`, a.erklaerung);
+        abschliessen();
+      }
+      karte.append(el("p", { class: "gedaempft" }, "Tippe eine Lücke an und dann das passende Wort."), satz, bank, pruefen);
+      aufbauen();
+    },
+
+    /* Schnellsortierer: Karten nacheinander einer Kategorie zuordnen */
+    sortieren() {
+      const karten = mischen(a.elemente.map(e => ({ text: e[0], soll: e[1] })));
+      let i = 0, gut = 0; const falsche = [];
+      const zaehler = el("p", { class: "gedaempft" });
+      const kartenFeld = el("div", { class: "sortierkarte" });
+      const knoepfe = el("div", { class: "sortierknoepfe" });
+      function zeige() {
+        zaehler.textContent = `Karte ${i + 1} von ${karten.length}`;
+        kartenFeld.textContent = karten[i].text;
+        kartenFeld.className = "sortierkarte";
+      }
+      a.kategorien.forEach(kat => knoepfe.append(el("button", { onclick: () => {
+        if (i >= karten.length) return;
+        const ok = norm(kat) === norm(karten[i].soll);
+        if (ok) gut++; else falsche.push(karten[i]);
+        kartenFeld.classList.add(ok ? "richtig" : "falsch");
+        kartenFeld.textContent = ok ? "✓ " + karten[i].text : "✗ " + karten[i].text + " → " + karten[i].soll;
+        knoepfe.querySelectorAll("button").forEach(b => b.disabled = true);
+        setTimeout(() => {
+          i++;
+          knoepfe.querySelectorAll("button").forEach(b => b.disabled = false);
+          if (i < karten.length) zeige(); else fertig();
+        }, ok ? 450 : 1300);
+      } }, kat)));
+      function fertig() {
+        knoepfe.remove(); zaehler.remove();
+        kartenFeld.className = "sortierkarte erledigt";
+        kartenFeld.textContent = `${gut} von ${karten.length} richtig sortiert`;
+        ergebnis.score = gut / karten.length; ergebnis.korrekt = gut === karten.length;
+        ergebnis.antwort = `${gut}/${karten.length} richtig`;
+        melde(ergebnis.korrekt ? "ok" : (gut > 0 ? "halb" : "nein"), ergebnis.korrekt ? "Alles richtig sortiert." : "Noch nicht ganz.",
+          (falsche.length ? "Richtig wäre: " + falsche.map(f => f.text + " → " + f.soll).join("; ") + ". " : "") + (a.erklaerung || ""));
+        abschliessen();
+      }
+      karte.append(el("p", { class: "gedaempft" }, "Wohin gehört die Karte? Tippe die passende Kategorie."), zaehler, kartenFeld, knoepfe);
+      zeige();
+    },
+
+    /* Schätzfrage mit Schieberegler */
+    schaetzen() {
+      const mitte = Math.round(((a.min + a.max) / 2) / (a.schritt || 1)) * (a.schritt || 1);
+      const regler = el("input", { type: "range", min: a.min, max: a.max, step: a.schritt || 1, value: mitte, "aria-label": "Schätzung" });
+      const anzeige = el("output", { class: "schaetzwert" }, mitte + " " + (a.einheit || ""));
+      regler.addEventListener("input", () => anzeige.textContent = regler.value + " " + (a.einheit || ""));
+      const minus = el("button", { "aria-label": "weniger", onclick: () => { regler.stepDown(); regler.dispatchEvent(new Event("input")); } }, "−");
+      const plus = el("button", { "aria-label": "mehr", onclick: () => { regler.stepUp(); regler.dispatchEvent(new Event("input")); } }, "+");
+      const pruefen = el("button", { class: "primaer", onclick: () => {
+        pruefen.classList.add("verborgen"); regler.disabled = minus.disabled = plus.disabled = true;
+        const x = Number(regler.value), d = Math.abs(x - a.richtig), t = a.toleranz || 0;
+        ergebnis.score = d <= t ? 1 : d <= 2 * t ? 0.5 : 0; ergebnis.korrekt = d <= t;
+        ergebnis.antwort = x + " " + (a.einheit || "");
+        melde(ergebnis.korrekt ? "ok" : ergebnis.score > 0 ? "halb" : "nein",
+          ergebnis.korrekt ? "Gut geschätzt!" : ergebnis.score > 0 ? "Knapp daneben." : "Daneben.",
+          `Richtig: ${a.richtig} ${a.einheit || ""}. ` + (a.erklaerung || ""));
+        abschliessen();
+      } }, "Schätzung prüfen");
+      karte.append(el("div", { class: "schaetzer" }, minus, regler, plus), anzeige,
+        el("p", { class: "gedaempft" }, `Bereich ${a.min} bis ${a.max} ${a.einheit || ""}`), pruefen);
+    },
+    kurz() {
+      const feld = el("input", { type: "text", maxlength: "200", autocomplete: "off", autocapitalize: "sentences",
+                                 placeholder: "Stichworte oder 1 Satz", "aria-label": "Deine Antwort" });
+      const hinweis = el("p", { class: "gedaempft verborgen" }, "Schreib zuerst etwas hin.");
+      const pruefen = el("button", { class: "primaer", onclick: auswerten }, "Antwort prüfen");
+      feld.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); auswerten(); } });
+      function auswerten() {
+        if (!feld.value.trim()) { hinweis.classList.remove("verborgen"); feld.focus(); return; }
+        feld.disabled = true; pruefen.classList.add("verborgen"); hinweis.classList.add("verborgen");
+        const r = pruefeKurz(a, feld.value);
+        ergebnis.antwort = feld.value.trim();
+        ergebnis.korrekt = r.ok;
+        ergebnis.score = r.ok ? 1 : (r.treffer > 0 ? r.treffer / r.noetig : 0);
+        feld.classList.add(r.ok ? "richtig" : "falsch");
+        const muster = el("p", { style: "margin:.4em 0 0" }, el("strong", {}, "Musterlösung: "), a.loesung);
+        let selbst = null;
+        if (!r.ok && optionen.selbstkorrektur) {
+          selbst = el("button", { style: "margin-top:8px", onclick: () => {
+            ergebnis.score = 1; ergebnis.korrekt = true; ergebnis.selbst = true;
+            melde("ok", "Gut – selbst korrigiert.", "", muster);
+            if (optionen.beiKorrektur) optionen.beiKorrektur(ergebnis);
+          } }, "Ich hatte es sinngemäss richtig");
+        }
+        if (r.ok) melde("ok", "Richtig.", "", muster);
+        else if (r.treffer > 0) melde("halb", `Teilweise: ${r.treffer} von ${r.noetig} nötigen Punkten.`, "", el("div", {}, muster, selbst));
+        else melde("nein", "Noch nicht.", "", el("div", {}, muster, selbst));
+        abschliessen();
+      }
+      karte.append(
+        (a.mindestens || 1) > 1 ? el("p", { class: "gedaempft" }, `Nenne mindestens ${a.mindestens} Dinge.`) : null,
+        feld, hinweis, el("div", { class: "zeile" }, pruefen));
+      if (optionen.fokus !== false) setTimeout(() => feld.focus(), 50);
+    }
+  };
+
+  (typen[a.typ] || typen.mc)();
+  karte.append(rm);
+  return karte;
+}
+
+/* ========================================================================
+   THEMENWAHL — Prüfungsblöcke und einzelne Themen antippen
+   ======================================================================== */
+function themenAnzahl(schluessel) { return DATEN.aufgaben.filter(a => a.thema === schluessel).length; }
+
+function zeigeThemenwahl(ziel, auswahl, beiAenderung) {
+  const kasten = el("div");
+  function aufbauen() {
+    kasten.replaceChildren();
+    kasten.append(el("p", { class: "gedaempft" }, "Tippe einen Prüfungsblock an, um alle Themen davon zu wählen – oder wähle einzelne Themen."));
+    const bl = el("div", { class: "chips" });
+    for (const [nr, name] of Object.entries(DATEN.bloecke)) {
+      const schl = Object.keys(DATEN.themen).filter(k => DATEN.themen[k].pruefung.includes(Number(nr)));
+      const alle = schl.length && schl.every(k => auswahl.has(k));
+      bl.append(el("button", { class: "chip block" + (alle ? " an" : ""), onclick: () => {
+        if (alle) schl.forEach(k => auswahl.delete(k)); else schl.forEach(k => auswahl.add(k));
+        aufbauen(); beiAenderung();
+      } }, name));
+    }
+    const ch = el("div", { class: "chips" });
+    for (const [k, t] of Object.entries(DATEN.themen)) {
+      const n = themenAnzahl(k); if (!n) continue;
+      ch.append(el("button", { class: "chip" + (auswahl.has(k) ? " an" : ""), onclick: () => {
+        auswahl.has(k) ? auswahl.delete(k) : auswahl.add(k); aufbauen(); beiAenderung();
+      } }, `${t.name} (${n})`));
+    }
+    kasten.append(el("h3", {}, "Prüfungsblöcke"), bl, el("h3", {}, "Themen"), ch);
+  }
+  aufbauen();
+  ziel.append(kasten);
+}
+
+function poolAus(auswahl) { return DATEN.aufgaben.filter(a => auswahl.has(a.thema)); }
+
+
+/* ========================================================================
+   SPIELRAHMEN — Startbildschirm, Fragen-Fenster, Spielende.
+   Wird von den Lernspielen (Breakout, Koch-Sprint) gemeinsam verwendet.
+   ======================================================================== */
+const RZ = {
+  auswahl: new Set(Speicher.lies(SP + "auswahl", Object.keys(DATEN.themen))),
+  stapel: [], fragen: 0, richtig: 0, fehler: []
+};
+RZ.auswahl = new Set([...RZ.auswahl].filter(k => DATEN.themen[k]));
+if (!RZ.auswahl.size) RZ.auswahl = new Set(Object.keys(DATEN.themen));
+
+function rzNaechsteFrage() {
+  if (!RZ.stapel.length) RZ.stapel = mischen(poolAus(RZ.auswahl));
+  return RZ.stapel.shift();
+}
+function rzSpaeterNochmals(a) {
+  RZ.stapel.splice(Math.min(RZ.stapel.length, 3 + Math.floor(Math.random() * 3)), 0, a);
+}
+function rzNeuesSpiel() { RZ.stapel = mischen(poolAus(RZ.auswahl)); RZ.fragen = 0; RZ.richtig = 0; RZ.fehler = []; }
+
+function rzLoesung(a) { return loesungText(a); }
+
+/* Startbildschirm: cfg = {titel, einleitung, regeln:[…], rekordSchluessel, beiStart} */
+function rzStartBild(ziel, cfg) {
+  document.body.classList.remove("spielt");
+  ziel.replaceChildren();
+  const rekord = Speicher.lies(cfg.rekordSchluessel, 0);
+  const info = el("p", { class: "gedaempft" });
+  const los = el("button", { class: "primaer", onclick: cfg.beiStart }, "▶ Spiel starten");
+  const aktualisieren = () => {
+    const n = poolAus(RZ.auswahl).length;
+    info.textContent = n ? `${n} Fragen in deiner Auswahl.` : "Wähle mindestens ein Thema.";
+    los.disabled = n === 0;
+    Speicher.schreib(SP + "auswahl", [...RZ.auswahl]);
+  };
+  const themen = el("div");
+  zeigeThemenwahl(themen, RZ.auswahl, aktualisieren);
+  ziel.append(el("div", { class: "huelle" },
+    DATEN.blockseite ? el("p", { style: "margin:0 0 8px" }, el("a", { href: "index.html", style: "color:inherit" }, "← Blockübersicht: Lernpfad und alle Spiele")) : null,
+    el("div", { class: "karte" },
+      el("h1", {}, cfg.titel),
+      el("p", { class: "gedaempft" }, DATEN.titel + " · " + (DATEN.untertitel || "")),
+      el("p", {}, cfg.einleitung),
+      el("ul", {}, cfg.regeln.map(r => el("li", {}, r))),
+      rekord ? el("p", { class: "gedaempft" }, `Dein Rekord auf diesem Gerät: ${rekord} Punkte`) : null),
+    el("div", { class: "karte" }, el("h2", {}, "Welcher Stoff soll abgefragt werden?"), themen, info,
+      el("div", { class: "zeile" }, los))));
+  aktualisieren();
+}
+
+/* Fragen-Fenster.
+   kopf = {icon, titel, text}
+   beiAntwort(ergebnis, a) gibt {text, knoepfe:[{label, primaer, aktion}]} zurück;
+   jede aktion bekommt die Funktion schliessen() als Argument. */
+function rzFrage(kopf, beiAntwort) {
+  if (document.querySelector(".overlay")) return false;
+  const a = rzNaechsteFrage();
+  RZ.fragen++;
+  const ziel = el("div"), knoepfe = el("div", { class: "zeile" });
+  const ov = el("div", { class: "overlay" }, el("div", { class: "fenster" },
+    el("div", { class: "kopf" }, el("span", { class: "gross" }, kopf.icon),
+      el("div", {}, el("strong", {}, kopf.titel), el("div", { class: "gedaempft" }, kopf.text))),
+    ziel, knoepfe));
+  document.body.append(ov);
+  const schliessen = () => ov.remove();
+  zeigeAufgabe(a, ziel, ergebnis => {
+    if (ergebnis.korrekt) RZ.richtig++;
+    else { RZ.fehler.push(a); rzSpaeterNochmals(a); }
+    const r = beiAntwort(ergebnis, a);
+    knoepfe.append(el("p", { class: "belohnung", style: "width:100%;margin:6px 0 0" }, r.text));
+    let erster = null;
+    r.knoepfe.forEach(k => {
+      const b = el("button", { class: k.primaer ? "primaer" : "", onclick: () => k.aktion(schliessen) }, k.label);
+      if (!erster) erster = b;
+      knoepfe.append(b);
+    });
+    setTimeout(() => { if (erster) { erster.scrollIntoView({ block: "nearest" }); if (a.typ !== "kurz") erster.focus(); } }, 60);
+  }, { selbstkorrektur: false });
+  return true;
+}
+
+/* Spielende: cfg = {punkte, zeile, rekordSchluessel, verlaufSchluessel, extra, beiNochmals, beiThemen} */
+function rzEnde(cfg) {
+  document.querySelectorAll(".overlay,.dialog-hg").forEach(x => x.remove());
+  const alt = Speicher.lies(cfg.rekordSchluessel, 0);
+  const neu = cfg.punkte > alt;
+  if (neu) Speicher.schreib(cfg.rekordSchluessel, cfg.punkte);
+  const verlauf = Speicher.lies(cfg.verlaufSchluessel, []);
+  verlauf.push(Object.assign({ zeit: Date.now(), punkte: cfg.punkte, fragen: RZ.fragen, richtig: RZ.richtig }, cfg.extra || {}));
+  Speicher.schreib(cfg.verlaufSchluessel, verlauf.slice(-100));
+  const fehler = [...new Set(RZ.fehler)];
+  const ov = el("div", { class: "overlay" }, el("div", { class: "fenster" },
+    el("h2", {}, "Spiel vorbei"),
+    el("p", {}, el("strong", {}, `${cfg.punkte} Punkte`), " · " + cfg.zeile + (neu ? " · 🏆 Neuer Rekord!" : "")),
+    el("p", {}, `Fragen: ${RZ.richtig} von ${RZ.fragen} richtig beantwortet.`),
+    fehler.length ? el("div", {}, el("h3", {}, "Das solltest du nochmals anschauen:"),
+      el("table", {}, el("tbody", {}, fehler.map(a => el("tr", {},
+        el("td", {}, (a.typ === "rf" ? "«" + a.aussage + "»" : a.frage),
+          el("div", { class: "gedaempft" }, "Lösung: " + rzLoesung(a)))))))) : el("p", {}, "Alle Fragen richtig – stark!"),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: () => { ov.remove(); cfg.beiNochmals(); } }, "Nochmals spielen"),
+      el("button", { onclick: () => { ov.remove(); cfg.beiThemen(); } }, "Themen ändern"))));
+  document.body.append(ov);
+}
+
+/* gemeinsame Halte-Knöpfe für Touch: setzt zustand[schluessel] */
+function rzHalten(knopf, zustand, schluessel) {
+  const an = e => { e.preventDefault(); zustand[schluessel] = true; };
+  const aus = e => { e.preventDefault(); zustand[schluessel] = false; };
+  knopf.addEventListener("pointerdown", an);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(t => knopf.addEventListener(t, aus));
+  knopf.addEventListener("contextmenu", e => e.preventDefault());
+  return knopf;
+}
+
+/* Leinwand mit scharfer Darstellung */
+function rzLeinwand(b, h) {
+  const c = el("canvas", { "aria-label": "Spielfeld" });
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = b * dpr; c.height = h * dpr;
+  const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+  return { c, ctx };
+}
+
+
+/* ========================================================================
+   KÜCHEN-ESCAPE – vier Schlösser, je drei Ziffern. Jede richtige Antwort
+   verrät eine Ziffer. Falsch = 30 Sekunden Strafzeit.
+   ======================================================================== */
+const SPIEL = { ziffernProSchloss: 3, strafSekunden: 30 };
+const RAEUME = [
+  { ico: "🧊", name: "Kühlraum", text: "Der Kühlraum ist mit einem Zahlenschloss gesichert." },
+  { ico: "🥫", name: "Vorratskammer", text: "Hinter der Tür der Vorratskammer hängt der nächste Schlüssel." },
+  { ico: "🔥", name: "Herd & Backofen", text: "Der Backofen ist verriegelt – darin liegt ein Hinweis." },
+  { ico: "🗝️", name: "Ausgang", text: "Die letzte Tür führt hinaus. Nur wer alles weiss, kommt raus!" }
+];
+const app = $("#app");
+const REKORD = SP + "escape_bestzeit";
+let S, uhrTakt = null;
+
+function start() {
+  document.body.classList.add("escape");
+  const name = el("input", { type: "text", maxlength: "24", value: Speicher.lies(SP + "escape_name", "Gruppe 1"), "aria-label": "Gruppenname" });
+  rzStartBild(app, {
+    titel: "🔐 Küchen-Escape",
+    einleitung: "Eure Kochgruppe ist in der Schulküche eingeschlossen. Vier Schlösser trennen euch vom Ausgang. Jede richtige Antwort verrät eine Ziffer des Codes.",
+    regeln: ["Wählt eine Tür. Beantwortet Fragen, bis alle drei Ziffern sichtbar sind, und tippt dann den Code ein.",
+             `Falsche Antwort = ${SPIEL.strafSekunden} Sekunden Strafzeit und eine neue Frage.`,
+             "Die Türen müssen der Reihe nach geöffnet werden. Am Schluss zählt eure Zeit.",
+             "Ideal zu zweit oder zu dritt an einem Tablet: zuerst besprechen, dann antippen."],
+    rekordSchluessel: SP + "escape_dummy", beiStart: () => { Speicher.schreib(SP + "escape_name", name.value.trim() || "Gruppe 1"); spielStarten(name.value.trim() || "Gruppe 1"); }
+  });
+  const karte = app.querySelector(".karte");
+  const best = Speicher.lies(REKORD, null);
+  karte.append(el("label", {}, "Name eurer Gruppe (kein echter Name nötig): ", name),
+    best ? el("p", { class: "gedaempft" }, `Bestzeit auf diesem Gerät: ${zeit(best.s)} (${best.name})`) : null);
+}
+function zeit(s) { s = Math.round(s); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function sekunden() { return (Date.now() - S.start) / 1000 + S.strafe; }
+
+function spielStarten(name) {
+  rzNeuesSpiel();
+  S = { name, start: Date.now(), strafe: 0, offen: 0,
+        codes: RAEUME.map(() => Array.from({ length: SPIEL.ziffernProSchloss }, () => Math.floor(Math.random() * 10))),
+        sichtbar: RAEUME.map(() => 0), raum: null };
+  if (uhrTakt) clearInterval(uhrTakt);
+  uhrTakt = setInterval(() => { const u = $("#uhr"); if (u) u.textContent = "⏱ " + zeit(sekunden()); }, 500);
+  plan();
+}
+function kopf() {
+  return el("div", { class: "esc-kopf" }, el("strong", {}, "🔐 " + S.name), el("span", { class: "esc-uhr", id: "uhr" }, "⏱ " + zeit(sekunden())),
+    el("button", { onclick: () => frage("Escape abbrechen?", () => { clearInterval(uhrTakt); start(); }, "Abbrechen", "Weiterspielen") }, "✕"));
+}
+function plan() {
+  app.replaceChildren();
+  app.append(el("div", { class: "huelle" }, kopf(),
+    el("div", { class: "geschichte" }, S.offen === 0 ? "Es ist 13:20. Alle anderen sind schon weg – und die Küchentür ist zu! Auf dem Tresor klebt ein Zettel: «Nur wer die Kochtheorie beherrscht, kommt hier raus.»"
+      : S.offen < RAEUME.length ? `${S.offen} von ${RAEUME.length} Schlössern offen. Weiter so!` : ""),
+    el("div", { class: "tueren", style: "margin-top:12px" }, RAEUME.map((r, i) => {
+      const offen = i < S.offen, dran = i === S.offen;
+      return el("button", { class: "tuer" + (offen ? " offen" : dran ? "" : " gesperrt"), disabled: !dran, onclick: () => raum(i) },
+        el("span", { class: "ico" }, offen ? "✅" : r.ico), el("strong", {}, r.name),
+        el("span", {}, offen ? "geöffnet" : dran ? `${S.sichtbar[i]} von ${SPIEL.ziffernProSchloss} Ziffern` : "noch verschlossen"));
+    }))));
+}
+function codeAnzeige(i) {
+  return el("div", { class: "code" }, S.codes[i].map((z, j) => el("span", { class: j < S.sichtbar[i] ? "" : "leer" }, j < S.sichtbar[i] ? z : "?")));
+}
+function raum(i) {
+  S.raum = i;
+  if (S.sichtbar[i] >= SPIEL.ziffernProSchloss) return schloss(i);
+  const a = rzNaechsteFrage(); RZ.fragen++;
+  app.replaceChildren();
+  const ziel = el("div"), knoepfe = el("div", { class: "zeile" });
+  app.append(el("div", { class: "huelle" }, kopf(),
+    el("div", { class: "geschichte" }, el("strong", {}, RAEUME[i].ico + " " + RAEUME[i].name + ": "), RAEUME[i].text), codeAnzeige(i), ziel, knoepfe));
+  zeigeAufgabe(a, ziel, e => {
+    let text;
+    if (e.korrekt) { RZ.richtig++; S.sichtbar[i]++; text = `Richtig! Ziffer ${S.sichtbar[i]} ist ${S.codes[i][S.sichtbar[i] - 1]}.`; }
+    else { RZ.fehler.push(a); rzSpaeterNochmals(a); S.strafe += SPIEL.strafSekunden; text = `Leider falsch: +${SPIEL.strafSekunden} Sekunden Strafzeit.`; }
+    knoepfe.append(el("p", { class: e.korrekt ? "belohnung" : "strafe", style: "width:100%;margin:6px 0 0" }, text),
+      el("button", { class: "primaer", onclick: () => S.sichtbar[i] >= SPIEL.ziffernProSchloss ? schloss(i) : raum(i) },
+        S.sichtbar[i] >= SPIEL.ziffernProSchloss ? "🔢 Code eingeben" : "Nächste Frage"),
+      el("button", { onclick: plan }, "Zum Plan"));
+  }, { selbstkorrektur: false });
+}
+function schloss(i) {
+  let eingabe = [];
+  app.replaceChildren();
+  const anzeige = el("div", { class: "code" });
+  const meldung = el("p", { style: "text-align:center;min-height:1.5em" });
+  const zeigen = () => anzeige.replaceChildren(...Array.from({ length: SPIEL.ziffernProSchloss }, (_, j) => el("span", { class: eingabe[j] == null ? "leer" : "" }, eingabe[j] ?? "_")));
+  const tippe = z => {
+    if (eingabe.length >= SPIEL.ziffernProSchloss) return;
+    eingabe.push(z); zeigen();
+    if (eingabe.length === SPIEL.ziffernProSchloss) {
+      if (eingabe.join("") === S.codes[i].join("")) {
+        meldung.textContent = "🔓 Klick! Das Schloss ist offen."; S.offen++;
+        setTimeout(() => S.offen >= RAEUME.length ? geschafft() : plan(), 900);
+      } else { meldung.textContent = "Falscher Code – schau nochmals genau hin. (+10 s)"; S.strafe += 10; setTimeout(() => { eingabe = []; zeigen(); }, 900); }
+    }
+  };
+  app.append(el("div", { class: "huelle" }, kopf(),
+    el("div", { class: "karte", style: "text-align:center" }, el("h2", {}, RAEUME[i].ico + " Zahlenschloss: " + RAEUME[i].name),
+      el("p", {}, "Eure Ziffern:"), codeAnzeige(i), el("p", {}, "Tippt den Code ein:"), anzeige,
+      el("div", { class: "ziffernblock" }, [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "✓"].map(z => el("button", {
+        onclick: () => { if (z === "⌫") { eingabe.pop(); zeigen(); } else if (z !== "✓") tippe(z); } }, String(z)))),
+      meldung)));
+  zeigen();
+}
+function geschafft() {
+  clearInterval(uhrTakt);
+  const s = sekunden(), best = Speicher.lies(REKORD, null), neu = !best || s < best.s;
+  if (neu) Speicher.schreib(REKORD, { s, name: S.name });
+  const fehler = [...new Set(RZ.fehler)];
+  app.replaceChildren();
+  app.append(el("div", { class: "huelle" }, el("div", { class: "karte" },
+    el("h1", {}, "🎉 Ausgebrochen!"),
+    el("p", {}, el("strong", {}, `${S.name}: ${zeit(s)}`), ` (davon ${zeit(S.strafe)} Strafzeit)` + (neu ? " · 🏆 Neue Bestzeit!" : "")),
+    el("p", {}, `${RZ.richtig} von ${RZ.fragen} Fragen richtig.`),
+    fehler.length ? el("div", {}, el("h3", {}, "Diese Fragen solltet ihr nochmals anschauen:"),
+      el("table", {}, el("tbody", {}, fehler.map(a => el("tr", {}, el("td", {}, a.typ === "rf" ? "«" + a.aussage + "»" : a.frage,
+        el("div", { class: "gedaempft" }, "Lösung: " + loesungText(a)))))))) : null,
+    el("div", { class: "zeile" }, el("button", { class: "primaer", onclick: () => spielStarten(S.name) }, "Nochmals"),
+      el("button", { onclick: start }, "Themen ändern"), el("button", { onclick: () => window.print() }, "Urkunde drucken")))));
+}
+start();
+</script>
+</body>
+</html>
