@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 4 · Block 26 · Real</title>
+<style>
+:root{
+  --bg:#f3f6f2; --karte:#ffffff; --text:#1b2430; --gedaempft:#566270;
+  --akzent:#1f6b4f; --akzent-hell:#2e9b72; --akzent-zart:#e6f3ec; --rand:#d6dee3;
+  --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:12px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:180px;font-size:1rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.2rem;margin:.3em 0 .5em;line-height:1.3}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;
+       touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.primaer[disabled]{opacity:.45}
+.klein{min-height:40px;padding:6px 12px;font-size:.92rem}
+.zurueck{background:transparent;border:1px solid var(--rand);font-size:.95rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zeile.rechts{justify-content:flex-end}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.chip{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--akzent-zart);
+      color:var(--akzent);font-weight:700;vertical-align:middle;white-space:nowrap}
+.chip.al{background:#fbf1da;color:#7a5a07}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.menue button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px}
+.menue .gross{font-size:2rem;line-height:1}
+.menue strong{font-size:1.1rem}
+.izk{list-style:none;padding:0;margin:8px 0}
+.izk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #edf1ef}
+.izk li:last-child{border-bottom:none}
+.izk .lz{font-weight:700;color:var(--akzent);min-width:42px}
+.sterne{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.leiste{height:10px;background:#e3e9e6;border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+/* Lernpfad */
+.pfad{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.pfad li{position:relative;padding-left:66px;margin-bottom:12px}
+.pfad li::before{content:"";position:absolute;left:25px;top:52px;bottom:-14px;width:4px;background:#cfdcd5}
+.pfad li:last-child::before{display:none}
+.pfad .knoten{position:absolute;left:4px;top:6px;width:46px;height:46px;border-radius:50%;background:#fff;
+              border:3px solid var(--akzent);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--akzent)}
+.pfad .knoten.fertig{background:var(--akzent);color:#fff}
+.pfad button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;min-height:62px}
+.pfad .ico{font-size:1.6rem}
+.merke ul{margin:.3em 0;padding-left:1.2em}
+.merke li{margin:.25em 0}
+.wortspeicher{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wortspeicher span{background:#f3f0e4;border:1px solid #e2dcc2;border-radius:8px;padding:2px 9px;font-size:.92rem}
+/* Aufgaben */
+.frage{font-weight:600;margin:.2em 0 .6em}
+.antworten{display:grid;gap:10px;margin:10px 0}
+.antwort{text-align:left;width:100%;display:flex;gap:10px;align-items:center}
+.antwort .buchst{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;
+                 background:#eef2f0;font-weight:700;font-size:.9rem}
+.antwort.gewaehlt,.waehlbar.gewaehlt{border:2px solid var(--akzent);background:var(--akzent-zart)}
+.antwort.richtig,.waehlbar.richtig{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38;font-weight:600}
+.antwort.falsch,.waehlbar.falsch{background:#fbeceb;border:2px solid var(--falsch);color:#8c271f}
+.antwort.fehlt,.waehlbar.fehlt{border:2px dashed var(--richtig)}
+.antwort[disabled],.waehlbar[disabled]{opacity:1;color:inherit}
+.zwei-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei-spalten .spalte{display:grid;gap:8px;align-content:start}
+.waehlbar{text-align:left;width:100%;position:relative;padding-right:40px}
+.waehlbar .nr{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;border-radius:50%;
+              background:var(--akzent);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.waehlbar.aktiv{outline:3px solid var(--gold);outline-offset:1px}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reihe li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--rand);border-radius:12px;padding:6px 8px}
+.reihe li .pos{font-weight:700;color:var(--akzent);min-width:26px;text-align:center}
+.reihe li .inhalt{flex:1}
+.reihe li button{min-width:48px;padding:6px}
+.reihe li.richtig{border:2px solid var(--richtig);background:#eef8f2}
+.reihe li.falsch{border:2px solid var(--falsch);background:#fdf1f0}
+.lueckentext{line-height:2.4}
+select{font:inherit;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--rand);background:#fff;max-width:100%}
+select.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+select.falsch{border:2px solid var(--falsch);background:#fbeceb}
+input[type=text],textarea{font:inherit;min-height:var(--tap);padding:10px;border:1px solid var(--rand);border-radius:10px;width:100%;background:#fff}
+input.kurz{width:170px;max-width:100%}
+input.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+input.falsch{border:2px solid var(--falsch);background:#fbeceb}
+textarea{min-height:110px;resize:vertical}
+.einheit{font-weight:600;margin-left:6px}
+.korrektur{font-size:.95rem;margin-top:6px;color:#145c38}
+.tab-wahl{width:100%;border-collapse:collapse;margin:8px 0}
+.tab-wahl td,.tab-wahl th{border-bottom:1px solid var(--rand);padding:8px 6px;vertical-align:middle;text-align:left}
+.tab-wahl .optionen{display:flex;flex-wrap:wrap;gap:6px}
+.tab-wahl .optionen button{min-height:44px;padding:6px 10px;font-size:.92rem}
+.satz{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf1ef}
+.satz .nr{font-weight:700;color:var(--akzent);min-width:24px}
+.satz .inhalt{flex:1}
+.satz button{min-width:110px}
+.satz.markiert{background:#fff8e6}
+.material{margin:8px 0 12px}
+.material table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}
+.material th,.material td{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:middle}
+.material th{background:#eef3f0}
+.material .info{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:8px 12px;border-radius:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.halb{background:#fbf4e1;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8c271f}
+.muster{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:10px 12px;border-radius:8px;margin:8px 0}
+.kriterium{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.kriterium input{width:26px;height:26px;margin-top:2px;flex:none}
+.ico-svg{display:inline-block;vertical-align:middle;line-height:0}
+.ico-svg svg{width:2.4em;height:2.4em}
+.ico-svg.gross svg{width:4.2em;height:4.2em}
+table.auswertung{width:100%;border-collapse:collapse}
+table.auswertung td,table.auswertung th{border-bottom:1px solid var(--rand);padding:8px 6px;text-align:left;vertical-align:top}
+.lz-zeile{padding:10px 0;border-bottom:1px solid #edf1ef}
+.lz-zeile .status{font-weight:700}
+.lz-zeile .status.ok{color:var(--richtig)}
+.lz-zeile .status.ueben{color:#9a5b00}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border-radius:8px;background:#eef3f0}
+.uhr.knapp{background:#fbeceb;color:#8c271f}
+.navchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.navchips button{min-height:40px;min-width:44px;padding:4px 8px;font-size:.9rem}
+.navchips button.beantwortet{background:var(--akzent-zart);border-color:var(--akzent)}
+.navchips button.aktuell{outline:3px solid var(--gold)}
+/* Spiele */
+.spielkopf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.anzeige{display:flex;gap:8px;flex-wrap:wrap}
+.anzeige span{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.memory{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.memory button{min-height:108px;font-size:.95rem;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px}
+.memory button.zu{background:linear-gradient(135deg,var(--akzent),var(--akzent-hell));color:#fff;font-size:1.8rem;border-color:var(--akzent)}
+.memory button.offen{background:#fffdf3;border:2px solid var(--gold)}
+.memory button.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.karte-mitte{font-size:1.25rem;font-weight:600;text-align:center;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.kat-knoepfe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kat-knoepfe button{min-height:64px;font-weight:600}
+.blitz-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitz-knoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.btn-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c38}
+.btn-nein{background:#fbeceb;border-color:var(--falsch);color:#8c271f}
+.blinken-ok{animation:ok .45s}
+.blinken-nein{animation:nein .45s}
+@keyframes ok{0%{background:#c9ecd7}100%{background:#fff}}
+@keyframes nein{0%{background:#f6cdc9}100%{background:#fff}}
+.leiter{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:3px}
+.leiter li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;font-size:.9rem;background:#f4f6f5}
+.leiter li.sicher{font-weight:700;border:1px solid var(--gold)}
+.leiter li.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter li.erreicht{background:#e6f4ec}
+.show{display:grid;grid-template-columns:1fr 200px;gap:14px}
+.code-felder{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code-felder input{width:64px;text-align:center;font-size:1.5rem;font-weight:700}
+.schloss{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+.schloss .zu{font-size:1.6rem}
+.zeitstrahl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.zeitstrahl li{background:#e6f4ec;border:1px solid var(--richtig);border-radius:10px;padding:8px 10px}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+.fuss{margin-top:28px;color:var(--gedaempft);font-size:.85rem;text-align:center}
+/* Spiele V3 Jahr 2: Bild-/Begriff-Paare, Duell, Lueckentext, Budget-Sortieren */
+.bp-feld{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bp-spalte{display:grid;gap:8px;align-content:start}
+.bp-bild{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:96px;padding:8px;font-size:.95rem;width:100%}
+.bp-emoji{font-size:2rem;line-height:1.1}
+.bp-begriff{min-height:96px;font-weight:700;width:100%;padding:8px;font-size:.98rem}
+.bp-bild.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.bp-bild.paar,.bp-begriff.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.duell-leiste{height:14px}
+.duell-leiste > i{transition:width .4s linear}
+.lt-text{line-height:2.7;font-size:1.05rem}
+.lt-luecke{min-height:40px;min-width:92px;padding:2px 10px;margin:0 3px;border:2px dashed var(--akzent);border-radius:8px;background:#fff;font-weight:700;vertical-align:middle}
+.lt-luecke.leer{color:transparent}
+.lt-luecke.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.lt-luecke.richtig{border:2px solid var(--richtig);background:#e6f4ec;color:#145c38}
+.lt-luecke.falsch{border:2px solid var(--falsch);background:#fbeceb;color:#8c271f}
+.lt-bank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lt-wort{min-height:46px;padding:6px 14px;background:#f3f0e4;border-color:#e2dcc2;font-weight:600}
+.lt-wort[disabled]{opacity:.3}
+.kb-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.kb-item{min-height:50px;padding:8px 12px;background:#fff;font-weight:600}
+.kb-item.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.kb-koerbe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.kb-korb{background:var(--karte);border:2px solid var(--rand);border-radius:var(--radius);padding:8px;display:flex;flex-direction:column;gap:8px}
+.kb-kopf{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--akzent-zart);border-color:var(--akzent)}
+.kb-icon{font-size:1.6rem}
+.kb-inhalt{display:flex;flex-wrap:wrap;gap:6px;min-height:44px}
+.kb-chip{min-height:42px;padding:4px 10px;font-size:.92rem;background:#fff}
+.kb-chip.richtig{border:2px solid var(--richtig);background:#e6f4ec;color:#145c38}
+.kb-chip.falsch{border:2px solid var(--falsch);background:#fbeceb;color:#8c271f}
+@media (max-width:420px){
+  .bp-bild,.bp-begriff{min-height:84px;font-size:.88rem}
+  .bp-emoji{font-size:1.6rem}
+}
+@media (hover:hover){
+  button:not([disabled]):hover{border-color:var(--akzent-hell)}
+}
+@media (max-width:620px){
+  body{overflow-wrap:break-word}
+  .pfad button,.tab-wahl,.kat-knoepfe button,.bp-feld button,.kb-koerbe,.material table{-webkit-hyphens:auto;hyphens:auto}
+  .pfad button > span{min-width:0}
+  .tab-wahl tr{display:block;border-bottom:1px solid var(--rand);padding:6px 0}
+  .tab-wahl td{display:block;border-bottom:none;padding:4px 2px}
+  .zwei-spalten{grid-template-columns:1fr}
+  .show{grid-template-columns:1fr}
+  .satz{flex-wrap:wrap}
+  .satz button{min-width:0}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  button,.nicht-drucken,.kopfleiste{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+:root{--akzent:#8a5a12;--akzent-hell:#b37a1f;--akzent-zart:#f8efe0}
+</style>
+</head>
+<body class="real">
+<div class="huelle"><main id="buehne"></main></div>
+<script>
+/* ========================================================================
+   1. INHALT - nur dieser Block wird angepasst. Die Logik darunter kennt
+   keine konkreten Fragen.
+   Aufgabentypen: mc (eine Antwort), multi (mehrere), wf (stimmt/stimmt nicht),
+   zuordnung (Paare), reihenfolge, luecke (Lückentext mit Wortbank), zahl,
+   text, tabelle (pro Zeile eine Spalte), fehlersuche, offen.
+   "richtig" zählt immer ab 1 (1 = erste Antwort bzw. erste Spalte).
+   Quellen: specs/Real/B26 (LK 4, Lernziele-Blatt, Lösungen), Material B21-B25 V3
+   (AB 32, 33, 34, 35, 36, 37, 39, 40).
+   Zahlen: Krankenkasse Kanton SG 2027 (BAG, mittlere Prämien): 19-25 Jahre
+   CHF 291.00, ab 26 Jahren CHF 427.40; Faustregel Wohnen höchstens ein Viertel
+   des Nettolohns; Notgroschen = Ausgaben von 3 Monaten; Kreditkarte Zins bis 12 %;
+   Lernendenlöhne 2027 (CHF 840 / 1'060 / 1'530). Alle Beträge in Fällen sind
+   Beispielwerte. Die LK 4 ist ohne Taschenrechner: einfache Zahlen.
+   ======================================================================== */
+const BUDGET_SELINA = { typ: "tabelle", titel: "Budget von Selina (erfunden), 21, Nettolohn CHF 4'000, wohnt allein. Beispielwerte.", kopf: ["Selinas Budget pro Monat", "CHF"], zeilen: [
+  ["Einnahmen: Nettolohn", "4'000"], ["Miete inkl. Nebenkosten", "1'100"], ["Krankenkasse (junge Erwachsene)", "291"], ["Handy, Internet, TV, Serafe", "109"], ["ÖV-Abo", "150"],
+  ["Essen und Haushalt", "500"], ["Kleider und Schuhe", "100"], ["Freizeit und Ausgang", "350"], ["Steuern (monatlich zurücklegen)", "300"],
+  ["Rückstellungen: Zahnarzt, Franchise, Geschenke", "200"], ["**Total Ausgaben**", "?"], ["**Saldo** (Einnahmen minus Ausgaben)", "?"]] };
+const FALL_LUCA = { typ: "tabelle", titel: "Luca (erfunden) ist 19 und hat die Lehre als Logistiker EFZ abgeschlossen. Er verdient CHF 4'100 netto pro Monat.", kopf: ["Monat", "Was passiert?"], zeilen: [
+  ["1", "Luca zieht in eine eigene Wohnung. Ersparnisse hat er keine."],
+  ["3", "Er kauft eine Spielkonsole und einen grossen Fernseher auf 24 Raten à CHF 80. Seine alten Geräte funktionieren noch."],
+  ["5", "Er schliesst vier Abos ab. Er prüft nicht, was sie zusammen kosten."],
+  ["8", "Die Steuerrechnung kommt. Luca kann sie nicht bezahlen."],
+  ["10", "Um die Rechnungen zu bezahlen, nimmt er einen Kleinkredit auf."],
+  ["12", "Die Krankenkasse mahnt. Eine Betreibung droht."]] };
+const URSACHEN = { typ: "info", text: "Ursachen (AS S. 146): kaum Ersparnisse · Konsumdrang · Unerfahrenheit · Schicksalsschlag · neuer Kredit für alte Schulden" };
+
+const DATEN = {
+  app: {
+    titel: "WAH · Lernkontrolle 4 · Block 26 · Real",
+    kurztitel: "WAH · LK 4 · Real",
+    untertitel: "Wohnen und Krankenkasse, Budget, Zahlungsformen, Steuern, Schulden und Ratenkauf: Übe für die Lernkontrolle 4 in Block 26.",
+    anleitung: "1. Arbeite den Lernpfad durch: kurze Theorie, dann Übungen mit Rückmeldung. 2. Festige dein Wissen mit den Spielen. 3. Schreibe zum Schluss die Probeprüfung. Rechne ohne Taschenrechner, wie in der Lernkontrolle. Schreibe dir Zwischenschritte auf ein Blatt.",
+    fuss: "Lernapp WAH · 3. Oberstufe Real · KI-Jahresplanung V3 · ohne Login, deine Daten bleiben auf diesem Gerät.",
+    schluessel: "wah2jp-v3-j2-lk4-b26-real"
+  },
+
+  lernziele: [
+    { id: "LZ1", art: "gL", text: "Ich kann realistisch schätzen, was Wohnen und Krankenkasse kosten, und mit der Faustregel prüfen, ob die Wohnkosten zu einem Lohn passen." },
+    { id: "LZ2", art: "gL", text: "Ich kann fixe, variable und unregelmässige Kosten unterscheiden und ein Budget mit Rückstellungen und Notgroschen ergänzen." },
+    { id: "LZ3", art: "gL", text: "Ich kann Zahlungsformen nach «sofort» oder «später» unterscheiden, ihre Nachteile nennen und bei einem Angebot die Gesamtkosten berechnen." },
+    { id: "LZ4", art: "gL", text: "Ich kann erklären, wofür Steuern gebraucht werden und ab wann ich steuerpflichtig bin, und berechnen, wie viel ich monatlich zurücklege." },
+    { id: "LZ5", art: "gL", text: "Ich kann in einem Fall Ursachen der Verschuldung benennen und zeigen, wo man hätte aussteigen können." },
+    { id: "LZ6", art: "aL", text: "Ich kann berechnen, was ein Ratenkauf mehr kostet, und begründet zwischen Ratenkauf und Sparen entscheiden." }
+  ],
+
+  stationen: [
+    { lz: "LZ1", titel: "Wohnen und Krankenkasse", icon: "🏠",
+      wo: "AB 32, Teil B und Aufgaben 7-10 (Ordner B21\\V3); AS S. 124-129, 132",
+      merke: [
+        "🏠 **Faustregel**: Die Wohnkosten (Miete **mit** Nebenkosten) sind höchstens **ein Viertel** des Nettolohns.",
+        "So rechnest du: **Nettolohn : 4** = Grenze. Beispiel: 4'000 : 4 = CHF 1'000",
+        "Wohnkosten = **Miete + Nebenkosten**",
+        "Kanton SG: WG-Zimmer CHF **500 bis 900** · 1-Zimmer-Wohnung im Mittel CHF 747 · 2-Zimmer-Wohnung CHF 1'075 (ohne Nebenkosten)",
+        "🩺 Krankenkasse (Grundversicherung) im Kanton SG 2027, im Mittel pro Monat: **19 bis 25 Jahre rund CHF 290** (291.00) · **ab 26 Jahren rund CHF 430** (427.40)",
+        "Kaution für eine Wohnung: höchstens **3 Monatsmieten**"
+      ],
+      wortspeicher: ["Nettolohn", "ein Viertel", ": 4", "Miete", "Nebenkosten", "Krankenkasse", "rund CHF 290", "zu hoch", "passt"],
+      uebungen: [
+        { typ: "zahl", frage: "Dein Nettolohn ist CHF 4'400. Wie hoch dürfen die Wohnkosten nach der Faustregel höchstens sein?", vor: "CHF", loesung: 1100, rechenweg: "4'400 : 4 = CHF 1'100",
+          erklaerung: "Ein Viertel heisst: durch 4 teilen." },
+        { typ: "mc", frage: "Ein WG-Zimmer kostet CHF 650 inklusive Nebenkosten. Dein Nettolohn ist CHF 2'800. Passt das?", antworten: ["Ja: 2'800 : 4 = 700. CHF 650 ist weniger.", "Nein: CHF 650 ist mehr als ein Viertel.", "Nein: Ein WG-Zimmer ist immer zu teuer."], richtig: 1, mischen: false,
+          erklaerung: "Die Grenze liegt bei CHF 700. Das Zimmer kostet CHF 650: Es passt." },
+        { typ: "zahl", frage: "Eine Wohnung kostet CHF 980 Miete und CHF 170 Nebenkosten. Wie hoch sind die Wohnkosten pro Monat?", vor: "CHF", loesung: 1150, rechenweg: "980 + 170 = CHF 1'150",
+          erklaerung: "Für die Faustregel zählen Miete und Nebenkosten zusammen." },
+        { typ: "zuordnung", frage: "Was kostet es ungefähr pro Monat? (Kanton SG)", paare: [
+          ["Krankenkasse, junge Erwachsene 19 bis 25", "rund CHF 290"], ["Krankenkasse, Erwachsene ab 26", "rund CHF 430"],
+          ["WG-Zimmer", "CHF 500 bis 900"], ["2-Zimmer-Wohnung (ohne Nebenkosten)", "rund CHF 1'075"]],
+          erklaerung: "BAG, mittlere Prämien 2027 · Kanton SG, Mietpreise (AB 32)." },
+        { typ: "wf", aussage: "Die Kaution für eine Wohnung darf höchstens 3 Monatsmieten betragen.", richtig: true,
+          erklaerung: "OR Art. 257e: höchstens drei Monatszinse, auf einem Sperrkonto." }
+      ] },
+
+    { lz: "LZ2", titel: "Fix, variabel, unregelmässig und Budget", icon: "📋",
+      wo: "AB 33 und AB 34 (Ordner B22\\V3); AS S. 130-137",
+      merke: [
+        "📌 **Fix**: jeden Monat gleich, Vertrag (Miete, Krankenkasse, Handyabo, ÖV-Abo, Raten)",
+        "🔄 **Variabel**: Die Höhe kann ich beeinflussen (Essen, Kleider, Ausgang, Coiffure, Snacks).",
+        "📅 **Unregelmässig**: kommt nicht jeden Monat (Steuern, Zahnarzt, Franchise, Geschenke, Ferien, Jahresbeiträge). Darum: **Jahresbetrag : 12** jeden Monat zurücklegen (**Rückstellung**).",
+        "⚖️ **Saldo** = Einnahmen - Ausgaben. Ist er negativ: variable Kosten kürzen.",
+        "🛟 **Notgroschen** = Ausgaben von **3 Monaten** (Ausgaben pro Monat × 3), auf einem eigenen Sparkonto"
+      ],
+      wortspeicher: ["fix", "variabel", "unregelmässig", "Rückstellung", ": 12", "Saldo", "Notgroschen", "× 3"],
+      uebungen: [
+        { typ: "tabelle", frage: "Fix, variabel oder unregelmässig? Wähle pro Zeile.", spalten: ["fix", "variabel", "unregelmässig"], zeilen: [
+          { text: "Streaming-Abo", richtig: 1 }, { text: "Znüni am Kiosk", richtig: 2 }, { text: "Zahnarztrechnung", richtig: 3 },
+          { text: "ÖV-Monatsabo", richtig: 1 }, { text: "Kinoticket", richtig: 2 }, { text: "Geburtstagsgeschenke", richtig: 3 }],
+          erklaerung: "Vertrag und jeden Monat gleich: fix · kann ich beeinflussen: variabel · nicht jeden Monat: unregelmässig (AB 34)." },
+        { typ: "zahl", frage: "Die Hausratversicherung kostet CHF 120 pro Jahr. Wie viel legst du pro Monat zurück?", vor: "CHF", loesung: 10, rechenweg: "120 : 12 = CHF 10",
+          erklaerung: "Unregelmässige Kosten: Jahresbetrag : 12." },
+        { typ: "zahl", frage: "Einnahmen CHF 1'100, Ausgaben CHF 950. Wie gross ist der Saldo?", vor: "CHF", loesung: 150, rechenweg: "1'100 - 950 = CHF 150",
+          erklaerung: "Saldo = Einnahmen minus Ausgaben." },
+        { typ: "zahl", frage: "Deine Ausgaben betragen CHF 2'500 pro Monat. Wie gross sollte dein Notgroschen sein?", vor: "CHF", loesung: 7500, rechenweg: "3 × 2'500 = CHF 7'500",
+          erklaerung: "Notgroschen = Ausgaben von drei Monaten." },
+        { typ: "mc", frage: "Dein Saldo ist negativ. Was tust du zuerst?", antworten: ["variable Kosten kürzen, z.B. Ausgang", "die Miete nicht mehr bezahlen", "einen Kredit aufnehmen", "die Krankenkasse nicht mehr bezahlen"], richtig: 1,
+          erklaerung: "Bei den variablen Kosten kannst du am einfachsten sparen." }
+      ] },
+
+    { lz: "LZ3", titel: "Zahlungsformen und Gesamtkosten", icon: "💳",
+      wo: "AB 35 und AB 36 (Ordner B23\\V3); AS S. 138-143",
+      merke: [
+        "💵 **Sofort** mit eigenem Geld: Bargeld, Debitkarte, TWINT mit Bankkonto",
+        "⏳ **Später**: Kreditkarte (Monatsrechnung), Rechnung (Frist), Ratenzahlung, Leasing: Jemand leiht dir Geld oder gibt dir eine Frist.",
+        "Nachteile: **Bargeld**: kann verloren gehen · **Debitkarte**: bei Verlust sofort sperren · **TWINT**: man spürt das Ausgeben kaum · **Kreditkarte**: Jahresgebühr, bei Teilzahlung **Zins bis 12 %** · **Rechnung**: Frist vergessen: **Mahngebühr** · **Raten**: teurer als bar, lange Verpflichtung · **Leasing**: Vollkasko obligatorisch, das Auto gehört dir nicht",
+        "🧮 **Gesamtkosten** = Anzahl Monate × Preis pro Monat + einmalige Gebühren"
+      ],
+      wortspeicher: ["sofort", "später", "eigenes Geld", "geliehenes Geld", "Zins", "Mahngebühr", "Jahresgebühr", "Gesamtkosten"],
+      uebungen: [
+        { typ: "tabelle", frage: "Bezahlst du sofort oder später?", spalten: ["sofort", "später"], zeilen: [
+          { text: "Bargeld", richtig: 1 }, { text: "TWINT (mit Bankkonto)", richtig: 1 }, { text: "Kreditkarte", richtig: 2 }, { text: "Rechnung", richtig: 2 }, { text: "Leasing", richtig: 2 }],
+          erklaerung: "Sofort: eigenes Geld. Später: Monatsrechnung, Frist oder Raten (AB 35)." },
+        { typ: "zuordnung", frage: "Welcher Nachteil gehört zu welcher Zahlungsform?", paare: [
+          ["Kreditkarte", "Zins bis 12 % bei Teilzahlung"], ["Rechnung", "Frist vergessen: Mahngebühr"], ["Leasing", "Vollkasko obligatorisch"], ["Debitkarte", "bei Verlust sofort sperren"]],
+          erklaerung: "AB 35, Vergleichsraster." },
+        { typ: "zahl", frage: "Ein Streaming-Abo kostet CHF 15 pro Monat, Mindestdauer 12 Monate. Dazu kommt einmalig eine Startgebühr von CHF 20. Gesamtkosten für 12 Monate?", vor: "CHF", loesung: 200, rechenweg: "12 × 15 = 180; 180 + 20 = CHF 200",
+          erklaerung: "Zuerst alle Monate, dann die einmalige Gebühr dazu." },
+        { typ: "zahl", frage: "Ein Handyabo kostet CHF 30 pro Monat, 24 Monate. Die Aktivierung kostet CHF 40. Gesamtkosten?", vor: "CHF", loesung: 760, rechenweg: "24 × 30 = 720; 720 + 40 = CHF 760",
+          erklaerung: "Tipp: 24 × 30 = 24 × 3 × 10 = 720." },
+        { typ: "mc", frage: "Was heisst «später bezahlen»?", antworten: ["Jemand leiht mir Geld oder gibt mir eine Frist. Das kann Zins und Gebühren kosten.", "Ich bezahle mit meinem eigenen Geld.", "Es kostet nie etwas.", "Ich muss gar nicht bezahlen."], richtig: 1,
+          erklaerung: "Bequem, aber oft teurer: Zins, Gebühren, Mahngebühren." }
+      ] },
+
+    { lz: "LZ4", titel: "Steuern", icon: "🏛️",
+      wo: "AB 37 und AB 38 (Ordner B24\\V3); AS S. 97-98, 100-101, 146",
+      merke: [
+        "🇨🇭 **Bund**: grösster Bereich **soziale Wohlfahrt** (Beiträge an AHV und IV), dann Finanzen, **Verkehr**, Bildung und Forschung, Sicherheit (Armee)",
+        "🏔️ **Kanton St. Gallen**: grösste Bereiche **soziale Sicherheit**, **Bildung** (Kantons- und Berufsfachschulen), **Gesundheit** (Spitäler)",
+        "🏫 Die Volksschule bezahlt vor allem die **Gemeinde**.",
+        "**Ab 18** bist du voll steuerpflichtig. Deinen Lohn versteuerst du im Kanton SG schon vorher selbst.",
+        "Die Steuern kommen als Rechnung. Darum jeden Monat **Jahressteuer : 12** zurücklegen."
+      ],
+      wortspeicher: ["Bund", "Kanton", "Gemeinde", "soziale Wohlfahrt", "Bildung", "Gesundheit", "ab 18", ": 12"],
+      uebungen: [
+        { typ: "tabelle", frage: "Wer bezahlt vor allem dafür?", spalten: ["Bund", "Kanton SG", "Gemeinde"], zeilen: [
+          { text: "Armee", richtig: 1 }, { text: "Spitäler", richtig: 2 }, { text: "Kantonsschulen und Berufsfachschulen", richtig: 2 },
+          { text: "Volksschule (Primarschule und Oberstufe)", richtig: 3 }, { text: "Nationalstrassen", richtig: 1 }, { text: "Beiträge an AHV und IV", richtig: 1 }],
+          erklaerung: "AB 37: Bund und Kanton haben verschiedene Aufgaben; die Volksschule zahlt vor allem die Gemeinde." },
+        { typ: "zahl", frage: "Deine Steuern betragen CHF 1'800 pro Jahr. Wie viel legst du pro Monat zurück?", vor: "CHF", loesung: 150, rechenweg: "1'800 : 12 = CHF 150",
+          erklaerung: "Jahressteuer : 12. Tipp: 1'200 : 12 = 100 und 600 : 12 = 50." },
+        { typ: "zahl", frage: "Deine Steuern betragen CHF 3'000 pro Jahr. Wie viel legst du pro Monat zurück?", vor: "CHF", loesung: 250, rechenweg: "3'000 : 12 = CHF 250" },
+        { typ: "wf", aussage: "Ab 18 Jahren bist du voll steuerpflichtig.", richtig: true,
+          erklaerung: "Ab 18 bist du voll steuerpflichtig. Deinen Lohn versteuerst du im Kanton SG schon vorher selbst." },
+        { typ: "mc", frage: "Was würde fehlen, wenn niemand mehr Steuern bezahlt?", antworten: ["Schulhäuser, Strassen, Polizei und Spitäler", "nur die Kinos", "gar nichts", "nur die Läden"], richtig: 1,
+          erklaerung: "AS S. 101: Mit Steuern bezahlen Bund, Kanton und Gemeinde Aufgaben für alle." }
+      ] },
+
+    { lz: "LZ5", titel: "Wie Schulden entstehen", icon: "📉",
+      wo: "AB 39 und AB 40 (Ordner B25\\V3); AS S. 144-149",
+      merke: [
+        "Ursachen: **kaum Ersparnisse** · **Konsumdrang** (kaufen, obwohl man es nicht braucht) · **Unerfahrenheit** (z.B. Steuern nicht zurückgelegt, Abos nicht geprüft) · **Schicksalsschlag** (Unfall, Krankheit) · **neuer Kredit für alte Schulden**",
+        "📈 Eine Schuld wächst durch **Zinsen**, **Mahngebühren**, **Verzugszins**, **Inkasso- und Betreibungskosten**.",
+        "🚪 Aussteigen: **je früher, desto günstiger**: Notgroschen und Steuerkonto, kein Leasing, keine Raten für Wünsche, Kreditkarte immer ganz bezahlen",
+        "🆘 Hilfe holen: Budget- und Schuldenberatung (z.B. Caritas, Frauenzentrale SG), beim Steueramt um Ratenzahlung bitten"
+      ],
+      wortspeicher: ["Konsumdrang", "Unerfahrenheit", "Schicksalsschlag", "Mahngebühr", "Zins", "Betreibung", "früh aussteigen", "Schuldenberatung"],
+      uebungen: [
+        { typ: "zuordnung", frage: "Welche Ursache passt?", paare: [
+          ["Sven least ein teures Auto, obwohl der Bus vor dem Haus fährt.", "Konsumdrang"],
+          ["Ava wusste nicht, dass sie die Steuern zurücklegen muss.", "Unerfahrenheit"],
+          ["Nach einem Unfall kommt eine hohe Rechnung. Erspartes gibt es keines.", "Schicksalsschlag"],
+          ["Ein Kredit soll die alten Rechnungen bezahlen.", "neuer Kredit für alte Schulden"]],
+          erklaerung: "AB 39: Zu jeder Fallkarte passt eine Ursache." },
+        { typ: "multi", frage: "Welche zwei Kosten lassen eine Schuld grösser werden?", antworten: ["Verzugszins", "Inkassogebühren", "Rückstellung", "Notgroschen", "Lohnerhöhung"], richtig: [1, 2],
+          erklaerung: "Rückstellung und Notgroschen schützen vor Schulden." },
+        { typ: "mc", frage: "Wann steigst du am besten aus der Schuldenspirale aus?", antworten: ["so früh wie möglich, bevor Gebühren und Zinsen dazukommen", "erst bei der Betreibung", "nie, das bringt nichts", "erst wenn der Kredit fertig bezahlt ist"], richtig: 1,
+          erklaerung: "Je früher, desto einfacher und günstiger (AB 40)." },
+        { typ: "reihenfolge", frage: "So wird eine kleine Schuld gross. Bringe in die richtige Reihenfolge.", schritte: ["Eine Rechnung wird nicht bezahlt.", "Eine Mahnung mit Mahngebühr kommt.", "Ein Kredit wird aufgenommen, um die Rechnung zu bezahlen.", "Die Raten sind zu hoch: Es folgt eine Betreibung."],
+          erklaerung: "Mahngebühren und Kreditzins machen die Schuld immer grösser." },
+        { typ: "mc", frage: "Kim (19) verdient CHF 3'800 netto. Sie will ein Auto leasen (CHF 400 pro Monat), obwohl sie mit dem Bus gut zur Arbeit kommt. Was rätst du?", antworten: ["kein Leasing: Bus nehmen und das Geld sparen", "das Auto leasen und weniger essen", "zwei Autos leasen", "einen Kredit aufnehmen"], richtig: 1,
+          erklaerung: "Leasing ist ein Kredit: Vollkasko, Raten, und das Auto gehört ihr nicht." }
+      ] },
+
+    { lz: "LZ6", titel: "Ratenkauf oder sparen?", icon: "🛒",
+      wo: "AB 36, Teil B (Ordner B23\\V3); AB 33, Sparziel (Ordner B22\\V3)",
+      merke: [
+        "🧾 **Total der Raten** = Anzahl Raten × Rate",
+        "➕ **Mehrkosten** = Total der Raten - Barpreis",
+        "🐷 **Sparzeit** = Preis : Sparbetrag pro Monat (gibt es eine Kommazahl: aufrunden)",
+        "Gründe für **zuerst sparen**: billiger, keine Schulden, keine Verpflichtung über viele Monate, keine Mahngebühren; oft funktioniert das alte Gerät noch",
+        "Lernendenlöhne 2027 (Beispiel): 1. Lehrjahr CHF 840, 2. Lehrjahr CHF 1'060, 3. Lehrjahr CHF 1'530"
+      ],
+      wortspeicher: ["Rate", "Barpreis", "Total der Raten", "Mehrkosten", "Sparbetrag", "Monate", "zuerst sparen", "keine Schulden"],
+      uebungen: [
+        { typ: "zahl", frage: "Ein Velo kostet bar CHF 500. Beim Ratenkauf zahlst du 10 Raten à CHF 55. Wie viel bezahlst du mit Raten insgesamt?", vor: "CHF", loesung: 550, rechenweg: "10 × 55 = CHF 550" },
+        { typ: "zahl", frage: "Wie viel bezahlst du mit Raten mehr als bar?", vor: "CHF", loesung: 50, rechenweg: "550 - 500 = CHF 50" },
+        { typ: "zahl", frage: "Du sparst jeden Monat CHF 100. Nach wie vielen Monaten kannst du das Velo bar kaufen?", loesung: 5, einheit: "Monate", rechenweg: "500 : 100 = 5 Monate" },
+        { typ: "mc", frage: "Dein altes Velo fährt noch. Was rätst du dir selbst?", antworten: ["zuerst sparen, dann bar kaufen", "sofort auf Raten kaufen", "zwei Velos auf Raten kaufen"], richtig: 1,
+          erklaerung: "Das alte Velo fährt noch: Warten kostet nichts, Raten kosten CHF 50 mehr." },
+        { typ: "offen", frage: "Begründe deinen Rat mit zwei Gründen.", satzanfang: "Ich spare zuerst, weil …",
+          muster: "Ich spare zuerst, weil ich so **CHF 50 spare** und **keine Schulden** habe. Nach **5 Monaten** kann ich bar bezahlen, und mein altes Velo fährt noch. Ich gehe keine Verpflichtung über 10 Monate ein.",
+          kriterien: [{ text: "Grund 1, z.B. CHF 50 gespart" }, { text: "Grund 2, z.B. keine Schulden, keine Verpflichtung, altes Velo fährt noch" }] }
+      ] }
+  ],
+
+  spiele: [
+    { id: "koerbe", typ: "koerbe", titel: "Budget-Sortieren", icon: "🧺", kurz: "fix, variabel oder unregelmässig?",
+      regel: "Drei Personen zeigen dir ihre Ausgaben. Tippe eine Ausgabe an und dann den passenden Korb: **fix**, **variabel** oder **unregelmässig**. Prüfe dann das Budget und rechne aus, wie viel die Person pro Monat für die unregelmässigen Kosten zurücklegen muss. Jede richtige Ausgabe gibt 1 Punkt, die richtige Rechnung 2 Punkte.",
+      daten: {
+        koerbe: [{ bez: "fix", icon: "📌", info: "jeden Monat gleich, Vertrag" }, { bez: "variabel", icon: "🔄", info: "Höhe kann ich beeinflussen" }, { bez: "unregelmässig", icon: "📅", info: "nicht jeden Monat: zurücklegen" }],
+        budgets: [
+          { titel: "🧑‍🎓 Lena, 2. Lehrjahr", person: "Lena verdient CHF 1'060 pro Monat und wohnt bei den Eltern.", items: [
+            { text: "Handyabo", betrag: 30, kat: 1 }, { text: "Streaming-Abo", betrag: 15, kat: 1 }, { text: "Kost und Logis an die Eltern (abgemacht)", betrag: 200, kat: 1 },
+            { text: "Kleider und Schuhe", betrag: 80, kat: 2 }, { text: "Ausgang und Kino", betrag: 100, kat: 2 }, { text: "Znüni und Snacks", betrag: 60, kat: 2 },
+            { text: "Velo-Service", betrag: 120, kat: 3, erklaerung: "einmal im Jahr" }, { text: "Geburtstagsgeschenke", betrag: 240, kat: 3, erklaerung: "nicht jeden Monat" }, { text: "Ferienlager", betrag: 360, kat: 3, erklaerung: "einmal im Jahr" }],
+            frage: { text: "Lena rechnet die unregelmässigen Kosten für ein Jahr zusammen. Wie viel legt sie pro Monat zurück?", loesung: 60, rechenweg: "120 + 240 + 360 = 720 pro Jahr; 720 : 12 = CHF 60 pro Monat" } },
+          { titel: "🧑‍🔧 Jonas, erste Wohnung", person: "Jonas hat die Lehre abgeschlossen. Er verdient CHF 4'000 netto und wohnt allein.", items: [
+            { text: "Miete inkl. Nebenkosten", betrag: 1000, kat: 1 }, { text: "Krankenkasse", betrag: 291, kat: 1 }, { text: "ÖV-Abo", betrag: 150, kat: 1 },
+            { text: "Essen und Haushalt", betrag: 500, kat: 2 }, { text: "Coiffeur", betrag: 40, kat: 2 }, { text: "Freizeit und Ausgang", betrag: 300, kat: 2 },
+            { text: "Steuern", betrag: 2400, kat: 3, erklaerung: "Rechnung kommt einmal im Jahr: zurücklegen" }, { text: "Zahnarzt", betrag: 360, kat: 3, erklaerung: "nicht jeden Monat" }, { text: "Hausratversicherung", betrag: 120, kat: 3, erklaerung: "Jahresprämie" }],
+            frage: { text: "Wie viel muss Jonas pro Monat für die unregelmässigen Kosten zurücklegen?", loesung: 240, rechenweg: "2'400 + 360 + 120 = 2'880 pro Jahr; 2'880 : 12 = CHF 240 pro Monat" } },
+          { titel: "👩‍🍳 Mia, 3. Lehrjahr in der WG", person: "Mia verdient CHF 1'530 pro Monat und wohnt in einer WG.", items: [
+            { text: "WG-Zimmer", betrag: 600, kat: 1 }, { text: "Handyabo", betrag: 25, kat: 1 }, { text: "Fitnessabo", betrag: 40, kat: 1 },
+            { text: "Lebensmittel", betrag: 250, kat: 2 }, { text: "Ausgang", betrag: 120, kat: 2 }, { text: "Kleider", betrag: 60, kat: 2 },
+            { text: "Franchise der Krankenkasse", betrag: 300, kat: 3, erklaerung: "nur wenn man zum Arzt muss" }, { text: "Ferien", betrag: 600, kat: 3, erklaerung: "ein- bis zweimal im Jahr" }, { text: "Skiabo für den Winter", betrag: 180, kat: 3, erklaerung: "einmal im Jahr" }],
+            frage: { text: "Wie viel legt Mia pro Monat für die unregelmässigen Kosten zurück?", loesung: 90, rechenweg: "300 + 600 + 180 = 1'080 pro Jahr; 1'080 : 12 = CHF 90 pro Monat" } }
+        ] } },
+
+    { id: "memory", typ: "memory", titel: "Memory", icon: "🧠", kurz: "Begriff und Erklärung aufdecken",
+      regel: "Decke zwei Karten auf. Passen Begriff und Erklärung zusammen, bleiben sie offen. Finde alle 6 Paare mit möglichst wenigen Zügen. Jedes Spiel mischt neue Paare.",
+      daten: { anzahl: 6, paare: [
+        ["📌 fix", "jeden Monat gleich, Vertrag"], ["🔄 variabel", "Höhe kann ich beeinflussen"], ["📅 unregelmässig", "Jahresbetrag : 12 zurücklegen"],
+        ["🛟 Notgroschen", "Ausgaben von 3 Monaten"], ["🏠 Faustregel Miete", "höchstens ein Viertel des Nettolohns"], ["⚖️ Saldo", "Einnahmen minus Ausgaben"],
+        ["💳 Debitkarte", "sofort, eigenes Geld"], ["💳 Kreditkarte", "später, Zins bis 12 %"], ["🚗 Leasing", "Vollkasko obligatorisch"],
+        ["🏛️ Steuern", "ab 18 voll steuerpflichtig"], ["🛍️ Konsumdrang", "kaufen, obwohl man es nicht braucht"], ["✉️ Mahngebühr", "Rechnung zu spät bezahlt"],
+        ["🩺 Krankenkasse 19 bis 25 (SG)", "rund CHF 290 pro Monat"], ["🇨🇭 Bund", "grösster Bereich: soziale Wohlfahrt"]
+      ] } },
+
+    { id: "blitz", typ: "blitz", titel: "Wahr-Falsch-Blitz", icon: "⚡", kurz: "Stimmt das? 60 Sekunden",
+      regel: "Stimmt die Aussage oder nicht? Du hast 60 Sekunden. Ab 5 richtigen Antworten in Folge gibt es 2 Punkte pro Antwort.",
+      daten: { zeit: 60, aussagen: [
+        { text: "Die Miete gehört zu den fixen Kosten.", richtig: true },
+        { text: "Kleider und Ausgang sind fixe Kosten.", richtig: false, erklaerung: "Sie sind variabel: Die Höhe kannst du beeinflussen." },
+        { text: "Steuern legst du jeden Monat zurück.", richtig: true },
+        { text: "Der Notgroschen ist so gross wie die Ausgaben von einem Monat.", richtig: false, erklaerung: "Ausgaben von drei Monaten." },
+        { text: "Saldo = Einnahmen minus Ausgaben.", richtig: true },
+        { text: "Die Wohnkosten sollten höchstens die Hälfte des Lohns sein.", richtig: false, erklaerung: "Höchstens ein Viertel." },
+        { text: "Bei CHF 3'200 Nettolohn liegt die Grenze für die Miete bei CHF 800.", richtig: true },
+        { text: "Die Krankenkasse für junge Erwachsene kostet im Kanton SG rund CHF 90 pro Monat.", richtig: false, erklaerung: "Rund CHF 290 (2027)." },
+        { text: "Mit der Debitkarte bezahlst du sofort mit deinem eigenen Geld.", richtig: true },
+        { text: "Mit der Kreditkarte bezahlst du sofort mit eigenem Geld.", richtig: false, erklaerung: "Später, mit geliehenem Geld." },
+        { text: "Vergisst du die Zahlungsfrist einer Rechnung, kann eine Mahngebühr kommen.", richtig: true },
+        { text: "Beim Leasing gehört dir das Auto.", richtig: false, erklaerung: "Es gehört der Leasingfirma." },
+        { text: "Ein Ratenkauf ist meist teurer als bar bezahlen.", richtig: true },
+        { text: "Gesamtkosten = Monate × Monatspreis + einmalige Gebühren.", richtig: true },
+        { text: "Ab 18 bist du voll steuerpflichtig.", richtig: true },
+        { text: "Die Volksschule bezahlt vor allem der Bund.", richtig: false, erklaerung: "Vor allem die Gemeinde." },
+        { text: "Beim Bund ist die soziale Wohlfahrt der grösste Bereich.", richtig: true },
+        { text: "Mahngebühren machen eine Schuld kleiner.", richtig: false, erklaerung: "Sie machen die Schuld grösser." },
+        { text: "Einen Kredit für alte Schulden aufnehmen ist eine typische Ursache von Verschuldung.", richtig: true },
+        { text: "Wer früh aussteigt, spart Gebühren und Zinsen.", richtig: true },
+        { text: "12 Raten à CHF 50 für ein Handy, das bar CHF 560 kostet: Das sind CHF 40 mehr.", richtig: true },
+        { text: "Ein Notgroschen gehört aufs Sparkonto, nicht ins Portemonnaie.", richtig: true },
+        { text: "Der Jahresbeitrag im Sportverein ist eine fixe Monatsausgabe.", richtig: false, erklaerung: "Unregelmässig: einmal im Jahr, darum : 12 zurücklegen." },
+        { text: "Schuldenberatung gibt es zum Beispiel bei der Caritas.", richtig: true }
+      ] } }
+  ],
+
+  pruefung: {
+    zeit: 25,
+    hilfsmittel: "keine (ohne Taschenrechner)",
+    einleitung: "Diese Probeprüfung ist aufgebaut wie die Lernkontrolle 4: gleiche Lernziele, gleiche Punkte pro Lernziel und ähnliche Aufgaben, aber andere Beispiele. Rechne ohne Taschenrechner. Schreibe Zwischenschritte auf ein Blatt.",
+    aufgaben: [
+      { nr: "1", lz: "LZ2", afb: "I", kurz: "Fix, variabel oder unregelmässig", auftrag: "Ordne die sechs Ausgaben zu: fix, variabel oder unregelmässig? Wähle pro Zeile.",
+        teile: [{ typ: "tabelle", punkte: 3, spalten: ["fix", "variabel", "unregelmässig"], zeilen: [
+          { text: "Handyabo", richtig: 1 }, { text: "Kinoticket", richtig: 2 }, { text: "Franchise der Krankenkasse", richtig: 3 },
+          { text: "Rate für den Laptop (10 Monatsraten)", richtig: 1 }, { text: "Glace in der Badi", richtig: 2 }, { text: "Jahresprämie der Haftpflichtversicherung", richtig: 3 }],
+          erklaerung: "Fix: jeden Monat gleich, Vertrag. Variabel: Höhe kann ich beeinflussen. Unregelmässig: nicht jeden Monat, darum Jahresbetrag : 12 zurücklegen (AB 34)." }] },
+      { nr: "2", lz: "LZ3", afb: "I", kurz: "Zahlungsformen und Nachteile", auftrag: "Zahlungsformen: Bezahlst du sofort oder später? Welcher Nachteil passt?",
+        teile: [
+          { typ: "tabelle", punkte: 1.5, frage: "a) Sofort oder später?", spalten: ["sofort", "später"], zeilen: [
+            { text: "Bargeld", richtig: 1 }, { text: "Kreditkarte", richtig: 2 }, { text: "Rechnung", richtig: 2 }] },
+          { typ: "zuordnung", punkte: 1.5, frage: "b) Ordne jeder Zahlungsform einen Nachteil zu.", paare: [
+            ["Bargeld", "kann verloren gehen oder gestohlen werden"], ["Kreditkarte", "Jahresgebühr; bei Teilzahlung Zins bis 12 %"], ["Rechnung", "Frist vergessen: Mahngebühr und Verzugszins"]],
+            erklaerung: "AB 35: Nachteile und Kostenfallen der Zahlungsformen." }] },
+      { nr: "3a", lz: "LZ4", afb: "I", kurz: "Steuern: Ausgabenbereiche", auftrag: "Steuern: Wofür geben Bund und Kanton St. Gallen viel aus?",
+        teile: [
+          { typ: "mc", punkte: 0.5, frage: "Welcher Bereich ist beim Bund der grösste?", antworten: ["soziale Wohlfahrt (AHV, IV)", "Kultur", "Landwirtschaft", "Beziehungen zum Ausland"], richtig: 1, erklaerung: "Bund: soziale Wohlfahrt rund 34 von 100 Franken (AB 37)." },
+          { typ: "mc", punkte: 0.5, frage: "Welcher Bereich gehört beim Kanton St. Gallen zu den drei grössten?", antworten: ["Gesundheit (Spitäler)", "Armee", "Nationalstrassen", "Botschaften im Ausland"], richtig: 1, erklaerung: "Kanton SG: soziale Sicherheit, Bildung, Gesundheit." }] },
+      { nr: "3b", lz: "LZ4", afb: "I", kurz: "Steuerpflicht", auftrag: "Dario wird im März 18 Jahre alt. Was ändert sich bei den Steuern?",
+        teile: [{ typ: "mc", punkte: 0.5, antworten: ["Er ist ab jetzt voll steuerpflichtig.", "Er zahlt erst ab 20 Steuern.", "Nichts, Lernende zahlen nie Steuern.", "Er zahlt nur noch die Hälfte."], richtig: 1,
+          erklaerung: "Ab 18 voll steuerpflichtig; den Lohn versteuert man im Kanton SG schon vorher selbst." }] },
+      { nr: "4", lz: "LZ1", afb: "I", kurz: "Wohnen realistisch schätzen", auftrag: "Wie viel kostet ein WG-Zimmer im Kanton St. Gallen ungefähr pro Monat?",
+        teile: [{ typ: "mc", punkte: 0.5, antworten: ["CHF 50", "CHF 150", "CHF 500 bis 900", "CHF 2'500"], richtig: 3, mischen: false,
+          erklaerung: "Budgetberatung Schweiz: WG-Zimmer CHF 500 bis 900 (AB 32)." }] },
+      { nr: "5", lz: "LZ5", afb: "I", kurz: "Was lässt Schulden wachsen?", auftrag: "Welche zwei Kosten kommen dazu, wenn du eine Rechnung zu spät oder gar nicht bezahlst?",
+        teile: [{ typ: "multi", punkte: 1, antworten: ["Mahngebühr", "Verzugszins", "Kaution", "Notgroschen", "Rabatt"], richtig: [1, 2],
+          erklaerung: "Mahngebühr und Verzugszins machen eine Schuld grösser. Kaution und Notgroschen sind Sicherheiten." }] },
+      { nr: "6a1", lz: "LZ4", afb: "II", kurz: "Budget: Steuern pro Monat", auftrag: "Budget von Selina: Ihre Steuern betragen voraussichtlich CHF 3'600 pro Jahr. Wie viel legt sie pro Monat zurück?",
+        material: [BUDGET_SELINA],
+        teile: [{ typ: "zahl", punkte: 1, vor: "CHF", loesung: 300, rechenweg: "3'600 : 12 = CHF 300", erklaerung: "Jahressteuer : 12." }] },
+      { nr: "6a2", lz: "LZ2", afb: "II", kurz: "Budget: Total und Saldo", auftrag: "Budget von Selina: Ergänze das Total der Ausgaben und den Saldo.",
+        material: [BUDGET_SELINA],
+        teile: [
+          { typ: "zahl", punkte: 1, frage: "Total Ausgaben", vor: "CHF", loesung: 3100, rechenweg: "1'100 + 291 + 109 + 150 + 500 + 100 + 350 + 300 + 200 = CHF 3'100 (Tipp: 291 + 109 = 400)" },
+          { typ: "zahl", punkte: 0.5, frage: "Saldo (Einnahmen minus Ausgaben)", vor: "CHF", loesung: 900, rechenweg: "4'000 - 3'100 = CHF 900" }] },
+      { nr: "6b", lz: "LZ1", afb: "II", kurz: "Miete mit der Faustregel prüfen", auftrag: "Passt Selinas Miete (CHF 1'100 inkl. Nebenkosten) zu ihrem Nettolohn von CHF 4'000? Prüfe mit der Faustregel.",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "Höchste Wohnkosten nach der Faustregel:", vor: "CHF", loesung: 1000, rechenweg: "4'000 : 4 = CHF 1'000" },
+          { typ: "mc", punkte: 0.5, frage: "Passt die Miete?", antworten: ["Nein, die Miete ist zu hoch.", "Ja, die Miete passt."], richtig: 1, mischen: false,
+            erklaerung: "CHF 1'100 liegt über der Grenze von CHF 1'000." }] },
+      { nr: "6c", lz: "LZ2", afb: "II", kurz: "Notgroschen", auftrag: "Berechne Selinas Notgroschen nach der Faustregel (Total Ausgaben CHF 3'100).",
+        teile: [{ typ: "zahl", punkte: 1, vor: "CHF", loesung: 9300, rechenweg: "3 × 3'100 = CHF 9'300", erklaerung: "Notgroschen = Ausgaben von drei Monaten." }] },
+      { nr: "7", lz: "LZ3", afb: "II", kurz: "Gesamtkosten eines Abos", auftrag: "Ein Internet-Abo kostet CHF 40 pro Monat, Mindestvertragsdauer 12 Monate. Dazu kommt eine Installationsgebühr von CHF 80. Berechne die Gesamtkosten für 12 Monate.",
+        teile: [{ typ: "zahl", punkte: 1, vor: "CHF", loesung: 560, rechenweg: "12 × 40 = 480; 480 + 80 = CHF 560" }] },
+      { nr: "8a", lz: "LZ5", afb: "II", kurz: "Fall Luca: Ursachen", auftrag: "Lies den Fall von Luca. Welche Ursache passt zu den Monaten 3, 5 und 10?",
+        material: [FALL_LUCA, URSACHEN],
+        teile: [{ typ: "tabelle", punkte: 1.5, mischen: false, spalten: ["kaum Ersparnisse", "Konsumdrang", "Unerfahrenheit", "Schicksalsschlag", "neuer Kredit für alte Schulden"], zeilen: [
+          { text: "Monat 3", richtig: 2 }, { text: "Monat 5", richtig: 3 }, { text: "Monat 10", richtig: 5 }],
+          erklaerung: "Monat 3: Geräte auf Raten, obwohl die alten noch gehen: Konsumdrang · Monat 5: Abos nicht geprüft: Unerfahrenheit · Monat 10: Kredit für Rechnungen: neuer Kredit für alte Schulden (AB 39)." }] },
+      { nr: "8b", lz: "LZ5", afb: "III", kurz: "Fall Luca: Ausstieg", auftrag: "Wo hätte Luca früh etwas ändern können? Schreibe den Monat, was er hätte tun sollen und was es ihm gebracht hätte.",
+        material: [FALL_LUCA],
+        teile: [{ typ: "offen", punkte: 1.5, satzanfang: "Im Monat … hätte Luca … So hätte er …",
+          muster: "Im **Monat 3** hätte Luca **keine Geräte auf Raten** kaufen und seine alten Geräte weiter brauchen sollen. So hätte er **CHF 80 pro Monat** (24 × 80 = CHF 1'920) nicht ausgegeben und Geld für die Steuern zurücklegen können. Auch richtig: Monat 1 (Notgroschen und Steuerkonto anlegen), Monat 5 (Abos prüfen und kündigen), Monat 8 (beim Steueramt um Ratenzahlung bitten), Monat 10 (Schuldenberatung statt Kredit).",
+          kriterien: [{ text: "ein passender Monat", punkte: 0.5 }, { text: "eine konkrete Handlung", punkte: 0.5 }, { text: "die Wirkung (z.B. Betrag gespart, keine Mahnung)", punkte: 0.5 }] }] },
+      { nr: "9a", lz: "LZ6", afb: "II", kurz: "Ratenkauf: Mehrkosten", auftrag: "Nora ist im 1. Lehrjahr und verdient CHF 840 pro Monat. Sie möchte neue Kopfhörer; ihre alten funktionieren noch. Bar kosten sie CHF 300 (Beispielpreis). Der Shop bietet auch 6 Monatsraten à CHF 55 an. Nora kann jeden Monat CHF 60 sparen.",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "Wie viel bezahlt Nora mit Raten insgesamt?", vor: "CHF", loesung: 330, rechenweg: "6 × 55 = CHF 330" },
+          { typ: "zahl", punkte: 0.5, frage: "Wie viel bezahlt sie mit Raten mehr als bar?", vor: "CHF", loesung: 30, rechenweg: "330 - 300 = CHF 30" }] },
+      { nr: "9b", lz: "LZ6", afb: "III", kurz: "Ratenkauf oder sparen: entscheiden", auftrag: "Was rätst du Nora? Entscheide und begründe mit zwei Gründen.",
+        teile: [
+          { typ: "mc", punkte: 0.5, frage: "Was rätst du?", antworten: ["Nora spart zuerst und bezahlt dann bar.", "Nora kauft die Kopfhörer auf Raten."], richtig: 1, mischen: false },
+          { typ: "offen", punkte: 1, frage: "Begründe mit zwei Gründen.", satzanfang: "Nora soll zuerst sparen, weil …",
+            muster: "Sie spart **CHF 30** und hat **keine Schulden**. Nach **300 : 60 = 5 Monaten** kann sie bar bezahlen. Ihre alten Kopfhörer funktionieren noch. Auch richtig: keine Verpflichtung über 6 Monate, keine Gefahr von Mahngebühren.",
+            kriterien: [{ text: "Grund 1 (z.B. CHF 30 gespart)", punkte: 0.5 }, { text: "Grund 2 (z.B. keine Schulden, nach 5 Monaten bar, alte Kopfhörer gehen noch)", punkte: 0.5 }] }] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER - nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher (wie im Grundgeruest). Jede App hat einen eigenen Schluessel.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+const S_STAND = DATEN.app.schluessel + ":stand";
+const S_PRUEF = DATEN.app.schluessel + ":pruefung";
+let STAND = Speicher.lies(S_STAND, null) || { stationen: {}, spiele: {}, pruefungen: [] };
+function standSpeichern() { Speicher.schreib(S_STAND, STAND); }
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (w === null || w === undefined || w === false) continue;
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "disabled") k.disabled = !!w;
+    else k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Text mit **fett**, {{icon:name}} und Zeilenumbruch \n darstellen */
+function txt(t) {
+  const f = document.createDocumentFragment();
+  String(t == null ? "" : t).split(/(\*\*[^*]+\*\*|\{\{icon:[a-z0-9_-]+\}\}|\n)/g).forEach(teil => {
+    if (!teil) return;
+    if (teil === "\n") f.append(el("br"));
+    else if (teil.startsWith("**")) f.append(el("strong", {}, teil.slice(2, -2)));
+    else if (teil.startsWith("{{icon:")) f.append(icon(teil.slice(7, -2)));
+    else f.append(document.createTextNode(teil));
+  });
+  return f;
+}
+function nurText(t) { return String(t == null ? "" : t).replace(/\*\*/g, "").replace(/\{\{icon:([a-z0-9_-]+)\}\}/g, (m, n) => (ICON_NAME[n] || "")); }
+
+function frage(textInhalt, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog", role: "dialog" },
+    el("p", {}, textInhalt),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function indizes(n) { return Array.from({ length: n }, (_, i) => i); }
+function runde05(x) { return Math.floor(x * 2 + 1e-9) / 2; }
+function pkt(x) { return (Math.round(x * 10) / 10).toString(); }
+function zahlLesen(s) {
+  const r = String(s == null ? "" : s).trim().replace(/^chf\s*/i, "").replace(/[’'\s]/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(r)) return NaN;
+  return parseFloat(r);
+}
+function uhrLesen(s) {
+  const m = String(s == null ? "" : s).trim().match(/^(\d{1,2})[.:h ](\d{2})(\s*uhr)?$/i);
+  if (!m || parseInt(m[2], 10) > 59 || parseInt(m[1], 10) > 23) return NaN;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+function uhrText(min) { const h = Math.floor(min / 60), m = min % 60; return h + "." + String(m).padStart(2, "0") + " Uhr"; }
+function normal(s) {
+  return String(s == null ? "" : s).toLowerCase().trim()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/é|è/g, "e").replace(/[^a-z0-9]/g, "");
+}
+function distanz(a, b) {
+  const d = indizes(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    let vor = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, vor + (a[i - 1] === b[j - 1] ? 0 : 1));
+      vor = t;
+    }
+  }
+  return d[b.length];
+}
+function textPasst(eingabe, loesungen) {
+  const e = normal(eingabe);
+  if (!e) return false;
+  return loesungen.some(l => {
+    const n = normal(l);
+    if (n === e) return true;
+    const erlaubt = n.length >= 9 ? 2 : (n.length >= 5 ? 1 : 0);
+    return distanz(e, n) <= erlaubt;
+  });
+}
+function sterne(anteil) { return anteil >= 0.8 ? "★★★" : anteil >= 0.6 ? "★★☆" : "★☆☆"; }
+function station(lz) { return DATEN.stationen.find(s => s.lz === lz); }
+function stationNr(lz) { return DATEN.stationen.findIndex(s => s.lz === lz) + 1; }
+function lernziel(lz) { return DATEN.lernziele.find(z => z.id === lz); }
+
+/* Aufraeumen beim Bildschirmwechsel (Timer der Spiele und der Pruefung) */
+let AUFRAEUMEN = [];
+function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
+
+/* ========================================================================
+   ICONS - Pflegesymbole und Schnittformen als eingebettetes SVG
+   (eigene Darstellung nach den Bildkarten AB 8 und den Pflegesymbol-Karten)
+   ======================================================================== */
+const ICON_NAME = {};
+const ICONS = (() => {
+  const S = 'stroke="#2b2b2b" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const kreuz = '<path d="M7 9 L57 59 M57 9 L7 59" stroke="#2b2b2b" stroke-width="3.2" stroke-linecap="round"/>';
+  const bottich = (inhalt, balken = 0) =>
+    '<path d="M6 18 q6.5 -6 13 0 t13 0 t13 0 t13 0" ' + S + '/><path d="M8 20 L14 48 H50 L56 20" ' + S + '/>' + inhalt +
+    (balken >= 1 ? '<path d="M12 54 H52" ' + S + '/>' : '') + (balken >= 2 ? '<path d="M12 60 H52" ' + S + '/>' : '');
+  const zahl = z => '<text x="32" y="42" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#2b2b2b">' + z + '</text>';
+  const hand = '<path d="M24 44 V33 M24 33 V26 M29 31 V24 M34 31 V24 M39 33 V27 M24 44 C26 47 37 47 40 43 L44 36" ' + S + '/>';
+  const punkt = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#2b2b2b"/>';
+  const tumbler = inhalt => '<rect x="8" y="8" width="48" height="48" rx="3" ' + S + '/><circle cx="32" cy="32" r="17" ' + S + '/>' + inhalt;
+  const buegel = inhalt => '<path d="M8 48 H56 L52 32 C50 24 43 21 34 21 H22 C18 28 13 37 8 48 Z" ' + S + '/><path d="M22 21 C24 14 42 14 44 22" ' + S + '/>' + inhalt;
+  const svg = (inhalt, titel) => '<svg viewBox="0 0 64 64" role="img" aria-label="' + titel + '"><title>' + titel + '</title>' + inhalt + '</svg>';
+  const o = "#c4571e", ol = "#e8a073", gr = "#5b8f3a";
+  const formen = {
+    wuerfel: '<g stroke="#333" stroke-width="1.6">' + [[14, 30], [34, 30], [24, 12], [24, 44], [44, 44]].map(([x, y]) =>
+      '<path d="M' + x + ' ' + y + ' h12 v12 h-12 z" fill="' + o + '"/><path d="M' + x + ' ' + y + ' l4 -4 h12 l-4 4 z" fill="' + ol + '"/><path d="M' + (x + 12) + ' ' + y + ' l4 -4 v12 l-4 4 z" fill="#9c4416"/>').join("") + '</g>',
+    ringe: '<g fill="none" stroke="#333" stroke-width="3"><circle cx="32" cy="22" r="13"/><circle cx="22" cy="42" r="12"/><circle cx="44" cy="42" r="11"/></g><g fill="none" stroke="#999" stroke-width="2"><circle cx="32" cy="22" r="9"/><circle cx="22" cy="42" r="8"/><circle cx="44" cy="42" r="7"/></g>',
+    staebchen: '<g fill="' + o + '" stroke="#333" stroke-width="1.5">' + [10, 19, 28, 37, 46].map((x, i) => '<rect x="' + x + '" y="' + (i % 2 ? 10 : 6) + '" width="6" height="50"/>').join("") + '</g>',
+    roeschen: '<g stroke="#333" stroke-width="1.5">' + [[32, 18], [18, 38], [46, 38]].map(([x, y]) =>
+      '<rect x="' + (x - 3) + '" y="' + (y + 6) + '" width="6" height="12" fill="#8d8d8d"/><circle cx="' + (x - 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + (x + 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y - 5) + '" r="6.5" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y + 2) + '" r="6" fill="' + gr + '"/>').join("") + '</g>',
+    scheiben: '<g stroke="#333" stroke-width="1.6">' + [[20, 20], [44, 20], [14, 44], [32, 46], [50, 42]].map(([x, y]) =>
+      '<circle cx="' + x + '" cy="' + y + '" r="9.5" fill="' + o + '"/><circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + ol + '" stroke="none"/>').join("") + '</g>',
+    julienne: '<g stroke="' + o + '" stroke-width="1.8">' + indizes(14).map(i => '<path d="M' + (9 + i * 3.5) + ' 58 L' + (12 + i * 3.5) + ' 6"/>').join("") + '</g>',
+    schnitze: '<g fill="#e6d6a3" stroke="#333" stroke-width="2">' + [14, 30, 46].map(y => '<path d="M12 ' + (y + 6) + ' Q32 ' + (y - 12) + ' 52 ' + (y + 6) + ' Z"/>').join("") + '</g>',
+    streifen: '<g fill="none" stroke="#b22222" stroke-width="5" stroke-linecap="round">' + [12, 24, 36, 48].map(y => '<path d="M8 ' + y + ' q12 -5 24 0 t24 0"/>').join("") + '</g>'
+  };
+  const liste = {
+    bottich60: [bottich(zahl(60)), "Waschbottich mit 60"],
+    bottich40: [bottich(zahl(40)), "Waschbottich mit 40"],
+    bottich30: [bottich(zahl(30)), "Waschbottich mit 30"],
+    bottich30b1: [bottich(zahl(30), 1), "Waschbottich mit 30, ein Balken"],
+    bottich40b1: [bottich(zahl(40), 1), "Waschbottich mit 40, ein Balken"],
+    bottich30b2: [bottich(zahl(30), 2), "Waschbottich mit 30, zwei Balken"],
+    hand: [bottich(hand), "Waschbottich mit Hand"],
+    bottichx: [bottich("") + kreuz, "Waschbottich, durchgestrichen"],
+    dreieckx: ['<path d="M32 8 L58 54 H6 Z" ' + S + '/>' + kreuz, "Dreieck, durchgestrichen"],
+    tumbler1: [tumbler(punkt(32, 32)), "Quadrat mit Kreis, ein Punkt"],
+    tumbler2: [tumbler(punkt(26, 32) + punkt(38, 32)), "Quadrat mit Kreis, zwei Punkte"],
+    tumblerx: [tumbler("") + kreuz, "Quadrat mit Kreis, durchgestrichen"],
+    buegeln1: [buegel(punkt(32, 38)), "Buegeleisen mit einem Punkt"],
+    buegeln2: [buegel(punkt(26, 38) + punkt(38, 38)), "Buegeleisen mit zwei Punkten"],
+    buegeln3: [buegel(punkt(21, 38) + punkt(32, 38) + punkt(43, 38)), "Buegeleisen mit drei Punkten"],
+    buegelnx: [buegel("") + kreuz, "Buegeleisen, durchgestrichen"],
+    kreisP: ['<circle cx="32" cy="32" r="22" ' + S + '/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2b2b2b">P</text>', "Kreis mit P"],
+    wuerfel: [formen.wuerfel, "Bildkarte Wuerfel"], ringe: [formen.ringe, "Bildkarte Ringe"],
+    staebchen: [formen.staebchen, "Bildkarte Staebchen"], roeschen: [formen.roeschen, "Bildkarte Roeschen"],
+    scheiben: [formen.scheiben, "Bildkarte Scheiben"], julienne: [formen.julienne, "Bildkarte Julienne"],
+    schnitze: [formen.schnitze, "Bildkarte Schnitze"], streifen: [formen.streifen, "Bildkarte Streifen"]
+  };
+  const r = {};
+  for (const [n, [inhalt, titel]] of Object.entries(liste)) {
+    const t = titel.replace("Buegeleisen", "Bügeleisen").replace("Wuerfel", "Würfel").replace("Staebchen", "Stäbchen").replace("Roeschen", "Röschen");
+    r[n] = svg(inhalt, t); ICON_NAME[n] = "[" + t + "]";
+  }
+  return r;
+})();
+function icon(name, gross) {
+  const s = el("span", { class: "ico-svg" + (gross ? " gross" : "") });
+  s.innerHTML = ICONS[name] || "";
+  return s;
+}
+
+/* ========================================================================
+   AUFGABENTYPEN
+   Jeder Typ: neu(a) -> leere Antwort, fertig(a,x), anteil(a,x) -> 0..1,
+   zeichne(a, x, modus, neuZeichnen) mit modus "ueben" oder "korrektur".
+   "richtig" ist in DATEN immer ab 1 gezaehlt (1 = erste Antwort).
+   ======================================================================== */
+const BUCHST = "ABCDEFGH";
+const TYPEN = {};
+
+TYPEN.mc = {
+  neu: a => ({ ordnung: a.mischen === false ? indizes(a.antworten.length) : mischen(indizes(a.antworten.length)), wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig - 1 ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    x.ordnung.forEach((i, pos) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (i === a.richtig - 1) k += " richtig"; else if (i === x.wahl) k += " falsch"; }
+      else if (i === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-i": i,
+        onclick: () => { x.wahl = i; neu(); } }, el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.multi = {
+  neu: a => ({ ordnung: mischen(indizes(a.antworten.length)), wahl: [] }),
+  fertig: (a, x) => x.wahl.length > 0,
+  anteil(a, x) {
+    const r = a.richtig.map(n => n - 1);
+    const treffer = x.wahl.filter(i => r.includes(i)).length, fehl = x.wahl.filter(i => !r.includes(i)).length;
+    return Math.max(0, (treffer - fehl) / r.length);
+  },
+  zeichne(a, x, modus, neu) {
+    const r = a.richtig.map(n => n - 1);
+    const box = el("div", { class: "antworten" });
+    box.append(el("p", { class: "gedaempft" }, "Mehrere Antworten sind richtig (" + r.length + "). Tippe alle an, die stimmen."));
+    x.ordnung.forEach((i, pos) => {
+      const gew = x.wahl.includes(i);
+      let k = "antwort";
+      if (modus === "korrektur") { if (r.includes(i)) k += gew ? " richtig" : " fehlt"; else if (gew) k += " falsch"; }
+      else if (gew) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "aria-pressed": gew ? "true" : "false", "data-i": i,
+        onclick: () => { x.wahl = gew ? x.wahl.filter(j => j !== i) : x.wahl.concat(i); neu(); } },
+        el("span", { class: "buchst" }, gew ? "✓" : BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.wf = {
+  neu: () => ({ wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    box.append(el("div", { class: "karte-mitte" }, txt("«" + a.aussage + "»")));
+    [[true, "✓ stimmt"], [false, "✗ stimmt nicht"]].forEach(([w, t]) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (w === a.richtig) k += " richtig"; else if (w === x.wahl) k += " falsch"; }
+      else if (w === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-w": w ? "1" : "0", onclick: () => { x.wahl = w; neu(); } }, t));
+    });
+    return box;
+  }
+};
+
+TYPEN.zuordnung = {
+  neu: a => ({ links: mischen(indizes(a.paare.length)), rechts: mischen(indizes(a.paare.length)), paar: {}, aktiv: null }),
+  fertig: (a, x) => Object.keys(x.paar).length === a.paare.length,
+  anteil: (a, x) => Object.entries(x.paar).filter(([l, r]) => +l === r).length / a.paare.length,
+  zeichne(a, x, modus, neu) {
+    if (modus === "korrektur") {
+      const t = el("div", { class: "antworten" });
+      x.links.forEach(l => {
+        const r = x.paar[l];
+        const ok = r === l;
+        t.append(el("div", { class: "antwort " + (ok ? "richtig" : "falsch") },
+          el("span", {}, txt(a.paare[l][0]), " → ", r === undefined ? "?" : txt(a.paare[r][1]),
+            ok ? null : el("span", { class: "korrektur" }, el("br"), "richtig: ", txt(a.paare[l][1])))));
+      });
+      return t;
+    }
+    const nummer = {}; x.links.forEach((l, i) => { nummer[l] = i + 1; });
+    const rechtsVon = {}; Object.entries(x.paar).forEach(([l, r]) => { rechtsVon[r] = +l; });
+    const li = el("div", { class: "spalte" }), re = el("div", { class: "spalte" });
+    x.links.forEach(l => {
+      const hat = x.paar[l] !== undefined;
+      li.append(el("button", { class: "waehlbar" + (x.aktiv === l ? " aktiv" : "") + (hat ? " gewaehlt" : ""), type: "button", "data-l": l,
+        onclick: () => { if (hat) { delete x.paar[l]; x.aktiv = l; } else x.aktiv = (x.aktiv === l ? null : l); neu(); } },
+        txt(a.paare[l][0]), hat ? el("span", { class: "nr" }, nummer[l]) : null));
+    });
+    x.rechts.forEach(r => {
+      const von = rechtsVon[r];
+      re.append(el("button", { class: "waehlbar" + (von !== undefined ? " gewaehlt" : ""), type: "button", "data-r": r,
+        onclick: () => {
+          if (x.aktiv === null) { if (von !== undefined) { delete x.paar[von]; neu(); } return; }
+          if (von !== undefined) delete x.paar[von];
+          x.paar[x.aktiv] = r; x.aktiv = null; neu();
+        } }, txt(a.paare[r][1]), von !== undefined ? el("span", { class: "nr" }, nummer[von]) : null));
+    });
+    return el("div", {},
+      el("p", { class: "gedaempft" }, "Tippe links an, dann rechts. Antippen eines Paars löst es wieder."),
+      el("div", { class: "zwei-spalten" }, li, re));
+  }
+};
+
+TYPEN.reihenfolge = {
+  neu(a) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let rest = indizes(n).slice(fix), m;
+    do { m = mischen(rest); } while (n - fix > 1 && m.every((v, i) => v === rest[i]));
+    return { ordnung: indizes(fix).concat(m) };
+  },
+  fertig: () => true,
+  anteil(a, x) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let r = 0; for (let i = fix; i < n; i++) if (x.ordnung[i] === i) r++;
+    return r / (n - fix);
+  },
+  zeichne(a, x, modus, neu) {
+    const fix = a.fix || 0;
+    const ul = el("ol", { class: "reihe" });
+    x.ordnung.forEach((s, pos) => {
+      const fest = pos < fix;
+      let k = "";
+      if (modus === "korrektur" && !fest) k = s === pos ? "richtig" : "falsch";
+      const hoch = el("button", { type: "button", "aria-label": "nach oben", disabled: modus === "korrektur" || fest || pos <= fix,
+        onclick: () => { [x.ordnung[pos - 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos - 1]]; x.beruehrt = true; neu(); } }, "▲");
+      const runter = el("button", { type: "button", "aria-label": "nach unten", disabled: modus === "korrektur" || fest || pos >= x.ordnung.length - 1,
+        onclick: () => { [x.ordnung[pos + 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos + 1]]; x.beruehrt = true; neu(); } }, "▼");
+      ul.append(el("li", { class: k, "data-s": s }, el("span", { class: "pos" }, pos + 1),
+        el("span", { class: "inhalt" }, txt(a.schritte[s]), fest ? el("span", { class: "gedaempft" }, " (vorgegeben)") : null,
+          modus === "korrektur" && s !== pos ? el("span", { class: "korrektur" }, el("br"), "gehört auf Platz " + (s + 1)) : null),
+        modus === "korrektur" ? null : hoch, modus === "korrektur" ? null : runter));
+    });
+    return el("div", {}, modus === "korrektur" ? null : el("p", { class: "gedaempft" }, "Verschiebe die Schritte mit ▲ und ▼."), ul);
+  }
+};
+
+TYPEN.luecke = {
+  neu: a => ({ wahl: a.loesungen.map(() => ""), bank: mischen(a.wortbank) }),
+  fertig: (a, x) => x.wahl.every(w => w !== ""),
+  anteil: (a, x) => x.wahl.filter((w, i) => w === a.loesungen[i]).length / a.loesungen.length,
+  zeichne(a, x, modus) {
+    const p = el("div", { class: "lueckentext" });
+    a.text.split(/(\{\{\d+\}\})/).forEach(teil => {
+      const m = teil.match(/^\{\{(\d+)\}\}$/);
+      if (!m) { p.append(txt(teil)); return; }
+      const i = +m[1];
+      const ok = x.wahl[i] === a.loesungen[i];
+      const s = el("select", { "aria-label": "Lücke " + (i + 1), disabled: modus === "korrektur",
+        class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "",
+        onchange: e => { x.wahl[i] = e.target.value; } },
+        el("option", { value: "" }, "…"), x.bank.map(w => el("option", { value: w }, w)));
+      s.value = x.wahl[i];
+      p.append(s);
+      if (modus === "korrektur" && !ok) p.append(el("span", { class: "korrektur" }, " (" + a.loesungen[i] + ") "));
+    });
+    return p;
+  }
+};
+
+TYPEN.zahl = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => { const z = zahlLesen(x.eingabe); return !isNaN(z) && Math.abs(z - a.loesung) <= (a.toleranz || 0) + 1e-9 ? 1 : 0; },
+  zeichne(a, x, modus) {
+    const ok = TYPEN.zahl.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      autocomplete: "off", "aria-label": "Ergebnis", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {},
+      el("div", { class: "zeile" }, a.vor ? el("span", { class: "einheit" }, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || String(a.loesung) + (a.einheit ? " " + a.einheit : ""))) : null);
+  }
+};
+
+TYPEN.uhrzeit = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (uhrLesen(x.eingabe) === uhrLesen(a.loesung) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.uhrzeit.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      placeholder: "z.B. 10.35", autocomplete: "off", "aria-label": "Uhrzeit", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, el("div", { class: "zeile" }, inp, el("span", { class: "einheit" }, "Uhr")),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || a.loesung + " Uhr")) : null);
+  }
+};
+
+TYPEN.text = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (textPasst(x.eingabe, a.loesungen) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.text.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Antwort",
+      class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, inp, modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: " + a.loesungen[0]) : null);
+  }
+};
+
+TYPEN.tabelle = {
+  neu: a => ({ wahl: a.zeilen.map(() => null), ordnung: a.mischen === false ? indizes(a.zeilen.length) : mischen(indizes(a.zeilen.length)) }),
+  fertig: (a, x) => x.wahl.every(w => w !== null),
+  anteil: (a, x) => a.zeilen.filter((z, i) => x.wahl[i] === z.richtig - 1).length / a.zeilen.length,
+  zeichne(a, x, modus, neu) {
+    const t = el("table", { class: "tab-wahl" });
+    x.ordnung.forEach(i => {
+      const z = a.zeilen[i];
+      const opt = el("div", { class: "optionen" });
+      a.spalten.forEach((s, j) => {
+        let k = "waehlbar";
+        if (modus === "korrektur") { if (j === z.richtig - 1) k += x.wahl[i] === j ? " richtig" : " fehlt"; else if (x.wahl[i] === j) k += " falsch"; }
+        else if (x.wahl[i] === j) k += " gewaehlt";
+        opt.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", style: "width:auto;padding-right:12px", "data-z": i, "data-s": j,
+          onclick: () => { x.wahl[i] = j; neu(); } }, s));
+      });
+      t.append(el("tr", {}, el("td", {}, txt(z.text)), el("td", {}, opt)));
+    });
+    return t;
+  }
+};
+
+TYPEN.fehlersuche = {
+  neu(a) {
+    const pool = a.saetze.filter(s => s.fehler).map(s => s.richtig_ist).concat(a.zusatz || []);
+    return { markiert: a.saetze.map(() => false), verb: a.saetze.map(() => ""), pool: mischen(pool) };
+  },
+  fertig: (a, x) => x.markiert.some(m => m) && x.markiert.every((m, i) => !m || x.verb[i] !== ""),
+  anteil(a, x) {
+    let p = 0; const n = a.saetze.filter(s => s.fehler).length;
+    a.saetze.forEach((s, i) => {
+      if (x.markiert[i] && s.fehler) { p += 0.5; if (x.verb[i] === s.richtig_ist) p += 0.5; }
+      else if (x.markiert[i] && !s.fehler) p -= 0.5;
+    });
+    return Math.max(0, p / n);
+  },
+  zeichne(a, x, modus, neu) {
+    const box = el("div", {});
+    if (modus !== "korrektur") box.append(el("p", { class: "gedaempft" }, "Tippe bei jedem falschen Satz auf «Fehler». Wähle dann, wie es richtig ist."));
+    a.saetze.forEach((s, i) => {
+      const m = x.markiert[i];
+      const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+      const inhalt = el("div", { class: "inhalt" }, txt(s.text));
+      if (modus === "korrektur") {
+        let urteil;
+        if (s.fehler && m) urteil = el("div", { class: "korrektur" }, x.verb[i] === s.richtig_ist ? "✓ Fehler gefunden und richtig verbessert." : "✓ Fehler gefunden. Richtig ist: " + s.richtig_ist);
+        else if (s.fehler) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Hier ist ein Fehler. Richtig ist: " + s.richtig_ist);
+        else if (m) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Dieser Satz stimmt.");
+        if (m && x.verb[i]) inhalt.append(el("div", { class: "gedaempft" }, "Deine Verbesserung: " + x.verb[i]));
+        if (urteil) inhalt.append(urteil);
+      } else if (m) {
+        const sel = el("select", { "aria-label": "So ist es richtig", onchange: e => { x.verb[i] = e.target.value; } },
+          el("option", { value: "" }, "So ist es richtig: …"), x.pool.map(v => el("option", { value: v }, v)));
+        sel.value = x.verb[i];
+        inhalt.append(el("div", { style: "margin-top:6px" }, sel));
+      }
+      zeile.append(inhalt);
+      if (modus !== "korrektur") zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-satz": i,
+        onclick: () => { x.markiert[i] = !m; if (m) x.verb[i] = ""; neu(); } }, m ? "Fehler ✓" : "Fehler?"));
+      box.append(zeile);
+    });
+    return box;
+  }
+};
+
+TYPEN.offen = {
+  neu: a => ({ text: "", haken: a.kriterien.map(() => false) }),
+  fertig: () => true,
+  anteil(a, x) {
+    const tot = a.kriterien.reduce((s, k) => s + (k.punkte || 1), 0);
+    return a.kriterien.reduce((s, k, i) => s + (x.haken[i] ? (k.punkte || 1) : 0), 0) / tot;
+  },
+  zeichne(a, x, modus, neu, nurLesen) {
+    if (modus !== "korrektur") {
+      const ta = el("textarea", { "aria-label": "Deine Antwort", placeholder: a.satzanfang || "Schreibe deine Antwort in ganzen Sätzen.",
+        oninput: e => { x.text = e.target.value; } });
+      ta.value = x.text;
+      return el("div", {}, a.satzanfang ? el("p", { class: "gedaempft" }, "Satzanfang: " + a.satzanfang) : null, ta);
+    }
+    const box = el("div", {});
+    box.append(el("p", { class: "gedaempft" }, "Deine Antwort:"), el("div", { class: "muster", style: "border-left-color:#999;background:#fafafa" }, x.text.trim() ? x.text : "(keine Antwort)"));
+    box.append(el("p", { class: "gedaempft" }, "Musterlösung:"), el("div", { class: "muster" }, txt(a.muster)));
+    box.append(el("p", { style: "font-weight:600" }, "Hake ab, was in deiner Antwort steht:"));
+    a.kriterien.forEach((k, i) => {
+      const cb = el("input", { type: "checkbox", disabled: !!nurLesen, onchange: e => { x.haken[i] = e.target.checked; if (neu) neu(true); } });
+      cb.checked = x.haken[i];
+      box.append(el("label", { class: "kriterium" }, cb, el("span", {}, txt(k.text), k.punkte ? el("span", { class: "gedaempft" }, " (" + pkt(k.punkte) + " P.)") : null)));
+    });
+    return box;
+  }
+};
+
+function materialZeichnen(material) {
+  if (!material) return null;
+  const box = el("div", { class: "material" });
+  material.forEach(m => {
+    if (m.typ === "tabelle") {
+      const t = el("table", {});
+      if (m.kopf) t.append(el("tr", {}, m.kopf.map(k => el("th", {}, txt(k)))));
+      m.zeilen.forEach(z => t.append(el("tr", {}, z.map(c => el("td", {}, txt(c))))));
+      box.append(m.titel ? el("p", { class: "gedaempft" }, m.titel) : null, t);
+    } else if (m.typ === "info") box.append(el("div", { class: "info" }, txt(m.text)));
+    else if (m.typ === "icon") box.append(el("div", { style: "text-align:center" }, icon(m.name, true)));
+    else box.append(el("p", {}, txt(m.text)));
+  });
+  return box;
+}
+
+/* Eine Aufgabe (oder ein Teil einer Pruefungsaufgabe) zeichnen */
+function aufgabeKarte(a, x, modus, neu, nurLesen) {
+  const T = TYPEN[a.typ];
+  return el("div", {},
+    a.frage ? el("p", { class: "frage" }, txt(a.frage)) : null,
+    a.bild ? el("div", { style: "text-align:center" }, icon(a.bild, true)) : null,
+    materialZeichnen(a.material),
+    T.zeichne(a, x, modus, neu, nurLesen));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const Zustand = { bildschirm: "start", station: 0, uebung: 0, antwort: null, geprueft: false, ergebnisse: [], spiel: null, pruefung: null, pruefAnsicht: 0 };
+
+/* ========================================================================
+   5. BILDSCHIRME
+   ======================================================================== */
+function gehe(bildschirm, werte = {}) {
+  Object.assign(Zustand, werte, { bildschirm });
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+function zeichnen() {
+  AUFRAEUMEN.forEach(fn => { try { fn(); } catch (e) {} });
+  AUFRAEUMEN = [];
+  buehne.replaceChildren();
+  ({ start: startBild, pfad: pfadBild, station: stationBild, uebung: uebungBild, stationEnde: stationEndeBild,
+     spiele: spieleBild, spiel: spielBild, pruefStart: pruefStartBild, pruefung: pruefungBild,
+     selbstkorrektur: selbstkorrekturBild, auswertung: auswertungBild, durchsicht: durchsichtBild }[Zustand.bildschirm])();
+}
+function kopfleiste(...rechts) {
+  return el("div", { class: "kopfleiste nicht-drucken" },
+    Zustand.bildschirm !== "start" ? el("button", { class: "zurueck klein", type: "button", onclick: () => gehe("start") }, "⌂ Start") : null,
+    el("div", { class: "titel" }, DATEN.app.kurztitel), ...rechts);
+}
+function stationAnteil(lz) {
+  const s = STAND.stationen[lz];
+  return s ? s.richtig / s.total : null;
+}
+
+function startBild() {
+  let lauf = Speicher.lies(S_PRUEF, null);
+  if (lauf && (!Array.isArray(lauf.antworten) || lauf.antworten.length !== DATEN.pruefung.aufgaben.length)) { Speicher.loesche(S_PRUEF); lauf = null; }
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte akzent" },
+      el("h1", {}, DATEN.app.titel),
+      el("p", {}, DATEN.app.untertitel),
+      el("h2", {}, "Das kannst du nach dem Üben"),
+      el("ul", { class: "izk" }, DATEN.lernziele.map(z => {
+        const an = stationAnteil(z.id);
+        return el("li", {}, el("span", { class: "lz" }, z.id), el("span", { style: "flex:1" }, z.text, " ",
+          el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)), an !== null ? el("span", { class: "sterne", title: "Lernpfad" }, sterne(an)) : null);
+      })),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6)")),
+    el("div", { class: "menue" },
+      el("button", { type: "button", id: "menue-pfad", onclick: () => gehe("pfad") }, el("span", { class: "gross" }, "🧭"), el("strong", {}, "Lernpfad"),
+        el("span", { class: "gedaempft" }, DATEN.stationen.length + " Stationen · erledigt: " + fertig)),
+      el("button", { type: "button", id: "menue-spiele", onclick: () => gehe("spiele") }, el("span", { class: "gross" }, "🎮"), el("strong", {}, "Spiele"),
+        el("span", { class: "gedaempft" }, DATEN.spiele.map(s => s.titel).join(" · "))),
+      el("button", { type: "button", id: "menue-pruefung", onclick: () => gehe(lauf ? "pruefung" : "pruefStart", lauf ? { pruefung: lauf } : {}) },
+        el("span", { class: "gross" }, "📝"), el("strong", {}, lauf ? "Prüfung üben (weiter)" : "Prüfung üben"),
+        el("span", { class: "gedaempft" }, letzte ? "zuletzt: " + pkt(letzte.punkte) + " von " + pkt(letzte.max) + " Punkten" : "Probeprüfung mit Auswertung"))),
+    el("div", { class: "karte" },
+      el("h3", {}, "So übst du"),
+      el("p", {}, DATEN.app.anleitung),
+      el("div", { class: "zeile" },
+        el("button", { type: "button", class: "klein", onclick: () => frage("Willst du deinen ganzen Fortschritt auf diesem Gerät löschen?", () => {
+          STAND = { stationen: {}, spiele: {}, pruefungen: [] }; standSpeichern(); Speicher.loesche(S_PRUEF); gehe("start");
+        }, "Löschen") }, "Fortschritt löschen"),
+        el("span", { class: "gedaempft" }, Speicher.dauerhaft ? "Dein Fortschritt bleibt auf diesem Gerät gespeichert." : "In dieser Ansicht wird nichts dauerhaft gespeichert."))),
+    el("p", { class: "fuss" }, DATEN.app.fuss));
+}
+
+function pfadBild() {
+  buehne.append(kopfleiste(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Die Stationen folgen den Lernzielen. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("ol", { class: "pfad" }, DATEN.stationen.map((s, i) => {
+      const an = stationAnteil(s.lz), z = lernziel(s.lz);
+      return el("li", {}, el("span", { class: "knoten" + (an !== null ? " fertig" : "") }, an !== null ? "✓" : i + 1),
+        el("button", { type: "button", "data-station": i, onclick: () => gehe("station", { station: i }) },
+          el("span", { class: "ico" }, s.icon),
+          el("span", { style: "flex:1" }, el("strong", {}, s.titel), el("br"),
+            el("span", { class: "gedaempft" }, s.lz + " · " + s.uebungen.length + " Übungen "), el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          an !== null ? el("span", { class: "sterne" }, sterne(an)) : null));
+    })));
+}
+
+function stationBild() {
+  const s = DATEN.stationen[Zustand.station], z = lernziel(s.lz);
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("pfad") }, "Lernpfad")),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, "Station " + (Zustand.station + 1) + " von " + DATEN.stationen.length + " · " + s.lz + " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+      el("h1", {}, s.icon + " " + s.titel),
+      el("p", {}, el("strong", {}, z.text)),
+      el("div", { class: "merke" }, el("h3", {}, "Das musst du wissen"), el("ul", {}, s.merke.map(m => el("li", {}, txt(m))))),
+      s.wortspeicher ? el("div", {}, el("h3", {}, "Wortspeicher"), el("div", { class: "wortspeicher" }, s.wortspeicher.map(w => el("span", {}, w)))) : null,
+      el("p", { class: "gedaempft" }, "Wo üben: " + s.wo),
+      el("div", { class: "zeile" },
+        el("button", { class: "primaer", type: "button", id: "uebungen-starten", onclick: () => uebungenStarten() }, "Übungen starten (" + s.uebungen.length + ")"))));
+}
+function uebungenStarten() {
+  const s = DATEN.stationen[Zustand.station];
+  gehe("uebung", { uebung: 0, ergebnisse: [], geprueft: false, antwort: TYPEN[s.uebungen[0].typ].neu(s.uebungen[0]) });
+}
+
+function uebungBild() {
+  const s = DATEN.stationen[Zustand.station], a = s.uebungen[Zustand.uebung], T = TYPEN[a.typ];
+  const x = Zustand.antwort;
+  const n = s.uebungen.length;
+  const karte = el("div", { class: "karte" });
+  const hinweis = el("p", { class: "gedaempft verborgen" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKarte(a, x, Zustand.geprueft ? "korrektur" : "ueben", zeichneKarte));
+    if (a.tipp && !Zustand.geprueft) karte.append(el("details", {}, el("summary", {}, "Tipp anzeigen"), el("p", {}, txt(a.tipp))));
+    if (Zustand.geprueft) {
+      const an = T.anteil(a, x);
+      const kl = a.typ === "offen" ? "" : (an === 1 ? "ok" : an >= 0.5 ? "halb" : "nein");
+      const kopf = a.typ === "offen" ? "Vergleiche mit der Musterlösung. " : (an === 1 ? "Richtig. " : an >= 0.5 ? "Teilweise richtig. " : "Noch nicht. ");
+      karte.append(el("div", { class: "rueckmeldung " + kl }, el("strong", {}, kopf), a.erklaerung ? txt(a.erklaerung) : null));
+      karte.append(el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "weiter", onclick: weiter },
+        Zustand.uebung + 1 < n ? "Weiter" : "Station abschliessen")));
+    } else {
+      karte.append(hinweis, el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "pruefen",
+        onclick: () => {
+          if (!T.fertig(a, x)) { hinweis.textContent = "Beantworte zuerst alles."; hinweis.classList.remove("verborgen"); return; }
+          Zustand.geprueft = true; zeichneKarte();
+        } }, a.typ === "offen" ? "Lösung zeigen" : "Antwort prüfen")));
+    }
+  };
+  const weiter = () => {
+    Zustand.ergebnisse.push(T.anteil(a, x));
+    if (Zustand.uebung + 1 < n) {
+      const naechste = s.uebungen[Zustand.uebung + 1];
+      gehe("uebung", { uebung: Zustand.uebung + 1, geprueft: false, antwort: TYPEN[naechste.typ].neu(naechste) });
+    } else {
+      const richtig = Zustand.ergebnisse.reduce((p, q) => p + q, 0);
+      const alt = STAND.stationen[s.lz];
+      if (!alt || richtig / n >= alt.richtig / alt.total) STAND.stationen[s.lz] = { richtig, total: n };
+      standSpeichern();
+      gehe("stationEnde");
+    }
+  };
+  zeichneKarte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("station") }, "Erklärung")),
+    el("p", { class: "gedaempft" }, s.icon + " " + s.titel + " · Übung " + (Zustand.uebung + 1) + " von " + n),
+    el("div", { class: "leiste" }, el("i", { style: "width:" + (Zustand.uebung / n * 100) + "%" })),
+    karte);
+}
+
+function stationEndeBild() {
+  const s = DATEN.stationen[Zustand.station], n = s.uebungen.length;
+  const r = Zustand.ergebnisse.reduce((p, q) => p + q, 0), an = r / n;
+  const naechste = Zustand.station + 1 < DATEN.stationen.length;
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h1", {}, an >= 0.8 ? "Super gemacht!" : an >= 0.6 ? "Gut gemacht!" : "Station geschafft"),
+      el("p", { class: "sterne", style: "font-size:2rem" }, sterne(an)),
+      el("p", {}, pkt(r) + " von " + n + " Übungen richtig."),
+      el("p", { class: "gedaempft" }, an >= 0.8 ? "Du bist bereit für dieses Lernziel." : "Übe die Station nochmals oder schau dir die Erklärung und «" + s.wo + "» an."),
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { type: "button", onclick: uebungenStarten }, "Nochmals üben"),
+        naechste ? el("button", { class: "primaer", type: "button", id: "naechste-station", onclick: () => gehe("station", { station: Zustand.station + 1 }) }, "Nächste Station") : null,
+        el("button", { type: "button", id: "zum-pfad", class: naechste ? "" : "primaer", onclick: () => gehe("pfad") }, "Zum Lernpfad"))));
+}
+
+/* ---------- Spiele ---------- */
+const SPIELE = {};
+/* Uhren der Spiele: werden beim Neustart und beim Verlassen gestoppt */
+const SpielUhr = {
+  ids: [],
+  intervall(fn, ms) { const i = setInterval(fn, ms); this.ids.push(i); return i; },
+  spaeter(fn, ms) { const i = setTimeout(fn, ms); this.ids.push(i); return i; },
+  stop() { this.ids.forEach(i => { clearInterval(i); clearTimeout(i); }); this.ids = []; }
+};
+function anzeigeFeld(text) { return el("span", {}, text); }
+function sekText(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function spieleBild() {
+  buehne.append(kopfleiste(), el("h1", {}, "🎮 Spiele"),
+    el("p", { class: "gedaempft" }, "Wiederhole spielerisch. Deine Bestwerte bleiben auf diesem Gerät."),
+    el("div", { class: "menue" }, DATEN.spiele.map((sp, i) => {
+      const best = STAND.spiele[sp.id];
+      return el("button", { type: "button", "data-spiel": sp.id, onclick: () => gehe("spiel", { spiel: i }) },
+        el("span", { class: "gross" }, sp.icon), el("strong", {}, sp.titel), el("span", { class: "gedaempft" }, sp.kurz),
+        best ? el("span", { class: "chip" }, "Bestwert: " + best.text) : null);
+    })));
+}
+function spielBild() {
+  const sp = DATEN.spiele[Zustand.spiel];
+  const flaeche = el("div", {});
+  beimVerlassen(() => SpielUhr.stop());
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("spiele") }, "Spiele")),
+    el("h1", {}, sp.icon + " " + sp.titel), flaeche);
+  const regel = () => {
+    SpielUhr.stop();
+    flaeche.replaceChildren(el("div", { class: "karte" }, el("h3", {}, "So geht es"), el("p", {}, txt(sp.regel)),
+      sp.daten.runden ? el("div", {}, el("p", { class: "gedaempft" }, "Wähle eine Runde:"),
+        el("div", { class: "zeile" }, sp.daten.runden.map((r, i) => el("button", { type: "button", class: i === 0 ? "primaer" : "", "data-runde": i,
+          onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende, i) }, r.titel))))
+        : el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "spiel-start", onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende) }, "Los geht's"))));
+  };
+  /* ende(wert, text, besserAls, details): besserAls(neu, alt) entscheidet ueber den Bestwert */
+  const ende = (wert, textErgebnis, besserAls, details) => {
+    SpielUhr.stop();
+    const alt = STAND.spiele[sp.id];
+    const neu = !alt || besserAls(wert, alt.wert);
+    if (neu) { STAND.spiele[sp.id] = { wert, text: textErgebnis }; standSpeichern(); }
+    flaeche.replaceChildren(el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h2", {}, "Ergebnis: " + textErgebnis),
+      neu ? el("p", {}, "🏆 Neuer Bestwert!") : el("p", { class: "gedaempft" }, "Bestwert: " + alt.text),
+      details || null,
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { class: "primaer", type: "button", id: "nochmals", onclick: regel }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+  };
+  regel();
+}
+
+/* ---------- Pruefung ueben ---------- */
+const P = DATEN.pruefung;
+const P_MAX = P.aufgaben.reduce((s, a) => s + a.teile.reduce((t, x) => t + x.punkte, 0), 0);
+function pruefStartBild() {
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, P.einleitung),
+      el("ul", {}, el("li", {}, P.aufgaben.length + " Aufgaben, " + pkt(P_MAX) + " Punkte"), el("li", {}, "Zeit: " + P.zeit + " Minuten (die Uhr läuft mit, du darfst aber fertig machen)"),
+        el("li", {}, "Hilfsmittel: " + (P.hilfsmittel || "keine")), el("li", {}, "Am Schluss korrigierst du offene Antworten selbst mit der Musterlösung.")),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "pruefung-starten", onclick: () => {
+        const pr = { start: Date.now(), index: 0, antworten: P.aufgaben.map(a => a.teile.map(t => TYPEN[t.typ].neu(t))) };
+        Speicher.schreib(S_PRUEF, pr);
+        gehe("pruefung", { pruefung: pr });
+      } }, "Probeprüfung starten"))));
+}
+function pruefSichern() { Speicher.schreib(S_PRUEF, Zustand.pruefung); }
+function aufgabeKopf(a) {
+  const p = a.teile.reduce((t, x) => t + x.punkte, 0);
+  const lz = Array.isArray(a.lz) ? a.lz.join(", ") : a.lz;
+  return el("div", {}, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr + " · " + lz + " · " + pkt(p) + (p === 1 ? " Punkt" : " Punkte")),
+    el("h2", {}, txt(a.auftrag)), materialZeichnen(a.material));
+}
+function pruefungBild() {
+  const pr = Zustand.pruefung, a = P.aufgaben[pr.index];
+  const uhr = el("span", { class: "uhr", id: "uhr" });
+  const tick = () => {
+    const rest = P.zeit * 60 - Math.floor((Date.now() - pr.start) / 1000);
+    if (rest > 0) { uhr.textContent = "⏱ " + Math.floor(rest / 60) + ":" + String(rest % 60).padStart(2, "0"); uhr.classList.toggle("knapp", rest < 180); }
+    else { uhr.textContent = "⏱ Zeit um: mach fertig"; uhr.classList.add("knapp"); }
+  };
+  tick(); const t = setInterval(tick, 1000); beimVerlassen(() => clearInterval(t));
+  const karte = el("div", { class: "karte" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKopf(a), ...a.teile.map((teil, i) => el("div", { style: "margin-top:12px", "data-teil": i },
+      a.teile.length > 1 ? el("p", { class: "gedaempft" }, BUCHST[i].toLowerCase() + ") " + pkt(teil.punkte) + " P.") : null,
+      aufgabeKarte(teil, pr.antworten[pr.index][i], "ueben", () => { pruefSichern(); zeichneKarte(); }))));
+  };
+  karte.addEventListener("input", pruefSichern);
+  karte.addEventListener("change", pruefSichern);
+  zeichneKarte();
+  const letzte = pr.index === P.aufgaben.length - 1;
+  const beantwortet = i => pr.antworten[i].some((x, j) => { const t = P.aufgaben[i].teile[j];
+    if (t.typ === "offen") return x.text.trim() !== ""; if (t.typ === "reihenfolge") return !!x.beruehrt; return TYPEN[t.typ].fertig(t, x); });
+  buehne.append(kopfleiste(uhr),
+    el("div", { class: "navchips nicht-drucken" }, P.aufgaben.map((b, i) => el("button", { type: "button",
+      class: (beantwortet(i) ? "beantwortet" : "") + (i === pr.index ? " aktuell" : ""), onclick: () => { pr.index = i; pruefSichern(); gehe("pruefung"); } }, b.nr))),
+    karte,
+    el("div", { class: "zeile" },
+      pr.index > 0 ? el("button", { type: "button", onclick: () => { pr.index--; pruefSichern(); gehe("pruefung"); } }, "← Zurück") : null,
+      el("span", { style: "flex:1" }),
+      letzte ? el("button", { class: "primaer", type: "button", id: "abgeben", onclick: () => frage("Willst du die Probeprüfung abgeben? Danach siehst du die Auswertung.", abgeben, "Abgeben") }, "Abgeben")
+        : el("button", { class: "primaer", type: "button", id: "p-weiter", onclick: () => { pr.index++; pruefSichern(); gehe("pruefung"); } }, "Weiter →")));
+}
+function abgeben() {
+  Zustand.pruefung.abgegeben = Date.now();
+  Speicher.loesche(S_PRUEF);
+  const offen = P.aufgaben.some(a => a.teile.some(t => t.typ === "offen"));
+  gehe(offen ? "selbstkorrektur" : "auswertung", { pruefAnsicht: 0 });
+  if (!offen) ergebnisSpeichern();
+}
+function selbstkorrekturBild() {
+  const pr = Zustand.pruefung;
+  const liste = [];
+  P.aufgaben.forEach((a, i) => a.teile.forEach((t, j) => { if (t.typ === "offen") liste.push([a, t, pr.antworten[i][j]]); }));
+  buehne.append(kopfleiste(),
+    el("h1", {}, "Selbst korrigieren"),
+    el("p", {}, "Vergleiche deine Antworten mit der Musterlösung. Hake nur ab, was wirklich in deiner Antwort steht. Jeder Haken gibt die angegebenen Punkte."),
+    ...liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
+      t.frage ? el("p", {}, txt(t.frage)) : null, TYPEN.offen.zeichne(t, x, "korrektur"))),
+    el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "zur-auswertung", onclick: () => { ergebnisSpeichern(); gehe("auswertung"); } }, "Zur Auswertung")));
+}
+function pruefPunkte() {
+  const pr = Zustand.pruefung;
+  return P.aufgaben.map((a, i) => a.teile.map((t, j) => {
+    const an = TYPEN[t.typ].anteil(t, pr.antworten[i][j]);
+    return t.typ === "offen" ? Math.round(an * t.punkte * 2) / 2 : runde05(an * t.punkte);
+  }));
+}
+function proLernziel(punkte) {
+  const r = {};
+  DATEN.lernziele.forEach(z => { r[z.id] = { erreicht: 0, max: 0 }; });
+  P.aufgaben.forEach((a, i) => {
+    const lzs = Array.isArray(a.lz) ? a.lz : [a.lz];
+    const max = a.teile.reduce((s, t) => s + t.punkte, 0), err = punkte[i].reduce((s, p) => s + p, 0);
+    lzs.forEach(lz => { r[lz].erreicht += err / lzs.length; r[lz].max += max / lzs.length; });
+  });
+  return r;
+}
+function ergebnisSpeichern() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0);
+  const lz = proLernziel(p);
+  STAND.pruefungen.push({ zeit: Date.now(), punkte: tot, max: P_MAX, lz: Object.fromEntries(Object.entries(lz).map(([k, v]) => [k, Math.round(v.erreicht / v.max * 100)])) });
+  STAND.pruefungen = STAND.pruefungen.slice(-20);
+  standSpeichern();
+}
+function auswertungBild() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0), lz = proLernziel(p);
+  const prozent = Math.round(tot / P_MAX * 100);
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "Auswertung Probeprüfung"),
+      el("p", { style: "font-size:1.3rem;font-weight:700" }, pkt(tot) + " von " + pkt(P_MAX) + " Punkten (" + prozent + " %)"),
+      el("div", { class: "leiste" }, el("i", { style: "width:" + prozent + "%" })),
+      el("p", { class: "gedaempft" }, "Zum Vergleich: In der Lernkontrolle ist sie ab 60 % genügend (Note 4). Wichtiger als die Punkte ist, was du bei jedem Lernziel schon kannst.")),
+    el("div", { class: "karte" }, el("h2", {}, "Deine Lernziele"),
+      DATEN.lernziele.map(z => {
+        const w = lz[z.id]; if (!w.max) return null;
+        const an = w.erreicht / w.max, ok = an >= 0.67, st = station(z.id);
+        return el("div", { class: "lz-zeile" },
+          el("p", {}, el("strong", {}, z.id + " "), z.text, " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          el("div", { class: "leiste" }, el("i", { style: "width:" + Math.round(an * 100) + "%" })),
+          el("p", {}, el("span", { class: "status " + (ok ? "ok" : "ueben") }, ok ? "✓ Das kannst du schon. " : "↻ Das übst du noch. "),
+            el("span", { class: "gedaempft" }, pkt(w.erreicht) + " von " + pkt(w.max) + " P.")),
+          ok ? null : el("p", { class: "gedaempft" }, "Übe mit: Station " + stationNr(z.id) + " «" + st.titel + "» im Lernpfad · " + st.wo),
+          ok ? null : el("button", { type: "button", class: "klein nicht-drucken", onclick: () => gehe("station", { station: stationNr(z.id) - 1 }) }, "Zur Station " + stationNr(z.id)));
+      })),
+    el("div", { class: "karte" }, el("h2", {}, "Punkte pro Aufgabe"),
+      el("table", { class: "auswertung" }, el("tr", {}, el("th", {}, "Aufgabe"), el("th", {}, "Lernziel"), el("th", {}, "Punkte")),
+        P.aufgaben.map((a, i) => el("tr", {}, el("td", {}, a.nr + " " + nurText(a.kurz || "")), el("td", {}, Array.isArray(a.lz) ? a.lz.join(", ") : a.lz),
+          el("td", {}, pkt(p[i].reduce((s, x) => s + x, 0)) + " / " + pkt(a.teile.reduce((s, t) => s + t.punkte, 0))))))),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", type: "button", id: "durchsicht", onclick: () => gehe("durchsicht", { pruefAnsicht: 0 }) }, "Aufgaben mit Lösungen anschauen"),
+      el("button", { type: "button", onclick: () => window.print() }, "Auswertung drucken"),
+      el("button", { type: "button", onclick: () => gehe("pruefStart") }, "Neue Probeprüfung")));
+}
+function durchsichtBild() {
+  const pr = Zustand.pruefung, p = pruefPunkte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("auswertung") }, "Auswertung")),
+    el("h1", {}, "Aufgaben mit Lösungen"),
+    ...P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
+      a.teile.map((t, j) => el("div", { style: "margin-top:10px" },
+        el("p", { class: "gedaempft" }, (a.teile.length > 1 ? BUCHST[j].toLowerCase() + ") " : "") + pkt(p[i][j]) + " von " + pkt(t.punkte) + " P."),
+        aufgabeKarte(t, pr.antworten[i][j], "korrektur", null, true),
+        t.erklaerung ? el("div", { class: "rueckmeldung" }, txt(t.erklaerung)) : null)))),
+    el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => gehe("auswertung") }, "Zurück zur Auswertung")));
+}
+
+/* SPIEL Budget-Sortieren: Ausgaben einer Person in drei Koerbe legen (fix, variabel, unregelmaessig),
+   pruefen und danach die monatliche Rueckstellung fuer die unregelmaessigen Kosten berechnen.
+   Keine Zeitmessung: Es zaehlt, richtig zu sortieren und zu rechnen.
+   Daten: { koerbe: [ {bez, icon, info} x3 ], budgets: [ { titel, person, items: [ {text, betrag, kat, erklaerung} ],
+            frage: {text, loesung, rechenweg} } ] }   kat: 1 fix, 2 variabel, 3 unregelmaessig (betrag pro Jahr) */
+SPIELE.koerbe = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const K = sp.daten.koerbe, budgets = sp.daten.budgets;
+    let b = 0, punkte = 0, max = 0;
+    const falschListe = [];
+    const stand = anzeigeFeld("⭐ 0"), nr = anzeigeFeld("Budget 1 / " + budgets.length);
+    const innen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, nr, stand)), innen);
+    const chf = x => "CHF " + String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    function budget() {
+      const B = budgets[b];
+      nr.textContent = "Budget " + (b + 1) + " / " + budgets.length;
+      const ort = B.items.map(() => null);
+      const reihenfolge = mischen(indizes(B.items.length));
+      let aktiv = null, geprueft = false;
+      const pool = el("div", { class: "kb-pool" }), koerbe = el("div", { class: "kb-koerbe" }), unten = el("div", {});
+      const hinweis = el("p", { class: "gedaempft", style: "min-height:1.5em", "aria-live": "polite" }, "Tippe eine Ausgabe an und dann den passenden Korb.");
+      const zeichne = () => {
+        const frei = reihenfolge.filter(i => ort[i] === null);
+        pool.replaceChildren(...frei.map(i => el("button", { type: "button", class: "kb-item" + (aktiv === i ? " aktiv" : ""), "data-item": i,
+          onclick: () => { aktiv = aktiv === i ? null : i; zeichne(); } }, txt(B.items[i].text))));
+        if (!frei.length && !geprueft) pool.append(el("p", { class: "gedaempft" }, "Alles einsortiert. Prüfe jetzt dein Budget."));
+        koerbe.replaceChildren(...K.map((k, j) => el("div", { class: "kb-korb" },
+          el("button", { type: "button", class: "kb-kopf", "data-korb": j, disabled: geprueft, onclick: () => {
+            if (aktiv === null) { hinweis.textContent = "Tippe zuerst eine Ausgabe an."; return; }
+            ort[aktiv] = j; aktiv = null; hinweis.textContent = ""; zeichne();
+          } }, el("span", { class: "kb-icon", "aria-hidden": "true" }, k.icon), el("span", {}, el("strong", {}, k.bez), el("br"), el("span", { class: "gedaempft" }, k.info))),
+          el("div", { class: "kb-inhalt" }, reihenfolge.filter(i => ort[i] === j).map(i => {
+            const it = B.items[i], ok = it.kat - 1 === j;
+            return el("button", { type: "button", class: "kb-chip" + (geprueft ? (ok ? " richtig" : " falsch") : ""), disabled: geprueft,
+              onclick: () => { ort[i] = null; zeichne(); } }, txt(it.text),
+              geprueft && !ok ? el("span", { class: "korrektur" }, " → " + K[it.kat - 1].bez) : null);
+          })))));
+      };
+      const pruefen = el("button", { class: "primaer", type: "button", id: "korb-pruefen", onclick: () => {
+        if (ort.includes(null)) { hinweis.textContent = "Lege zuerst alle Ausgaben in einen Korb."; return; }
+        geprueft = true; pruefen.remove();
+        const r = B.items.filter((it, i) => ort[i] === it.kat - 1).length;
+        punkte += r; max += B.items.length; stand.textContent = "⭐ " + punkte;
+        B.items.forEach((it, i) => { if (ort[i] !== it.kat - 1) falschListe.push(it); });
+        zeichne();
+        const summe = kat => B.items.filter(it => it.kat === kat).reduce((s, it) => s + it.betrag, 0);
+        const tab = el("table", {}, el("tr", {}, el("th", {}, "Korb"), el("th", {}, "Ausgaben"), el("th", {}, "Betrag")),
+          K.map((k, j) => el("tr", {}, el("td", {}, k.icon + " " + k.bez),
+            el("td", {}, B.items.filter(it => it.kat === j + 1).map(it => nurText(it.text) + " " + chf(it.betrag)).join(" · ")),
+            el("td", {}, chf(summe(j + 1)) + (j === 2 ? " pro Jahr" : " pro Monat")))));
+        const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz", id: "korb-zahl", autocomplete: "off", "aria-label": "Rückstellung pro Monat" });
+        const rueck = el("div", {});
+        const zahlKnopf = el("button", { class: "primaer", type: "button", id: "korb-zahl-pruefen", onclick: () => {
+          const z = zahlLesen(inp.value);
+          if (isNaN(z)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, "Schreibe eine Zahl, z.B. 75")); return; }
+          const ok = Math.abs(z - B.frage.loesung) < 0.011;
+          if (ok) { punkte += 2; stand.textContent = "⭐ " + punkte; }
+          max += 2;
+          inp.disabled = true; zahlKnopf.disabled = true; inp.classList.add(ok ? "richtig" : "falsch");
+          rueck.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "ok" : "nein") }, el("strong", {}, ok ? "Richtig, +2 Punkte! " : "Noch nicht. "), "Rechenweg: ", txt(B.frage.rechenweg)),
+            el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "korb-weiter",
+              onclick: () => { b++; if (b >= budgets.length) schluss(); else budget(); } }, b + 1 < budgets.length ? "Nächstes Budget" : "Zum Ergebnis")));
+        } }, "Prüfen");
+        unten.replaceChildren(el("div", { class: "rueckmeldung " + (r === B.items.length ? "ok" : "halb") },
+            el("strong", {}, r + " von " + B.items.length + " Ausgaben im richtigen Korb. "), r < B.items.length ? "Rot: Der Pfeil zeigt den richtigen Korb." : ""),
+          el("div", { class: "material" }, tab),
+          el("p", { class: "frage" }, txt(B.frage.text)),
+          el("div", { class: "zeile" }, el("span", { class: "einheit" }, "CHF"), inp, zahlKnopf), rueck);
+      } }, "Budget prüfen");
+      zeichne();
+      innen.replaceChildren(el("div", { class: "karte akzent" }, el("h2", {}, B.titel), el("p", {}, txt(B.person)), hinweis),
+        el("div", { class: "karte" }, el("h3", {}, "Ausgaben"), pool), koerbe, el("div", { class: "zeile rechts" }, pruefen), unten);
+      window.scrollTo(0, 0);
+    }
+    function schluss() {
+      ende(punkte, punkte + " von " + max + " Punkten", (a, c) => a > c,
+        falschListe.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Ausgaben übst du noch:"),
+          el("ul", {}, falschListe.map(it => el("li", {}, txt(it.text), " → ", el("strong", {}, K[it.kat - 1].bez), it.erklaerung ? el("span", { class: "gedaempft" }, " (", txt(it.erklaerung), ")") : null))))
+          : el("p", {}, "Alle Ausgaben richtig sortiert!"));
+    }
+    budget();
+  }
+};
+
+/* SPIEL Memory: Paare aufdecken (Begriff und Erklaerung oder Symbol und Bedeutung) */
+SPIELE.memory = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const paare = mischen(d.paare).slice(0, d.anzahl || 6);
+    const karten = mischen(paare.flatMap((p, i) => [{ paar: i, inhalt: p[0] }, { paar: i, inhalt: p[1] }]));
+    let offen = [], gefunden = 0, zuege = 0, sperre = false;
+    const start = Date.now();
+    const zeit = anzeigeFeld("⏱ 0:00"), zug = anzeigeFeld("Züge: 0"), paarAnz = anzeigeFeld("Paare: 0 / " + paare.length);
+    const info = el("p", { class: "gedaempft", style: "min-height:1.6em", "aria-live": "polite" }, "Decke zwei Karten auf, die zusammenpassen.");
+    const knoepfe = karten.map((k, i) => el("button", { type: "button", class: "zu", "data-k": i, "data-paar": k.paar, "aria-label": "Karte " + (i + 1), onclick: () => tippen(i) }, "?"));
+    SpielUhr.intervall(() => { zeit.textContent = "⏱ " + sekText(Math.floor((Date.now() - start) / 1000)); }, 1000);
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, zeit, zug, paarAnz)), info,
+      el("div", { class: "memory" }, knoepfe));
+    function tippen(i) {
+      const b = knoepfe[i];
+      if (sperre || b.classList.contains("offen") || b.classList.contains("paar")) return;
+      b.setAttribute("class", "offen"); b.replaceChildren(txt(karten[i].inhalt));
+      offen.push(i);
+      if (offen.length < 2) return;
+      zuege++; zug.textContent = "Züge: " + zuege;
+      const [x, y] = offen; offen = [];
+      if (karten[x].paar === karten[y].paar) {
+        [x, y].forEach(j => { knoepfe[j].setAttribute("class", "paar"); knoepfe[j].disabled = true; });
+        gefunden++; paarAnz.textContent = "Paare: " + gefunden + " / " + paare.length;
+        const p = paare[karten[x].paar];
+        info.textContent = "✓ Passt: " + nurText(p[0]) + " = " + nurText(p[1]);
+        if (gefunden === paare.length) {
+          const sek = Math.floor((Date.now() - start) / 1000);
+          SpielUhr.spaeter(() => ende(zuege * 10000 + sek, zuege + " Züge, " + sekText(sek) + " Min.", (n, a) => n < a,
+            el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Paare hast du gefunden:"),
+              el("ul", {}, paare.map(q => el("li", {}, txt(q[0]), " = ", txt(q[1])))))), 700);
+        }
+      } else {
+        sperre = true;
+        info.textContent = "Passt nicht. Merke dir, wo die Karten liegen.";
+        SpielUhr.spaeter(() => { [x, y].forEach(j => { knoepfe[j].setAttribute("class", "zu"); knoepfe[j].textContent = "?"; }); sperre = false; }, 1200);
+      }
+    }
+  }
+};
+
+/* SPIEL Wahr-Falsch-Blitz: Aussagen in kurzer Zeit als richtig oder falsch beurteilen */
+SPIELE.blitz = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const aussagen = mischen(d.aussagen);
+    let i = 0, punkte = 0, serie = 0, besteSerie = 0, rest = d.zeit || 60, gesperrt = false;
+    const fehler = [];
+    const uhr = anzeigeFeld("⏱ " + sekText(rest)), stand = anzeigeFeld("⭐ 0"), ser = anzeigeFeld("🔥 Serie 0");
+    const mitte = el("div", { class: "karte karte-mitte", id: "blitz-aussage", "aria-live": "polite" });
+    const rueck = el("p", { class: "gedaempft", style: "min-height:3em" });
+    const ja = el("button", { type: "button", class: "btn-ja", id: "blitz-ja", onclick: () => tippen(true) }, "✓ stimmt");
+    const nein = el("button", { type: "button", class: "btn-nein", id: "blitz-nein", onclick: () => tippen(false) }, "✗ stimmt nicht");
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, uhr, stand, ser)), mitte,
+      el("div", { class: "blitz-knoepfe" }, ja, nein), rueck);
+    const zeigen = () => mitte.replaceChildren(txt("«" + aussagen[i].text + "»"));
+    const fertig = () => ende(punkte, punkte + " Punkte (beste Serie " + besteSerie + ")", (n, a) => n > a,
+      fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Aussagen übst du noch:"),
+        el("ul", {}, fehler.map(f => el("li", {}, txt("«" + f.text + "» "), el("strong", {}, f.richtig ? "stimmt." : "stimmt nicht."), " ", txt(f.erklaerung || "")))))
+        : el("p", {}, "Keine Fehler!"));
+    SpielUhr.intervall(() => { rest--; uhr.textContent = "⏱ " + sekText(Math.max(0, rest)); if (rest <= 0) fertig(); }, 1000);
+    function tippen(w) {
+      if (gesperrt) return;
+      const a = aussagen[i];
+      if (w === a.richtig) {
+        serie++; besteSerie = Math.max(besteSerie, serie);
+        punkte += serie >= 5 ? 2 : 1;
+        rueck.textContent = serie >= 5 ? "✓ richtig, Serienbonus: 2 Punkte" : "✓ richtig";
+        mitte.classList.remove("blinken-ok"); void mitte.offsetWidth; mitte.classList.add("blinken-ok");
+        naechste(0);
+      } else {
+        serie = 0; fehler.push(a);
+        rueck.replaceChildren(el("strong", {}, a.richtig ? "✗ Die Aussage stimmt. " : "✗ Die Aussage stimmt nicht. "), txt(a.erklaerung || ""));
+        mitte.classList.remove("blinken-nein"); void mitte.offsetWidth; mitte.classList.add("blinken-nein");
+        naechste(2200);
+      }
+      stand.textContent = "⭐ " + punkte; ser.textContent = "🔥 Serie " + serie;
+    }
+    function naechste(ms) {
+      gesperrt = ms > 0;
+      const los = () => { gesperrt = false; i++; if (i >= aussagen.length) fertig(); else zeigen(); };
+      if (ms) SpielUhr.spaeter(los, ms); else los();
+    }
+    zeigen();
+  }
+};
+
+/* ========================================================================
+   6. START
+   ======================================================================== */
+document.title = DATEN.app.titel;
+zeichnen();
+</script>
+</body>
+</html>

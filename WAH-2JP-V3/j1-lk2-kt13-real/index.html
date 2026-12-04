@@ -1293,7 +1293,7 @@ function selbstkorrekturBild() {
   buehne.append(kopfleiste(),
     el("h1", {}, "Selbst korrigieren"),
     el("p", {}, "Vergleiche deine Antworten mit der Musterlösung. Hake nur ab, was wirklich in deiner Antwort steht. Jeder Haken gibt die angegebenen Punkte."),
-    liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
+    ...liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
       t.frage ? el("p", {}, txt(t.frage)) : null, TYPEN.offen.zeichne(t, x, "korrektur"))),
     el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "zur-auswertung", onclick: () => { ergebnisSpeichern(); gehe("auswertung"); } }, "Zur Auswertung")));
 }
@@ -1355,7 +1355,7 @@ function durchsichtBild() {
   const pr = Zustand.pruefung, p = pruefPunkte();
   buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("auswertung") }, "Auswertung")),
     el("h1", {}, "Aufgaben mit Lösungen"),
-    P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
+    ...P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
       a.teile.map((t, j) => el("div", { style: "margin-top:10px" },
         el("p", { class: "gedaempft" }, (a.teile.length > 1 ? BUCHST[j].toLowerCase() + ") " : "") + pkt(p[i][j]) + " von " + pkt(t.punkte) + " P."),
         aufgabeKarte(t, pr.antworten[i][j], "korrektur", null, true),
