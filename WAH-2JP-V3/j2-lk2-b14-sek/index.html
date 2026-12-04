@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 2 · Block 14 · Sek</title>
+<style>
+:root{
+  --bg:#f6f4f0; --karte:#ffffff; --text:#1d232b; --gedaempft:#58626e;
+  --akzent:#1f6a73; --akzent-hell:#2e93a0; --akzent-zart:#e3f3f4;
+  --rand:#d9d4cc; --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:10px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:160px;font-size:.95rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.18rem;margin:.3em 0 .5em;line-height:1.3}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+.karte.held{background:linear-gradient(135deg,var(--akzent-zart),#fff 70%);border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;border:1px solid var(--rand);
+  background:var(--karte);color:var(--text);cursor:pointer}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.klein{min-height:40px;padding:6px 12px;font-size:.9rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.menueknopf{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:16px;
+  border-radius:var(--radius);border:2px solid var(--akzent-zart);min-height:110px}
+.menueknopf .mi{font-size:2rem;line-height:1}
+.menueknopf strong{font-size:1.15rem;color:var(--akzent)}
+.menueknopf small{color:var(--gedaempft)}
+.lzliste{list-style:none;padding:0;margin:0}
+.lzliste li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rand)}
+.lzliste li:last-child{border-bottom:0}
+.lzicon{font-size:1.4rem;width:2rem;text-align:center;flex:none}
+.lztext{flex:1}
+.lzstatus{flex:none;font-weight:700;color:var(--richtig);min-width:3rem;text-align:right}
+.marke{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.marke.gL{background:#e6f0fa;color:#1f4e79}
+.marke.aL{background:#fbefd9;color:#8a5a00}
+.pfad{display:grid;gap:10px}
+.pfadknopf{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px}
+.pfadknopf.erledigt{border-color:var(--richtig);background:#f1f8f4}
+.pfadnr{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--akzent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.erledigt .pfadnr{background:var(--richtig)}
+.pfadicon{font-size:1.6rem;flex:none}
+.pfadtext{display:flex;flex-direction:column}
+.pfadtext small{color:var(--gedaempft)}
+.lzzitat{font-style:italic;color:var(--gedaempft)}
+.merk{margin:.2em 0 .4em;padding-left:1.2em}
+.merk li{margin:.25em 0}
+.beispiel{background:var(--akzent-zart);border-radius:10px;padding:10px 12px;margin-top:8px}
+.leiste{height:8px;background:var(--rand);border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+.frage{font-size:1.12rem}
+.bild{font-size:2.6rem;line-height:1.1;margin-bottom:4px}
+.infokasten{background:#f3f1ec;border:1px dashed #b9b1a5;border-radius:10px;padding:10px 12px;margin:8px 0}
+.infokasten p{margin:.2em 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{background:var(--akzent-zart)}
+.tabwrap{overflow-x:auto}
+.antworten{display:grid;gap:10px;margin:12px 0}
+.antworten.kurz{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.antwort{text-align:left;width:100%}
+.antwort.gewaehlt,.chip.gewaehlt{border-color:var(--akzent);background:var(--akzent-zart);font-weight:600}
+.antwort.richtig,.chip.soll.gewaehlt{background:#e6f4ec;border-color:var(--richtig);color:var(--richtig);font-weight:600}
+.antwort.falsch{background:#fbeceb;border-color:var(--falsch);color:var(--falsch)}
+.antwort.verpasst{border:2px dashed var(--richtig)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{min-height:44px;padding:6px 12px;border-radius:999px}
+.chip.soll{border:2px solid var(--richtig)}
+.zuord{display:grid;gap:10px;margin-top:8px}
+.zrow{border:1px solid var(--rand);border-radius:12px;padding:8px 10px}
+.zrow.richtig{border-color:var(--richtig);background:#f1f8f4}
+.zrow.falsch{border-color:var(--falsch);background:#fdf3f2}
+.zlinks{font-weight:600}
+.antwort,.chip,.reihetext,.zlinks,td{overflow-wrap:anywhere;hyphens:auto}
+.zloes{color:var(--richtig);font-size:.92rem}
+.legende{list-style:none;padding:0;margin:6px 0;background:#f3f1ec;border-radius:10px;padding:8px 12px}
+.legende li{margin:.2em 0}
+.zahlzeile{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zahlfeld{font:inherit;min-height:var(--tap);padding:8px 10px;border:2px solid var(--rand);border-radius:10px;width:11rem;background:#fff}
+.zahlfeld.richtig{border-color:var(--richtig);background:#e6f4ec}
+.zahlfeld.falsch{border-color:var(--falsch);background:#fbeceb}
+.einheit{font-weight:600}
+textarea{font:inherit;width:100%;min-height:90px;padding:10px;border:2px solid var(--rand);border-radius:10px;background:#fff}
+.musterbox{background:#eef5f0;border-left:4px solid var(--richtig);border-radius:10px;padding:10px 12px;margin-top:8px}
+.selbst{margin:.6em 0 .2em;font-weight:600}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reiheel{display:flex;align-items:center;gap:8px;border:1px solid var(--rand);border-radius:12px;padding:6px 8px;background:#fff}
+.reiheel.richtig{border-color:var(--richtig);background:#f1f8f4}
+.reiheel.falsch{border-color:var(--falsch);background:#fdf3f2}
+.reihetext{flex:1}
+.reihepfeile{display:flex;gap:6px;flex:none}
+.pfeil{min-width:48px;padding:6px}
+.lueckentext{line-height:2.4}
+.luecke{min-height:40px;min-width:5rem;padding:2px 10px;margin:0 3px;border:2px dashed var(--gedaempft);border-radius:8px;background:#fff;vertical-align:middle}
+.luecke.voll{border-style:solid;border-color:var(--akzent);font-weight:600}
+.luecke.aktiv{outline:3px solid var(--akzent-hell)}
+.luecke.richtig{border-color:var(--richtig);background:#e6f4ec;color:var(--richtig)}
+.luecke.falsch{border-color:var(--falsch);background:#fbeceb;color:var(--falsch)}
+.bank{border-top:1px solid var(--rand);padding-top:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c39}
+.rueckmeldung.teil{background:#fbf3df;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8e2a23}
+.rueckmeldung.hinweis{background:#fff7e0;color:#6b5414}
+.hilfe{margin:6px 0;background:#fff7e0;border-radius:10px;padding:6px 10px}
+.hilfe summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.teiltitel{margin-top:1em;color:var(--akzent)}
+.aufgkopf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--rand);padding-bottom:4px;margin-bottom:6px}
+.aufgabe.pruefen{outline:3px solid var(--halb)}
+.pruefkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--akzent-zart);padding:8px 12px;border-radius:10px;margin-bottom:8px}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700}
+.ergebnis-lz td:last-child{font-weight:700}
+.gut{color:var(--richtig)} .ueben{color:var(--falsch)}
+.gross{font-size:1.3rem;font-weight:700}
+.rekord{color:var(--gold);font-weight:700}
+/* Spiele */
+.spielkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-weight:700}
+.paargitter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paarspalte{display:grid;gap:8px;align-content:start;min-width:0}
+.paarkarte{display:flex;align-items:center;gap:8px;text-align:left;min-height:56px;font-size:.95rem;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.paarbild{font-size:1.7rem;flex:none}
+.paarkarte.gewaehlt{border-color:var(--akzent);background:var(--akzent-zart);font-weight:600}
+.paarkarte.gefunden{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.wackeln{animation:wackeln .4s;border-color:var(--falsch) !important}
+@keyframes wackeln{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.blitzkarte{font-size:1.25rem;font-weight:600;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center}
+.blitzknoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitzknoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.blitz-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.blitz-nein{background:#fbeceb;border-color:var(--falsch);color:#8e2a23}
+.blink-ok{box-shadow:0 0 0 4px var(--richtig) inset}
+.blink-nein{box-shadow:0 0 0 4px var(--falsch) inset}
+.zeitbalken{height:12px;background:var(--rand);border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.zeitbalken > i{display:block;height:100%;background:var(--akzent-hell);transition:width 1s linear}
+.codefeld{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.codeziffer{width:3rem;height:3.4rem;border:3px solid var(--akzent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;background:#fff}
+.ziffer{display:inline-block;min-width:1.8rem;text-align:center;font-weight:700;background:var(--akzent);color:#fff;border-radius:6px;margin-right:8px;padding:0 4px}
+.memgitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.memkarte{min-height:96px;font-size:.92rem;padding:8px}
+.memkarte.zu{background:var(--akzent);color:#fff;font-size:1.6rem;font-weight:700}
+.memkarte.offen{background:var(--akzent-zart);border-color:var(--akzent)}
+.memkarte.gefunden{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.leiter{display:flex;flex-direction:column-reverse;gap:4px;margin:8px 0}
+.leiter span{padding:4px 10px;border-radius:8px;background:#f0ede7;font-size:.9rem;display:flex;justify-content:space-between}
+.leiter span.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter span.geschafft{background:#e6f4ec;color:#145c39}
+.showgitter{display:grid;grid-template-columns:1fr 170px;gap:12px}
+@media (max-width:600px){.showgitter{grid-template-columns:1fr}.paargitter{gap:6px}.paarkarte{font-size:.88rem}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.wortliste{list-style:none;padding:0;margin:0}
+.wortliste li{padding:6px 0;border-bottom:1px solid var(--rand)}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .nicht-drucken,.kopfleiste,.bank,.hilfe{display:none !important}
+  button{min-height:0;padding:2px 8px}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+
+</style>
+</head>
+<body>
+<div class="huelle">
+  <header class="kopfleiste nicht-drucken">
+    <button id="heim" class="klein" type="button">🏠 Start</button>
+    <span class="titel" id="titel"></span>
+    <button id="wortBtn" class="klein verborgen" type="button">📖 Wortspeicher</button>
+  </header>
+  <main id="buehne"></main>
+</div>
+
+<script>
+/* ========================================================================
+   1. INHALT: nur dieser Block wird angepasst, wenn die App ein neues Thema
+   bekommt. Die Logik darunter kennt keine konkreten Fragen.
+
+   Aufgabentypen (Stationen, Spiele mit Aufgabenfolge, «Prüfung üben»):
+     mc          {typ:"mc", frage, antworten:[…], richtig:Index ab 0, erklaerung, fest:true = nicht mischen}
+     wf          {typ:"wf", aussage, wahr:true/false, erklaerung}
+     multi       {typ:"multi", frage, antworten:[…], richtig:[Indizes], erklaerung}
+     zahl        {typ:"zahl", frage, loesung:Zahl, toleranz, einheit, vor, rechenweg, hilfe}
+     zuordnung   {typ:"zuordnung", frage, optionen:[…], zeilen:[["links","Option"],…], buchstaben:true}
+     reihenfolge {typ:"reihenfolge", frage, elemente:[in richtiger Reihenfolge]}
+     luecke      {typ:"luecke", frage, text:"… {{1}} … {{2}}", loesungen:[…], wortbank:[… mit 2-3 Extrawörtern]}
+     offen       {typ:"offen", frage, muster, kriterien:[…]}  (nur Selbsteinschätzung)
+   Zusätzlich bei jeder Aufgabe möglich: info (Text oder Liste), tabelle {kopf, zeilen}, bild (Emoji).
+   In «Prüfung üben» zusätzlich: nr, lz, afb, punkte.
+   **fett** im Text wird fett angezeigt.
+   ======================================================================== */
+const DATEN = {
+  appId: "wah3-j2-lk2-b14-sek",            // Speicherschlüssel: pro App eindeutig
+  niveau: "Sek",
+  titel: "WAH · Lernkontrolle 2 · Block 14 · Sek",
+  kurztitel: "WAH · LK 2 Produktion · Sek",
+  untertitel: "Produktion: Übe für die Lernkontrolle 2 mit Rechnen, Beurteilen und Transfer. Geprüft wird der Stoff der Blöcke 9-13.",
+  lk: { punkte: 30, minuten: 35, hilfsmittel: "Taschenrechner" },
+
+  lernziele: [
+    { id: "LZ1", art: "gL", icon: "👖", text: "Ich kann die Schritte und Phasen im Lebensweg einer Jeans beschreiben und erklären, warum das Herkunftsetikett nur das Ursprungsland zeigt.", wo: "AB 14, AB SE 9 (Ordner B09\\V3)" },
+    { id: "LZ2", art: "gL", icon: "💸", text: "Ich kann die Wertschöpfung von Stufen und Ländern berechnen und erklären, wo bei Jeans und Brot der meiste Wert entsteht.", wo: "AB 15, AB SE 10 (Ordner B10\\V3), AB SE 12 (Ordner B12\\V3)" },
+    { id: "LZ3", art: "gL", icon: "🏭", text: "Ich kann Produktionsweisen unterscheiden und mit den Stückkosten erklären, warum grosse Mengen günstiger sind.", wo: "AB 18, AB SE 12b (Ordner B12\\V3)" },
+    { id: "LZ4", art: "gL", icon: "🔧", text: "Ich kann die vier Produktionsfaktoren an einem Betrieb erklären und Standortentscheide mit Arbeitskosten und Produktivität begründen.", wo: "AB 19 (Ordner B13\\V3)" },
+    { id: "LZ5", art: "gL", icon: "📈", text: "Ich kann Inflation mit Warenkorb und Kaufkraft erklären und die Veränderung des Reallohns berechnen.", wo: "AB SE 13, Auftrag Inflation (Ordner B13\\V3)" },
+    { id: "LZ6", art: "gL", icon: "♻️", text: "Ich kann ökonomische, ökologische und soziale Ziele unterscheiden und Zielkonflikte und Zielharmonien erklären.", wo: "AB 16 (Ordner B11\\V3)" },
+    { id: "LZ7", art: "aL", icon: "⚖️", text: "Ich kann eine Entscheidung mit einer Nutzwertanalyse begründen und beurteilen, wie die Gewichtung sie verändert.", wo: "AB SE 11 (Ordner B11\\V3)" },
+    { id: "LZ8", art: "aL", icon: "🔎", text: "Ich kann ein unbekanntes Produkt in Stufen der Lieferkette zerlegen, Risiken benennen und die Wertschöpfung nach Ländern beurteilen.", wo: "AB 14, AB SE 9, AB SE 10 (Ordner B09\\V3, B10\\V3)" }
+  ],
+
+  stationen: [
+    {
+      lz: "LZ1", icon: "👖", titel: "Lebensweg, Ursprungsland und Lieferkette",
+      erklaerung: [
+        "Fünf **Schritte**: Rohstoffgewinnung → Herstellung → Vertrieb → Gebrauch → Entsorgung. Vier **Phasen**: **Produktion** (Rohstoffgewinnung und Herstellung) · **Handel** (Vertrieb) · **Gebrauch** · **Entsorgung**.",
+        "Das Herkunftsetikett zeigt das **Ursprungsland**: das Land des **letzten wesentlichen Arbeitsschritts** (bei Kleidern meist das Nähen). Baumwolle, Garn und Stoff können von anderswo kommen.",
+        "**Lieferkette** von der Marke aus: Stufe 1 Nähfabrik (direkter Lieferant) ← Stufe 2 Weberei und Färberei ← Stufe 3 Spinnerei ← Stufe 4 Baumwollfarmen.",
+        "Je weiter eine Stufe von der Marke entfernt ist, desto schwieriger die Kontrolle. Am schwierigsten: **Baumwollfarmen** (sehr viele kleine Farmen, Zwischenhändler, Baumwolle wird gemischt; die **Rückverfolgbarkeit** geht verloren).",
+        "Risiken: Nähfabrik (lange Arbeitszeiten, tiefe Löhne, unsichere Gebäude) · Färberei (Chemikalien, Abwasser) · Farm (Kinderarbeit, Pflanzenschutzmittel, Wasserverbrauch)."
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Ordne jede Station der Phase zu.", optionen: ["Produktion", "Handel", "Gebrauch", "Entsorgung"], zeilen: [
+          ["Garn spinnen", "Produktion"], ["Jeans im Onlineshop verkaufen", "Handel"], ["Jeans flicken", "Gebrauch"], ["Jeans zu Putzlappen recyceln", "Entsorgung"], ["Used-Look mit Bimsstein", "Produktion"]] },
+        { typ: "mc", frage: "Was ist das Ursprungsland auf dem Etikett?", antworten: ["das Land des letzten wesentlichen Arbeitsschritts", "das Land, aus dem der Rohstoff stammt", "das Land, in dem die Marke ihren Sitz hat", "das Land, in dem verkauft wird"], richtig: 0 },
+        { typ: "reihenfolge", frage: "Lieferkette einer Jeans: Ordne die Stufen von der Marke aus (direkter Lieferant zuerst) bis zum Rohstoff.", elemente: ["Nähfabrik (direkter Lieferant)", "Weberei und Färberei", "Spinnerei", "Baumwollfarmen"] },
+        { typ: "mc", frage: "Warum ist die Kontrolle der Arbeitsbedingungen bei den Baumwollfarmen am schwierigsten?", antworten: ["Es gibt sehr viele kleine Farmen und Zwischenhändler, und die Baumwolle wird gemischt.", "Die Farmen liegen alle in der Schweiz.", "Baumwolle ist sehr teuer.", "Die Farmen haben einen direkten Vertrag mit der Marke."], richtig: 0 },
+        { typ: "zuordnung", frage: "Auf welcher Stufe ist das Risiko typisch?", optionen: ["Nähfabrik", "Färberei", "Baumwollfarm"], zeilen: [
+          ["Kinderarbeit bei der Ernte, Pflanzenschutzmittel", "Baumwollfarm"], ["Chemikalien, verschmutztes Abwasser", "Färberei"], ["lange Arbeitszeiten, unsichere Gebäude", "Nähfabrik"]] }
+      ]
+    },
+    {
+      lz: "LZ2", icon: "💸", titel: "Wertschöpfung nach Stufen und Ländern",
+      erklaerung: [
+        "**Vorleistungen**: was ein Betrieb bei anderen Firmen einkauft. **Wertschöpfung = Verkaufspreis - Vorleistungen**.",
+        "Aus der Wertschöpfung bezahlt ein Betrieb Löhne, Miete und Zinsen; erst der Rest ist **Gewinn**.",
+        "Die Wertschöpfungen aller Stufen ergeben zusammen den **Endpreis**. Anteil: **Wertschöpfung : Endpreis × 100**.",
+        "Jeans CHF 100 «Made in Bangladesh» (Modell): Indien 3 %, China 7 %, **Bangladesch 4 %**, international 11 %, **Schweiz 75 %** (Marke und Laden).",
+        "Brot CHF 4.00 aus der Quartierbäckerei (Modell): Bauernhof CHF 0.35 (8.8 %), Mühle CHF 0.17 (4.3 %), **Bäckerei CHF 3.20 (80 %)**: Sie stellt her und verkauft selbst."
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Spinnerei und Weberei kaufen Baumwolle für CHF 3.00 und verkaufen Stoff für CHF 10.00. Wie gross ist ihre Wertschöpfung?", loesung: 7, einheit: "CHF", rechenweg: "10.00 - 3.00 = CHF 7.00" },
+        { typ: "zahl", frage: "Die Marke kauft Jeans und Transport für CHF 25 und verkauft die Jeans für CHF 50 an den Laden. Wertschöpfung der Marke?", loesung: 25, einheit: "CHF", rechenweg: "50 - 25 = CHF 25" },
+        { typ: "zahl", frage: "Eine Nähfabrik hat eine Wertschöpfung von CHF 4.50. Der Endpreis im Laden ist CHF 60. Wie viel Prozent sind das?", loesung: 7.5, einheit: "%", rechenweg: "4.50 : 60 × 100 = 7.5 %" },
+        { typ: "mc", frage: "Warum erhält beim Brot die Herstellung viel und bei der Jeans wenig Wertschöpfung?", antworten: ["Die Bäckerei stellt in der Schweiz her und verkauft selbst; die Jeans wird in Ländern mit tiefen Löhnen genäht, der Wert entsteht bei Marke und Laden.", "Brot ist teurer als Jeans.", "Beim Brot gibt es keine Vorleistungen.", "Jeans haben keine Marke."], richtig: 0 },
+        { typ: "mc", frage: "Kleiderladen: Umsatz CHF 1 000 000, Wareneinkauf CHF 800 000. Bäckerei: Umsatz CHF 600 000, Vorleistungen CHF 150 000. Wer schafft mehr Wert?", antworten: ["die Bäckerei: CHF 450 000 gegenüber CHF 200 000", "der Kleiderladen, weil er mehr Umsatz hat", "beide gleich viel", "Das kann man nicht berechnen."], richtig: 0 },
+        { typ: "wf", aussage: "Wertschöpfung ist dasselbe wie Gewinn.", wahr: false, erklaerung: "Aus der Wertschöpfung werden zuerst Löhne, Miete und Zinsen bezahlt." }
+      ]
+    },
+    {
+      lz: "LZ3", icon: "🏭", titel: "Produktionsweisen und Stückkosten",
+      erklaerung: [
+        "**landwirtschaftlich** (anbauen, Tiere halten) · **handwerklich** (Fachperson, viel Handarbeit, kleine Mengen) · **industriell** (Maschinen, grosse Mengen, Arbeit in kleinen Schritten).",
+        "**Fixkosten** bleiben gleich, egal wie viel produziert wird (Halle, Maschinen, Ofen, Verwaltung). **Variable Kosten** steigen mit jedem Stück (Mehl, Energie fürs Backen, Verpackung).",
+        "**Stückkosten = Fixkosten : Menge + variable Kosten pro Stück**.",
+        "Je grösser die Menge, desto mehr Stück tragen die Fixkosten: Die Stückkosten **sinken** (Skaleneffekt), aber nie unter die variablen Kosten.",
+        "Grenze: Ist die Anlage voll ausgelastet, braucht es eine zweite; die Fixkosten springen nach oben."
+      ],
+      beispiel: "Fixkosten CHF 60 000, variable Kosten CHF 0.90, 50 000 Brote: 60 000 : 50 000 + 0.90 = CHF 2.10 pro Brot.",
+      uebungen: [
+        { typ: "zuordnung", frage: "Wie wird hier produziert?", optionen: ["landwirtschaftlich", "handwerklich", "industriell"], zeilen: [
+          ["Ein Biobauer liefert die Milch seiner Kühe an die Käserei.", "landwirtschaftlich"], ["Eine Goldschmiedin fertigt einen Ring nach Mass.", "handwerklich"], ["Eine Fabrik verpackt Käsescheiben in Plastikschalen.", "industriell"]] },
+        { typ: "zahl", frage: "Modellbäckerei: Fixkosten CHF 60 000 pro Monat, variable Kosten CHF 0.90 pro Brot. Stückkosten bei 10 000 Broten?", loesung: 6.9, einheit: "CHF", rechenweg: "60 000 : 10 000 + 0.90 = CHF 6.90" },
+        { typ: "zahl", frage: "Gleiche Bäckerei: Stückkosten bei 200 000 Broten?", loesung: 1.2, einheit: "CHF", rechenweg: "60 000 : 200 000 + 0.90 = CHF 1.20" },
+        { typ: "mc", frage: "Warum fallen die Stückkosten nie unter CHF 0.90?", antworten: ["Die variablen Kosten fallen für jedes Brot an; nur die Fixkosten verteilen sich.", "Weil der Ofen immer teurer wird.", "Weil Mehl jedes Jahr teurer wird.", "Weil die Fixkosten mit jedem Brot steigen."], richtig: 0 },
+        { typ: "zahl", frage: "Quartierbäckerei: Fixkosten CHF 15 000, variable Kosten CHF 1.40 pro Brot, 4 000 Brote. Stückkosten?", loesung: 5.15, einheit: "CHF", rechenweg: "15 000 : 4 000 + 1.40 = CHF 5.15" },
+        { typ: "mc", frage: "Warum kann die Quartierbäckerei trotz höherer Stückkosten bestehen?", antworten: ["Kundinnen und Kunden bezahlen für Frische, Handwerk, Beratung und Nähe mehr.", "Sie hat keine Fixkosten.", "Sie produziert industriell.", "Sie verkauft nur an Grossverteiler."], richtig: 0 }
+      ]
+    },
+    {
+      lz: "LZ4", icon: "🔧", titel: "Produktionsfaktoren, Arbeitskosten und Produktivität",
+      erklaerung: [
+        "**Arbeit** (Menschen) · **Wissen** (Ausbildung, Erfahrung, Ideen) · **Kapital** (Maschinen, Werkzeuge, Gebäude, Fahrzeuge, Kredit) · **Boden** (Grundstück, Standort, Rohstoffe).",
+        "Die Faktoren spielen zusammen: Eine Maschine (Kapital) nützt nur mit ausgebildeten Leuten (Arbeit und Wissen).",
+        "Arbeitskosten pro Stunde: Schweiz rund CHF 60 (2017), Deutschland EUR 45 (2025), Bulgarien EUR 12 (2025).",
+        "**Produktivität** = Stück pro Stunde. **Kosten pro Stück = Stundenkosten : Stück pro Stunde**.",
+        "Hohe Löhne können sich lohnen, wenn die Produktivität hoch ist. Weitere Gründe für die Schweiz: Qualität, Präzision, Wissen der Fachkräfte, Nähe zur Kundschaft, kurze Lieferwege."
+      ],
+      uebungen: [
+        { typ: "zuordnung", info: "Schreinerei Holzwerk (erfunden): sechs Schreinerinnen und Schreiner, zwei Lernende; die Chefin hat die Meisterprüfung und zeichnet Pläne am Computer; CNC-Fräse mit Bankkredit gekauft; eigenes Grundstück mit Halle, Holz aus den Wäldern der Region.", frage: "Ordne zu.", optionen: ["Arbeit", "Wissen", "Kapital", "Boden"], zeilen: [
+          ["sechs Schreinerinnen und Schreiner, zwei Lernende", "Arbeit"], ["Meisterprüfung, Pläne am Computer", "Wissen"], ["CNC-Fräse, Bankkredit", "Kapital"], ["Grundstück mit Halle, Holz aus der Region", "Boden"]] },
+        { typ: "mc", frage: "Wie spielen Kapital und Arbeit zusammen?", antworten: ["Die CNC-Fräse nützt nur, wenn ausgebildete Leute sie programmieren und bedienen.", "Kapital ersetzt immer alle Arbeit.", "Arbeit braucht nie Werkzeuge.", "Kapital ist nur Geld auf der Bank."], richtig: 0 },
+        { typ: "zahl", frage: "Schweiz: Eine Stunde kostet CHF 72, eine Fachkraft schafft 24 Teile pro Stunde. Kosten pro Teil?", loesung: 3, einheit: "CHF", rechenweg: "72 : 24 = CHF 3.00" },
+        { typ: "zahl", frage: "Land B: Eine Stunde kostet CHF 15, eine Arbeiterin schafft 4 Teile pro Stunde. Kosten pro Teil?", loesung: 3.75, einheit: "CHF", rechenweg: "15 : 4 = CHF 3.75" },
+        { typ: "mc", frage: "Teil Schweiz CHF 3.00, Land B CHF 3.75. Was zeigt der Vergleich?", antworten: ["In der Schweiz ist das Teil günstiger, weil die Produktivität viel höher ist.", "In Land B ist das Teil günstiger, weil die Löhne tiefer sind.", "Beide sind gleich teuer.", "Löhne spielen nie eine Rolle."], richtig: 0 }
+      ]
+    },
+    {
+      lz: "LZ5", icon: "📈", titel: "Warenkorb, Teuerung und Reallohn",
+      erklaerung: [
+        "Das BFS misst die Teuerung mit dem **Landesindex der Konsumentenpreise (LIK)**: rund 100 000 Preise eines **Warenkorbs**.",
+        "Jede der 13 Hauptgruppen wird nach ihrem Anteil an den Ausgaben **gewichtet**: Wohnen und Energie 25.6 %, Bekleidung und Schuhe 2.4 % (Gewichte 2026).",
+        "Beitrag einer Gruppe: **Gewicht × Preisänderung**. Beispiel: 25.6 % × 5 % = rund 1.3 Prozentpunkte.",
+        "**Nominallohn**: der Lohn in Franken. **Reallohn**: was man sich damit leisten kann (Kaufkraft). Näherung: **Reallohn ≈ Lohnänderung - Teuerung**.",
+        "Jeder Haushalt hat einen eigenen Warenkorb: Wer viel Miete zahlt oder viel Auto fährt, spürt Preissteigerungen dort stärker. Krankenkassenprämien sind nicht im LIK."
+      ],
+      beispiel: "Lohn +1 %, Teuerung +1.5 %: Reallohn rund -0.5 %, die Kaufkraft sinkt.",
+      uebungen: [
+        { typ: "zahl", frage: "Alle Preise für Wohnen und Energie (Gewicht 25.6 %) steigen um 5 %. Um wie viele Prozentpunkte steigt der LIK? (zwei Stellen nach dem Komma)", loesung: 1.28, toleranz: 0.03, einheit: "Prozentpunkte", rechenweg: "25.6 % × 5 % = 0.256 × 5 = 1.28 Prozentpunkte" },
+        { typ: "zahl", frage: "Bekleidung und Schuhe (Gewicht 2.4 %) werden 5 % teurer. Um wie viele Prozentpunkte steigt der LIK?", loesung: 0.12, toleranz: 0.01, einheit: "Prozentpunkte", rechenweg: "0.024 × 5 = 0.12 Prozentpunkte" },
+        { typ: "zahl", frage: "2025: Nominallöhne +1.8 %, Teuerung +0.2 % (BFS). Wie veränderte sich der Reallohn ungefähr (in %)?", loesung: 1.6, toleranz: 0.05, einheit: "%", rechenweg: "1.8 - 0.2 = +1.6 %" },
+        { typ: "zahl", frage: "2022: Nominallöhne +0.9 %, Teuerung +2.8 % (BFS). Reallohn ungefähr (in %)? Gib ein Minus ein, wenn er sinkt.", loesung: -1.9, toleranz: 0.05, einheit: "%", rechenweg: "0.9 - 2.8 = -1.9 %" },
+        { typ: "mc", frage: "Was zeigt der Reallohn?", antworten: ["was man sich mit dem Lohn leisten kann (Kaufkraft)", "den Lohn in Franken auf der Abrechnung", "den Lohn nach Steuern", "den Lohn im Ausland"], richtig: 0 },
+        { typ: "mc", frage: "Warum spüren manche Haushalte eine höhere Teuerung, als der LIK zeigt?", antworten: ["Jeder Haushalt hat einen eigenen Warenkorb, z.B. mit hoher Miete oder viel Benzin.", "Der LIK wird nur alle zehn Jahre gemessen.", "Der LIK enthält keine Lebensmittel.", "Die Löhne sind im LIK enthalten."], richtig: 0 }
+      ]
+    },
+    {
+      lz: "LZ6", icon: "♻️", titel: "Ziele, Zielkonflikte und Zielharmonien",
+      erklaerung: [
+        "**ökonomisch** (Geld, Preis, Gewinn) · **ökologisch** (Umwelt, Natur, Klima) · **sozial** (Menschen, Arbeit, Gesundheit).",
+        "**Zielkonflikt**: Ein Ziel wird nur erreicht, wenn ein anderes geschwächt wird (höhere Löhne kosten Geld).",
+        "**Zielharmonie**: Ziele unterstützen sich (Energie sparen schont die Umwelt und senkt die Kosten).",
+        "Manche Ziele betreffen zwei Aspekte: Schiff statt Flugzeug ist ökologisch und günstiger (ökonomisch)."
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Ordne jedem Ziel den Aspekt zu.", optionen: ["ökonomisch", "ökologisch", "sozial", "ökologisch und ökonomisch"], zeilen: [
+          ["Die Arbeiterinnen dürfen sich in einer Gewerkschaft organisieren.", "sozial"], ["Die Ware reist mit dem Schiff statt mit dem Flugzeug.", "ökologisch und ökonomisch"],
+          ["Neue Maschinen senken die Kosten pro Jeans.", "ökonomisch"], ["Die Baumwolle wird ohne chemische Pflanzenschutzmittel angebaut.", "ökologisch"]] },
+        { typ: "mc", frage: "Eine Firma isoliert ihr Lagerhaus: weniger Heizkosten und weniger CO2. Wie nennt man das?", antworten: ["Zielharmonie: ökonomische und ökologische Ziele unterstützen sich", "Zielkonflikt: zwei Ziele widersprechen sich", "Skaleneffekt", "Wertschöpfung"], richtig: 0 },
+        { typ: "mc", frage: "Welches Beispiel ist ein Zielkonflikt?", antworten: ["Höhere Löhne für die Näherinnen erhöhen die Kosten der Firma.", "Solarstrom senkt Kosten und CO2.", "Weniger Verpackung spart Material und Geld.", "Isolierte Hallen sparen Heizöl und Geld."], richtig: 0 },
+        { typ: "mc", frage: "Secondhand-Kleider sind für eine Kleiderfirma …", antworten: ["ein Zielkonflikt: weniger Umsatz mit neuen Kleidern (ökonomisch) gegen weniger Ressourcenverbrauch (ökologisch)", "eine Zielharmonie: mehr Umsatz und weniger Abfall", "für keinen Aspekt wichtig", "nur ein soziales Thema"], richtig: 0 }
+      ]
+    },
+    {
+      lz: "LZ7", icon: "⚖️", titel: "Die Nutzwertanalyse",
+      erklaerung: [
+        "1. **Gewichten**: 10 Punkte auf die Aspekte verteilen (was ist mir wie wichtig?).",
+        "2. **Bewerten**: jede Variante pro Aspekt von 1 (schlecht) bis 3 (gut).",
+        "3. **Rechnen**: Gewicht × Bewertung für jeden Aspekt, dann addieren. Die höchste Summe gewinnt.",
+        "Die Gewichtung zeigt **Werte und Interessen**. Mit einer anderen Gewichtung gewinnt oft eine andere Variante: Die Nutzwertanalyse ist **nicht objektiv**, aber sie macht die Entscheidung nachvollziehbar."
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Gewichtung ökonomisch 5, ökologisch 3, sozial 2. Berechne die Punkte von Variante A.", tabelle: { kopf: ["Firma Bergfaden (erfunden): Färberei", "ökonomisch", "ökologisch", "sozial"], zeilen: [["Variante A: billig", "3", "1", "2"], ["Variante B: Abwasser gereinigt", "2", "3", "2"], ["Variante C: faire Löhne", "1", "2", "3"]] }, loesung: 22, einheit: "Punkte", rechenweg: "5 × 3 + 3 × 1 + 2 × 2 = 15 + 3 + 4 = 22" },
+        { typ: "zahl", frage: "Gleiche Tabelle und Gewichtung (5/3/2): Punkte von Variante B?", tabelle: { kopf: ["Variante", "ökonomisch", "ökologisch", "sozial"], zeilen: [["A", "3", "1", "2"], ["B", "2", "3", "2"], ["C", "1", "2", "3"]] }, loesung: 23, einheit: "Punkte", rechenweg: "5 × 2 + 3 × 3 + 2 × 2 = 10 + 9 + 4 = 23" },
+        { typ: "zahl", frage: "Gewichtung 5/3/2: Punkte von Variante C?", tabelle: { kopf: ["Variante", "ökonomisch", "ökologisch", "sozial"], zeilen: [["A", "3", "1", "2"], ["B", "2", "3", "2"], ["C", "1", "2", "3"]] }, loesung: 17, einheit: "Punkte", rechenweg: "5 × 1 + 3 × 2 + 2 × 3 = 5 + 6 + 6 = 17" },
+        { typ: "zahl", frage: "Eine Gewerkschaft gewichtet 2/2/6. Punkte von Variante C?", tabelle: { kopf: ["Variante", "ökonomisch", "ökologisch", "sozial"], zeilen: [["A", "3", "1", "2"], ["B", "2", "3", "2"], ["C", "1", "2", "3"]] }, loesung: 24, einheit: "Punkte", rechenweg: "2 × 1 + 2 × 2 + 6 × 3 = 2 + 4 + 18 = 24 (A: 20, B: 22): C gewinnt" },
+        { typ: "mc", frage: "Mit 5/3/2 gewinnt B, mit 2/2/6 gewinnt C. Was zeigt das?", antworten: ["Die Gewichtung entscheidet, welche Variante gewinnt; sie zeigt Werte und Interessen.", "Die Nutzwertanalyse ist immer objektiv.", "Variante B ist immer die beste.", "Gewichte spielen keine Rolle."], richtig: 0 }
+      ]
+    },
+    {
+      lz: "LZ8", icon: "🔎", titel: "Transfer: ein unbekanntes Produkt analysieren",
+      erklaerung: [
+        "1. **Stufen** bilden: Rohstoffgewinnung, Transport, Herstellung, Vertrieb, Verbrauch und Entsorgung. Zu jeder Stufe: **Was passiert? Wo? Welches Risiko** für Mensch oder Umwelt?",
+        "2. Wertschöpfung **nach Ländern** zusammenfassen und den Anteil am Endpreis rechnen.",
+        "3. Eine Aussage mit **Zahlen beurteilen** und eine **Massnahme** vorschlagen, die die Menschen am Anfang der Kette stärkt (z.B. Fairtrade: Mindestpreis und Prämie, direkter Handel).",
+        "Typisch: Das Land der Rohstoffe erhält wenig; der grösste Teil entsteht bei Marke und Laden in reichen Ländern (Design, Werbung, Miete, Löhne)."
+      ],
+      uebungen: [
+        { typ: "reihenfolge", info: "Orangensaft, 1 Liter, CHF 3.00 (Modell, erfunden): Orangen wachsen in Brasilien auf Plantagen. Eine Fabrik dort presst sie und macht Konzentrat. Tankschiffe bringen es nach Europa. Eine Schweizer Firma verdünnt es mit Wasser und füllt ab. Der Laden verkauft.", frage: "Ordne die Stufen der Lieferkette.", elemente: ["Orangen pflücken auf der Plantage (Brasilien)", "Pressen und zu Konzentrat eindicken (Brasilien)", "Konzentrat im Tankschiff nach Europa", "Mit Wasser verdünnen und abfüllen (Schweiz)", "Im Laden verkaufen (Schweiz)"] },
+        { typ: "zuordnung", frage: "Welches Risiko passt zu welcher Stufe?", optionen: ["Plantage", "Transport", "Abfüllerei", "Laden"], zeilen: [
+          ["tiefe Löhne bei der Ernte, Pestizide", "Plantage"], ["lange Wege, Treibhausgase", "Transport"], ["Energie, Verpackungsabfall", "Abfüllerei"], ["Preisdruck auf die Lieferanten", "Laden"]] },
+        { typ: "zahl", tabelle: { kopf: ["Beteiligte", "Land", "Wertschöpfung (CHF)"], zeilen: [["Plantage", "Brasilien", "0.24"], ["Saftfabrik und Export", "Brasilien", "0.36"], ["Tankschiff", "international", "0.15"], ["Abfüllerei mit Marke", "Schweiz", "0.90"], ["Laden", "Schweiz", "1.35"]] }, frage: "Wie viel Prozent des Preises (CHF 3.00) entstehen in Brasilien?", loesung: 20, einheit: "%", rechenweg: "(0.24 + 0.36) : 3.00 × 100 = 20 %" },
+        { typ: "zahl", frage: "Wie viel Prozent entstehen in der Schweiz (Abfüllerei CHF 0.90, Laden CHF 1.35)?", loesung: 75, einheit: "%", rechenweg: "(0.90 + 1.35) : 3.00 × 100 = 75 %" },
+        { typ: "mc", frage: "Welche Massnahme stärkt die Menschen am Anfang der Kette?", antworten: ["Saft mit Fairtrade-Label kaufen: Mindestpreis und Prämie für die Produzenten", "mehr Saft kaufen", "immer den billigsten Saft wählen", "nur auf die Verpackung achten"], richtig: 0 }
+      ]
+    }
+  ],
+
+  spiele: [
+    {
+      id: "rechnen", typ: "rechnen", icon: "🧮", titel: "Rechenstation: Wertschöpfung und Teuerung", kurz: "6 Rechnungen mit Lösungsweg",
+      regel: "Du bekommst 6 Rechnungen: Wertschöpfung, Anteile, Stückkosten, Produktivität, Landesindex, Reallohn und Nutzwertanalyse. Nach jeder Aufgabe siehst du den Lösungsweg.",
+      daten: { runde: 6, aufgaben: [
+        { frage: "Eine Mühle kauft Weizen für CHF 0.35 und verkauft das Mehl für CHF 0.52. Wertschöpfung?", loesung: 0.17, einheit: "CHF", rechenweg: "0.52 - 0.35 = CHF 0.17" },
+        { frage: "Eine Bäckerei kauft Mehl, Zutaten und Energie für CHF 0.80 und verkauft das Brot für CHF 4.00. Anteil ihrer Wertschöpfung am Preis?", loesung: 80, einheit: "%", rechenweg: "(4.00 - 0.80) : 4.00 × 100 = 80 %" },
+        { frage: "Bikeshop: Verkauf CHF 490 000, Einkauf CHF 300 000. Wertschöpfung?", loesung: 190000, einheit: "CHF", rechenweg: "490 000 - 300 000 = CHF 190 000" },
+        { frage: "Jeans CHF 100: In der Schweiz entstehen CHF 75. Ein ähnliches Modell kostet CHF 120 mit gleichen Anteilen. Wie viele Franken entstehen in der Schweiz?", loesung: 90, einheit: "CHF", rechenweg: "120 × 75 : 100 = CHF 90" },
+        { frage: "Fixkosten CHF 30 000, variable Kosten CHF 0.50 pro Stück, 20 000 Stück. Stückkosten?", loesung: 2, einheit: "CHF", rechenweg: "30 000 : 20 000 + 0.50 = CHF 2.00" },
+        { frage: "Fixkosten CHF 30 000, variable Kosten CHF 0.50 pro Stück, 60 000 Stück. Stückkosten?", loesung: 1, einheit: "CHF", rechenweg: "30 000 : 60 000 + 0.50 = CHF 1.00" },
+        { frage: "Eine Stunde kostet CHF 54, eine Fachkraft schafft 18 Teile pro Stunde. Kosten pro Teil?", loesung: 3, einheit: "CHF", rechenweg: "54 : 18 = CHF 3.00" },
+        { frage: "Eine Stunde kostet CHF 14, eine Arbeiterin schafft 5 Teile pro Stunde. Kosten pro Teil?", loesung: 2.8, einheit: "CHF", rechenweg: "14 : 5 = CHF 2.80" },
+        { frage: "LIK Dezember 2025 = 100, Oktober 2026 = 101.7. Warenkorb im Dezember 2025: CHF 250. Preis im Oktober 2026?", loesung: 254.25, einheit: "CHF", rechenweg: "250 × 101.7 : 100 = CHF 254.25" },
+        { frage: "LIK Dezember 2020 = 100, Dezember 2025 = 106.9. Wer gleich viel verdient, kann sich wie viel Prozent desselben Warenkorbs leisten? (ganze Prozent)", loesung: 93.5, toleranz: 0.6, einheit: "%", rechenweg: "100 : 106.9 × 100 = rund 94 %" },
+        { frage: "Lohn CHF 4 000, +1 %. Teuerung +1.5 %. Neuer Lohn minus neuer Preis des Warenkorbs (bisher CHF 4 000)?", loesung: -20, einheit: "CHF", rechenweg: "4 040 - 4 060 = CHF -20: ein Minus" },
+        { frage: "Lohn +2.5 %, Teuerung +1.1 %. Reallohn ungefähr in %?", loesung: 1.4, toleranz: 0.05, einheit: "%", rechenweg: "2.5 - 1.1 = +1.4 %" },
+        { frage: "Gewichtung 6/2/2, Bewertungen 1/3/3. Gewichtete Summe?", loesung: 18, einheit: "Punkte", rechenweg: "6 × 1 + 2 × 3 + 2 × 3 = 18" },
+        { frage: "Kaffee CHF 6.00, die Farm erhält CHF 0.45. Anteil in Prozent?", loesung: 7.5, einheit: "%", rechenweg: "0.45 : 6.00 × 100 = 7.5 %" }
+      ] }
+    },
+    {
+      id: "luecke", typ: "luecke", icon: "🧩", titel: "Lückentext: Fachbegriffe", kurz: "4 Texte mit Wortspeicher",
+      regel: "Setze die Fachbegriffe in die Lücken. Im Wortspeicher hat es mehr Wörter, als du brauchst. Jede Runde zieht 4 von 6 Texten.",
+      daten: { runde: 4, texte: [
+        { frage: "Wertschöpfung", text: "Jede Firma kauft {{1}} ein und verkauft ihr Produkt teurer weiter. Die Differenz ist ihre {{2}}. Daraus bezahlt sie Löhne, Miete und Zinsen; erst der Rest ist {{3}}.", loesungen: ["Vorleistungen", "Wertschöpfung", "Gewinn"], wortbank: ["Vorleistungen", "Wertschöpfung", "Gewinn", "Umsatz", "Fixkosten"] },
+        { frage: "Stückkosten", text: "{{1}} bleiben gleich, egal wie viel produziert wird. {{2}} steigen mit jedem Stück. Je grösser die Menge, desto {{3}} sind die Stückkosten.", loesungen: ["Fixkosten", "Variable Kosten", "tiefer"], wortbank: ["Fixkosten", "Variable Kosten", "tiefer", "höher", "Vorleistungen"] },
+        { frage: "Teuerung", text: "Das BFS misst die Teuerung mit dem {{1}}. Dafür erhebt es die Preise eines {{2}}. Steigt der Lohn weniger stark als die Preise, sinkt der {{3}}.", loesungen: ["Landesindex", "Warenkorbs", "Reallohn"], wortbank: ["Landesindex", "Warenkorbs", "Reallohn", "Nominallohn", "Umsatzes"] },
+        { frage: "Lieferkette", text: "Auf dem Etikett steht das {{1}}: das Land des letzten wesentlichen Arbeitsschritts. Am schwierigsten zu kontrollieren sind die {{2}}, weil die Baumwolle vieler Farmen {{3}} wird.", loesungen: ["Ursprungsland", "Baumwollfarmen", "gemischt"], wortbank: ["Ursprungsland", "Baumwollfarmen", "gemischt", "Nähfabriken", "verkauft"] },
+        { frage: "Ziele", text: "Widersprechen sich zwei Ziele, spricht man von einem {{1}}. Unterstützen sie sich, ist es eine {{2}}. Mit einer {{3}} kann man Ziele gewichten und Varianten vergleichen.", loesungen: ["Zielkonflikt", "Zielharmonie", "Nutzwertanalyse"], wortbank: ["Zielkonflikt", "Zielharmonie", "Nutzwertanalyse", "Wertschöpfung", "Lieferkette"] },
+        { frage: "Produktionsfaktoren", text: "Maschinen und Kredite gehören zum {{1}}, Grundstück und Standort zum {{2}}. Die {{3}} gibt an, wie viele Stück pro Stunde hergestellt werden.", loesungen: ["Kapital", "Boden", "Produktivität"], wortbank: ["Kapital", "Boden", "Produktivität", "Wissen", "Arbeitskosten"] }
+      ] }
+    },
+    {
+      id: "quizshow", typ: "quizshow", icon: "🎤", titel: "Quizshow mit Punkteleiter", kurz: "10 Stufen, 2 Joker",
+      regel: "Steige die Punkteleiter hinauf: 10 Stufen, die Fragen werden schwieriger. Joker: 50:50 und Tipp. Bei einer falschen Antwort bekommst du eine zweite Frage auf derselben Stufe. Erreichte Punkte verlierst du nie.",
+      daten: { stufen: [
+        { punkte: 50, fragen: [
+          { frage: "Zu welcher Phase gehört der Vertrieb?", antworten: ["Handel", "Produktion", "Gebrauch", "Entsorgung"], richtig: 0, tipp: "Transportieren und verkaufen." },
+          { frage: "Was ist kein Produktionsfaktor?", antworten: ["Gewinn", "Arbeit", "Kapital", "Boden"], richtig: 0, tipp: "Arbeit, Wissen, Kapital, Boden." } ] },
+        { punkte: 100, fragen: [
+          { frage: "Wertschöpfung =", antworten: ["Verkaufspreis - Vorleistungen", "Umsatz + Gewinn", "Löhne - Miete", "Fixkosten : Menge"], richtig: 0, tipp: "Was die Firma selbst hinzufügt." },
+          { frage: "Was gehört zu den Fixkosten einer Bäckerei?", antworten: ["Miete der Backstube", "Mehl", "Verpackung pro Brot", "Energie pro Backvorgang"], richtig: 0, tipp: "Bleibt gleich, egal wie viel gebacken wird." } ] },
+        { punkte: 150, fragen: [
+          { frage: "Welcher Anteil einer Jeans für CHF 100 entsteht im Modell in der Schweiz?", antworten: ["75 %", "4 %", "25 %", "50 %"], richtig: 0, tipp: "Marke und Laden zusammen." },
+          { frage: "Welche Stufe schafft beim Brot für CHF 4.00 die meiste Wertschöpfung?", antworten: ["die Bäckerei", "der Bauernhof", "die Mühle", "der Hefelieferant"], richtig: 0, tipp: "Sie stellt her und verkauft selbst." } ] },
+        { punkte: 200, fragen: [
+          { frage: "Was bedeutet Rückverfolgbarkeit?", antworten: ["man kann zurückverfolgen, von welcher Farm und Fabrik ein Produkt stammt", "man kann ein Produkt zurückgeben", "der Preis sinkt", "die Ware fährt zurück"], richtig: 0, tipp: "SE 9." },
+          { frage: "Was ist eine Zielharmonie?", antworten: ["Ziele unterstützen sich", "Ziele widersprechen sich", "nur ein Ziel zählt", "zwei Firmen arbeiten zusammen"], richtig: 0, tipp: "Gegenteil von Zielkonflikt." } ] },
+        { punkte: 300, fragen: [
+          { frage: "Stückkosten =", antworten: ["Fixkosten : Menge + variable Kosten pro Stück", "Fixkosten × Menge", "Umsatz - Gewinn", "variable Kosten : Fixkosten"], richtig: 0, tipp: "Fixkosten verteilen, variable dazuzählen." },
+          { frage: "Was misst der Landesindex der Konsumentenpreise?", antworten: ["die Teuerung eines Warenkorbs", "die Löhne", "die Wertschöpfung", "die Exporte"], richtig: 0, tipp: "BFS, jeden Monat." } ] },
+        { punkte: 400, fragen: [
+          { frage: "Warum zählt Wohnen im LIK stärker als Bekleidung?", antworten: ["Die Haushalte geben dafür viel mehr aus.", "Mieten steigen jeden Monat.", "Kleider sind nicht im Warenkorb.", "Das BFS zählt nur Mieten."], richtig: 0, tipp: "Gewichtung nach Ausgaben." },
+          { frage: "Fixkosten CHF 60 000, variable CHF 0.90, 200 000 Brote: Stückkosten?", antworten: ["CHF 1.20", "CHF 0.30", "CHF 6.90", "CHF 2.10"], richtig: 0, tipp: "60 000 : 200 000 + 0.90" } ] },
+        { punkte: 500, fragen: [
+          { frage: "Lohn +1 %, Teuerung +2 %: Reallohn?", antworten: ["rund -1 %", "rund +3 %", "rund +1 %", "unverändert"], richtig: 0, tipp: "Lohnänderung minus Teuerung." },
+          { frage: "Stunde CHF 60, 20 Teile pro Stunde: Kosten pro Teil?", antworten: ["CHF 3.00", "CHF 1200", "CHF 0.33", "CHF 80"], richtig: 0, tipp: "Stundenkosten : Stück pro Stunde" } ] },
+        { punkte: 700, fragen: [
+          { frage: "Nutzwertanalyse: Wie berechnest du die Punkte einer Variante?", antworten: ["Gewicht × Bewertung je Aspekt, dann addieren", "nur die Bewertungen addieren", "nur den Preis vergleichen", "die Gewichte addieren"], richtig: 0, tipp: "Zwei Schritte: multiplizieren, addieren." },
+          { frage: "Wo ist die Kontrolle in der Lieferkette meist am schwierigsten?", antworten: ["bei den Baumwollfarmen", "beim Laden", "bei der Marke", "beim Containerschiff"], richtig: 0, tipp: "Am weitesten von der Marke entfernt." } ] },
+        { punkte: 900, fragen: [
+          { frage: "Gewichtung 8/1/1, Bewertungen 3/1/1. Summe?", antworten: ["26", "5", "10", "30"], richtig: 0, tipp: "8 × 3 + 1 × 1 + 1 × 1" },
+          { frage: "Warum kann eine Firma trotz hoher Löhne in der Schweiz günstiger produzieren?", antworten: ["Die Produktivität ist höher: mehr Stück pro Stunde.", "Die Löhne sind tiefer als im Ausland.", "Es gibt keine Fixkosten.", "Der Transport ist teurer."], richtig: 0, tipp: "Stück pro Stunde." } ] },
+        { punkte: 1200, fragen: [
+          { frage: "«Die Nutzwertanalyse zeigt objektiv die beste Variante.» Stimmt das?", antworten: ["Nein: Die Gewichtung hängt von Werten und Interessen ab.", "Ja: Zahlen sind immer objektiv.", "Ja, wenn die Summe über 20 liegt.", "Nein, weil man nicht rechnen darf."], richtig: 0, tipp: "Wer gewichtet, entscheidet." },
+          { frage: "Kaffee CHF 6.00: Farm CHF 0.30. Wie viel Prozent bleiben bei der Farm?", antworten: ["5 %", "0.3 %", "30 %", "50 %"], richtig: 0, tipp: "0.30 : 6.00 × 100" } ] }
+      ] }
+    }
+  ],
+
+  pruefung: {
+    hinweis: "Löse die Probeprüfung wie eine echte Lernkontrolle: allein, mit Taschenrechner, ohne Unterlagen. Plane für Teil C etwa 10 Minuten ein.",
+    teile: [
+      { titel: "Teil A: Grundwissen", aufgaben: [
+        { nr: "1", lz: "LZ1", afb: "I", punkte: 2, typ: "zuordnung", frage: "Ordne jeder Station eines T-Shirts die Phase zu: Produktion, Handel, Gebrauch oder Entsorgung.", optionen: ["Produktion", "Handel", "Gebrauch", "Entsorgung"], zeilen: [
+          ["Baumwolle auf dem Feld ernten", "Produktion"], ["Stoff zuschneiden und nähen", "Produktion"], ["T-Shirt im Onlineshop verkaufen", "Handel"], ["T-Shirt tragen und waschen", "Gebrauch"]] },
+        { nr: "2a", lz: "LZ2", afb: "I", punkte: 1, typ: "zuordnung", buchstaben: true, frage: "Ordne jedem Begriff die Erklärung zu. Eine Erklärung bleibt übrig.", optionen: ["Güter und Dienstleistungen, die ein Betrieb bei anderen Firmen einkauft", "Verkaufspreis minus Vorleistungen", "alles, was ein Betrieb verkauft (Umsatz)"], zeilen: [["Vorleistungen", "Güter und Dienstleistungen, die ein Betrieb bei anderen Firmen einkauft"], ["Wertschöpfung", "Verkaufspreis minus Vorleistungen"]] },
+        { nr: "2b", lz: "LZ3", afb: "I", punkte: 1, typ: "zuordnung", buchstaben: true, frage: "Ordne jedem Begriff die Erklärung zu. Eine Erklärung bleibt übrig.", optionen: ["Kosten, die gleich bleiben, egal wie viel produziert wird", "Kosten, die mit jedem zusätzlichen Stück steigen", "alle Kosten geteilt durch die Menge"], zeilen: [["Fixkosten", "Kosten, die gleich bleiben, egal wie viel produziert wird"], ["variable Kosten", "Kosten, die mit jedem zusätzlichen Stück steigen"]] },
+        { nr: "2c", lz: "LZ5", afb: "I", punkte: 1, typ: "zuordnung", buchstaben: true, frage: "Ordne jedem Begriff die Erklärung zu. Eine Erklärung bleibt übrig.", optionen: ["der Lohn in Franken, wie er auf der Abrechnung steht", "Waren und Dienstleistungen, deren Preise das BFS für den LIK erhebt", "was man sich mit dem Lohn leisten kann"], zeilen: [["Nominallohn", "der Lohn in Franken, wie er auf der Abrechnung steht"], ["Warenkorb", "Waren und Dienstleistungen, deren Preise das BFS für den LIK erhebt"]] },
+        { nr: "3", lz: "LZ6", afb: "I", punkte: 2, typ: "zuordnung", frage: "Ordne jedem Ziel den Aspekt zu. Ein Ziel passt zu zwei Aspekten.", optionen: ["ökonomisch", "ökologisch", "sozial", "ökologisch und ökonomisch"], zeilen: [
+          ["Die Arbeiterinnen erhalten bezahlten Mutterschaftsurlaub.", "sozial"], ["Die Firma senkt die Kosten für das Lager.", "ökonomisch"],
+          ["Rund um die Fabrik werden Hecken für die Biodiversität gepflanzt.", "ökologisch"], ["Gut isolierte Hallen senken die Heizkosten und den CO2-Ausstoss.", "ökologisch und ökonomisch"]] },
+        { nr: "4", lz: "LZ3", afb: "I", punkte: 2, typ: "zuordnung", frage: "Wie wird hier produziert?", optionen: ["landwirtschaftlich", "handwerklich", "industriell"], zeilen: [
+          ["Ein Gemüsebauer erntet Lauch.", "landwirtschaftlich"], ["Ein Sattler näht einen Ledergürtel von Hand.", "handwerklich"],
+          ["Eine Glacefabrik füllt am Band Tausende Becher ab.", "industriell"], ["Eine Winzerin pflückt Trauben im Rebberg.", "landwirtschaftlich"]] }
+      ] },
+      { titel: "Teil B: Anwenden und Begründen", aufgaben: [
+        { nr: "5a", lz: "LZ1", afb: "II", punkte: 0.5, typ: "offen", frage: "Auf einem Pullover steht «Made in Portugal». Erkläre mit dem Begriff Ursprungsland, was das Etikett aussagt.", muster: "Ursprungsland = Land des letzten wesentlichen Arbeitsschritts, hier das Nähen in Portugal. Wolle, Garn oder Stoff können aus anderen Ländern kommen." },
+        { nr: "5b", lz: "LZ1", afb: "II", punkte: 1, typ: "offen", frage: "Die Marke will die Arbeitsbedingungen in der ganzen Lieferkette prüfen. Auf welcher Stufe ist das am schwierigsten? Begründe.", muster: "Bei den Rohstoffen, z.B. den Baumwoll- oder Schaffarmen (0.5 P.): sehr viele kleine Betriebe und Zwischenhändler, der Rohstoff vieler Farmen wird gemischt; die Marke kennt die Farmen oft nicht (0.5 P.).", kriterien: ["Stufe: 0.5 P.", "Begründung: 0.5 P."] },
+        { nr: "6a", lz: "LZ2", afb: "II", punkte: 0.5, typ: "zahl", info: "Ein Rucksack kostet im Laden CHF 80.00 (Modellzahlen). Die Marke kauft den fertigen Rucksack und den Transport ein.", tabelle: { kopf: ["Stufe", "Land", "Vorleistungen (CHF)", "Verkaufspreis (CHF)"], zeilen: [["Stoffproduktion", "Taiwan", "0.00", "6.00"], ["Nähfabrik", "Vietnam", "6.00", "14.00"], ["Transportfirma", "international", "0.00", "5.00"], ["Marke", "Schweiz", "19.00", "40.00"], ["Laden", "Schweiz", "40.00", "80.00"]] }, frage: "Berechne die Wertschöpfung der Nähfabrik.", loesung: 8, einheit: "CHF", rechenweg: "14.00 - 6.00 = CHF 8.00" },
+        { nr: "6b", lz: "LZ2", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne die Wertschöpfung der Marke.", loesung: 21, einheit: "CHF", rechenweg: "40.00 - 19.00 = CHF 21.00" },
+        { nr: "6c", lz: "LZ2", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne die Wertschöpfung des Ladens.", loesung: 40, einheit: "CHF", rechenweg: "80.00 - 40.00 = CHF 40.00" },
+        { nr: "6d", lz: "LZ2", afb: "II", punkte: 0.5, typ: "zahl", frage: "Wie viel Prozent der Wertschöpfung entstehen in Vietnam?", loesung: 10, einheit: "%", rechenweg: "8.00 : 80.00 × 100 = 10 %" },
+        { nr: "6e", lz: "LZ2", afb: "II", punkte: 0.5, typ: "zahl", frage: "Wie viel Prozent entstehen in der Schweiz? (eine Stelle nach dem Komma)", loesung: 76.25, toleranz: 0.06, einheit: "%", rechenweg: "(21.00 + 40.00) : 80.00 × 100 = 76.3 %" },
+        { nr: "6f", lz: "LZ2", afb: "III", punkte: 0.5, typ: "offen", frage: "Beurteile mit deinen Zahlen: «Auf dem Etikett steht Vietnam, also bleibt dort das meiste Geld.»", muster: "Falsch: In Vietnam entstehen nur 10 %, in der Schweiz rund 76 % (Marke und Laden)." },
+        { nr: "7a", lz: "LZ3", afb: "II", punkte: 0.5, typ: "zahl", info: "Eine Glacefabrik hat Fixkosten von CHF 40 000 pro Monat und variable Kosten von CHF 0.60 pro Becher (Modellzahlen). Stückkosten = Fixkosten : Menge + variable Kosten pro Stück", frage: "Berechne die Stückkosten für 50 000 Becher pro Monat.", loesung: 1.4, einheit: "CHF", rechenweg: "40 000 : 50 000 + 0.60 = 0.80 + 0.60 = CHF 1.40" },
+        { nr: "7b", lz: "LZ3", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne die Stückkosten für 200 000 Becher pro Monat.", loesung: 0.8, einheit: "CHF", rechenweg: "40 000 : 200 000 + 0.60 = 0.20 + 0.60 = CHF 0.80" },
+        { nr: "7c", lz: "LZ3", afb: "II", punkte: 0.5, typ: "zahl", frage: "Für 400 000 Becher braucht die Fabrik eine zweite Anlage; die Fixkosten steigen auf CHF 90 000. Berechne die Stückkosten.", loesung: 0.825, toleranz: 0.006, einheit: "CHF", rechenweg: "90 000 : 400 000 + 0.60 = 0.225 + 0.60 = rund CHF 0.83" },
+        { nr: "7d", lz: "LZ3", afb: "III", punkte: 0.5, typ: "offen", frage: "Erkläre mit deinen Zahlen, warum Skaleneffekte Grenzen haben.", muster: "Mit der zweiten Anlage springen die Fixkosten; die Stückkosten steigen von CHF 0.80 auf rund CHF 0.83, obwohl doppelt so viel produziert wird. Erst wenn auch die neue Anlage ausgelastet ist, sinken sie wieder." },
+        { nr: "8a", lz: "LZ4", afb: "II", punkte: 2, typ: "zuordnung", info: "Gärtnerei «Blütenreich» (erfunden): Vier Gärtnerinnen und zwei Lernende arbeiten in den Treibhäusern. Der Chef hat eine Weiterbildung in biologischem Pflanzenschutz gemacht. Die Gärtnerei besitzt drei Treibhäuser, einen Traktor und eine Bewässerungsanlage, die sie mit einem Bankkredit gekauft hat. Sie liegt auf eigenem Land am Stadtrand mit guter Erde.", frage: "Ordne die Beispiele aus dem Text den Produktionsfaktoren zu.", optionen: ["Arbeit", "Wissen", "Kapital", "Boden"], zeilen: [
+          ["vier Gärtnerinnen, zwei Lernende", "Arbeit"], ["Weiterbildung in biologischem Pflanzenschutz", "Wissen"], ["Treibhäuser, Traktor, Bewässerungsanlage, Kredit", "Kapital"], ["eigenes Land am Stadtrand, gute Erde", "Boden"]] },
+        { nr: "8b", lz: "LZ4", afb: "II", punkte: 0.5, typ: "offen", frage: "Erkläre an der Gärtnerei, wie zwei Produktionsfaktoren zusammenspielen.", muster: "z.B. Die Bewässerungsanlage (Kapital) nützt nur, wenn die Gärtnerinnen (Arbeit) wissen, wie viel Wasser die Pflanzen brauchen (Wissen); auf guter Erde (Boden) wachsen die Pflanzen besser." },
+        { nr: "9a", lz: "LZ4", afb: "II", punkte: 0.5, typ: "zahl", info: "Modell: Ein Bauteil kostet nur Arbeitszeit. In der Schweiz kostet eine Stunde CHF 66, eine Fachkraft schafft mit einer modernen Maschine 22 Bauteile pro Stunde. In Land C kostet eine Stunde CHF 12, eine Arbeiterin schafft 3 Bauteile pro Stunde.", frage: "Berechne die Kosten pro Bauteil in der Schweiz.", loesung: 3, einheit: "CHF", rechenweg: "66 : 22 = CHF 3.00" },
+        { nr: "9b", lz: "LZ4", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne die Kosten pro Bauteil in Land C.", loesung: 4, einheit: "CHF", rechenweg: "12 : 3 = CHF 4.00" },
+        { nr: "9c", lz: "LZ4", afb: "II", punkte: 1, typ: "offen", frage: "Erkläre mit dem Begriff Produktivität, warum das Bauteil in der Schweiz trotz höherer Löhne günstiger ist, und nenne einen weiteren Grund für den Standort Schweiz.", muster: "Die Produktivität ist in der Schweiz viel höher (22 statt 3 Stück pro Stunde, dank Maschine und Wissen); darum kostet das Stück weniger, obwohl die Stunde teurer ist (0.5 P.). Weiterer Grund: Qualität und Präzision, Nähe zur Kundschaft, kurze Lieferwege (0.5 P.).", kriterien: ["Produktivität mit Zahlen erklärt: 0.5 P.", "weiterer Grund: 0.5 P."] },
+        { nr: "10a", lz: "LZ5", afb: "II", punkte: 0.5, typ: "zahl", info: "Ein junger Angestellter verdient CHF 4 500 pro Monat. Sein Lohn steigt um 2 %. Die Teuerung beträgt im gleichen Jahr 0.5 %. Ein Warenkorb kostete bisher CHF 4 500.", frage: "Berechne den neuen Lohn.", loesung: 4590, einheit: "CHF", rechenweg: "4 500 × 1.02 = CHF 4 590" },
+        { nr: "10b", lz: "LZ5", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne den neuen Preis des Warenkorbs.", loesung: 4522.5, einheit: "CHF", rechenweg: "4 500 × 1.005 = CHF 4 522.50" },
+        { nr: "10c", lz: "LZ5", afb: "II", punkte: 0.5, typ: "zahl", frage: "Wie verändert sich der Reallohn ungefähr (in %)?", loesung: 1.5, toleranz: 0.05, einheit: "%", rechenweg: "2 % - 0.5 % = rund +1.5 %: ein Plus an Kaufkraft" },
+        { nr: "10d", lz: "LZ5", afb: "II", punkte: 1, typ: "offen", frage: "Seine Nachbarin hat eine hohe Miete und fährt täglich weit mit dem Auto. Erkläre mit den Begriffen Warenkorb und Gewichtung, warum sie die Teuerung vielleicht stärker spürt, als der LIK zeigt.", muster: "Der LIK misst einen durchschnittlichen Warenkorb; die Gruppen sind nach den durchschnittlichen Ausgaben gewichtet (0.5 P.). Wer viel für Miete und Benzin ausgibt, hat einen anderen persönlichen Warenkorb; steigen Mieten oder Benzinpreise, spürt sie das stärker (0.5 P.).", kriterien: ["Warenkorb und Gewichtung erklärt: 0.5 P.", "Bezug zum persönlichen Warenkorb: 0.5 P."] }
+      ] },
+      { titel: "Teil C: Beurteilen und Transfer (10 Minuten)", aufgaben: [
+        { nr: "11a", lz: "LZ7", afb: "II", punkte: 0.5, typ: "zahl", info: "Die Firma «Seefaden» (erfunden) wählt eine Nähfabrik. Bewertung 1 (schlecht) bis 3 (gut); Gewichte zusammen 10. Firmenleitung: 7/2/1 (A: 24 Punkte, B: 16 Punkte). Gewerkschaft: 2/3/5.", tabelle: { kopf: ["", "ökonomisch", "ökologisch", "sozial"], zeilen: [["Fabrik A: günstig, weit weg", "3", "1", "1"], ["Fabrik B: faire Löhne, in Europa", "1", "3", "3"], ["Gewichtung Gewerkschaft", "2", "3", "5"]] }, frage: "Berechne die Summe von Fabrik A mit der Gewichtung der Gewerkschaft.", loesung: 14, einheit: "Punkte", rechenweg: "2 × 3 + 3 × 1 + 5 × 1 = 6 + 3 + 5 = 14" },
+        { nr: "11b", lz: "LZ7", afb: "II", punkte: 0.5, typ: "zahl", frage: "Berechne die Summe von Fabrik B mit der Gewichtung der Gewerkschaft.", loesung: 26, einheit: "Punkte", rechenweg: "2 × 1 + 3 × 3 + 5 × 3 = 2 + 9 + 15 = 26" },
+        { nr: "11c", lz: "LZ7", afb: "III", punkte: 1, typ: "offen", frage: "Die Firmenleitung sagt: «Unsere Rechnung zeigt klar, dass Fabrik A die bessere Wahl ist.» Beurteile die Aussage mit deinen Zahlen.", muster: "Die Aussage gilt nur für die Gewichtung der Firmenleitung (A 24 zu B 16). Mit der Gewichtung der Gewerkschaft gewinnt B (26 zu 14) (0.5 P.). Die Gewichte zeigen Werte und Interessen; die Nutzwertanalyse ist nicht objektiv, sie macht die Entscheidung nur nachvollziehbar (0.5 P.).", kriterien: ["Vergleich mit Zahlen: 0.5 P.", "Urteil mit der Gewichtung begründet: 0.5 P."] },
+        { nr: "11d", lz: "LZ6", afb: "III", punkte: 0.5, typ: "offen", frage: "Nenne den Zielkonflikt zwischen den beiden Fabriken mit den Aspekten.", muster: "ökonomisch (tiefe Kosten, Fabrik A) gegen sozial und ökologisch (faire Löhne, kürzere Wege, Fabrik B)." },
+        { nr: "12a", lz: "LZ8", afb: "III", punkte: 2, typ: "offen", info: "Infokasten: Tafel Milchschokolade, 100 g, CHF 2.50 im Laden (vereinfacht, Modellzahlen). Kakao wächst in Ghana auf kleinen Familienfarmen; auf manchen Farmen arbeiten auch Kinder mit. Die Bohnen werden fermentiert, getrocknet und in Säcken nach Europa verschifft. Eine Fabrik in der Schweiz röstet sie, mischt sie mit Schweizer Milch und Zucker, formt Tafeln, verpackt sie und verkauft sie unter ihrer Marke. Ein Grossverteiler verkauft die Tafel.", frage: "Zerlege das Produkt in mindestens vier Stufen der Lieferkette. Notiere zu jeder Stufe, was passiert, wo, und ein Risiko für Mensch oder Umwelt.", muster: "1 Rohstoffgewinnung: Kakao ernten, fermentieren, trocknen; Ghana; tiefe Einkommen, Kinderarbeit, Abholzung. 2 Transport: Säcke verschiffen; Ghana → Europa; lange Wege, Treibhausgase. 3 Herstellung: rösten, mit Milch und Zucker mischen, Tafeln formen, verpacken; Schweiz; Energie, Verpackung. 4 Vertrieb: Grossverteiler verkauft; Schweiz; Preisdruck auf die Lieferanten. 5 Verbrauch und Entsorgung: essen, Verpackung entsorgen; Schweiz; Abfall.", kriterien: ["pro passende Stufe mit Tätigkeit, Ort und Risiko: 0.5 P. (höchstens 2 P.)"] },
+        { nr: "12b", lz: "LZ8", afb: "II", punkte: 0.5, typ: "zahl", tabelle: { kopf: ["Beteiligte", "Land", "Wertschöpfung (CHF)"], zeilen: [["Kakaofarm", "Ghana", "0.15"], ["Exporteur und Schiff", "international", "0.20"], ["Milch und Zucker", "Schweiz", "0.20"], ["Schokoladenfabrik mit Marke", "Schweiz", "1.15"], ["Laden", "Schweiz", "0.80"]] }, frage: "Wie viel Prozent des Preises (CHF 2.50) bleiben in Ghana?", loesung: 6, einheit: "%", rechenweg: "0.15 : 2.50 × 100 = 6 %" },
+        { nr: "12c", lz: "LZ8", afb: "II", punkte: 0.5, typ: "zahl", frage: "Wie viel Prozent entstehen in der Schweiz?", loesung: 86, einheit: "%", rechenweg: "(0.20 + 1.15 + 0.80) : 2.50 × 100 = 2.15 : 2.50 × 100 = 86 %" },
+        { nr: "12d", lz: "LZ8", afb: "III", punkte: 2, typ: "offen", frage: "Beurteile die Aussage «Wer Schweizer Schokolade kauft, unterstützt damit vor allem die Kakaobauern.» Begründe mit deinen Zahlen und schlage eine Massnahme vor, die die Menschen am Anfang der Kette stärkt.", muster: "Die Aussage stimmt nicht: In Ghana bleiben nur rund 6 %, in der Schweiz entstehen 86 % (Fabrik mit Marke, Laden, Milch und Zucker). Wie bei Jeans und Kaffee erhält das Land des Rohstoffs wenig (1 P.). Massnahme: Schokolade mit Fairtrade-Label kaufen (Mindestpreis und Prämie) oder Marken mit direktem Handel und kontrollierter Lieferkette wählen (1 P.).", kriterien: ["Urteil mit Zahlen: 1 P.", "passende Massnahme mit Begründung: 1 P."] }
+      ] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER: nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher. So läuft dieselbe Datei als Vorschau und als echte Datei.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute || {})) {
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on") && typeof w === "function") k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (w !== null && w !== undefined && w !== false) k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Inhalt ersetzen; null und false werden übersprungen (replaceChildren würde sie als Text zeigen) */
+function setze(knoten, ...kinder) { knoten.replaceChildren(...kinder.flat().filter(k => k != null && k !== false)); }
+
+/* **fett** wird zu <strong> */
+function txt(s) {
+  const frag = document.createDocumentFragment();
+  String(s == null ? "" : s).split("**").forEach((teil, i) => {
+    if (!teil) return;
+    frag.append(i % 2 ? el("strong", {}, teil) : document.createTextNode(teil));
+  });
+  return frag;
+}
+
+/* Ersatz für confirm(): eingebettete Ansichten blockieren die Browserdialoge. */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog" },
+    el("p", {}, text),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function zahlLesen(s) {
+  const t = String(s == null ? "" : s).replace(/[\u2212\u2013]/g, "-").replace(/[’'\s]/g, "").replace(/,/g, ".");
+  const m = t.match(/-?\d+(?:\.\d+)?|-?\.\d+/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+const fmtZahl = x => String(Math.round(x * 100) / 100);
+const halbPunkte = x => Math.floor(x * 2 + 1e-9) / 2;
+const lzName = id => String(id).replace("LZ", "LZ ");
+
+function tabelle(t) {
+  return el("div", { class: "tabwrap" }, el("table", {},
+    t.kopf ? el("thead", {}, el("tr", {}, t.kopf.map(k => el("th", {}, txt(k))))) : null,
+    el("tbody", {}, t.zeilen.map(z => el("tr", {}, z.map(c => el("td", {}, txt(c))))))));
+}
+
+function zurueckZeile(text = "← Start", ziel = "start", arg) {
+  return el("div", { class: "zeile nicht-drucken", style: "margin-top:0" },
+    el("button", { class: "klein", type: "button", onclick: () => gehe(ziel, arg) }, text));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const PRAEFIX = DATEN.appId + ":";
+const S_STAND = PRAEFIX + "stand";
+const leererStand = () => ({ stationen: {}, spiele: {}, pruefungen: [] });
+let STAND = Speicher.lies(S_STAND, null) || leererStand();
+const standSpeichern = () => Speicher.schreib(S_STAND, STAND);
+const istReal = DATEN.niveau === "Real";
+const Zustand = { inPruefung: false };
+let laufenderTimer = null;
+let spielLauf = 0; /* verhindert verspätete Aktionen nach einem Bildschirmwechsel */
+function timerStopp() { if (laufenderTimer) { clearInterval(laufenderTimer); laufenderTimer = null; } }
+
+const BILDER = {};
+function gehe(name, arg) {
+  timerStopp();
+  spielLauf++;
+  Zustand.inPruefung = false;
+  document.querySelectorAll(".dialog-hg").forEach(d => d.remove());
+  setze(buehne, );
+  window.scrollTo(0, 0);
+  BILDER[name](arg);
+}
+
+/* ========================================================================
+   5. AUFGABEN-BAUSTEINE (Stationen, Spiele und «Prüfung üben»)
+   Jeder Baustein liefert: knoten, beantwortet(), pruefen() → {anteil 0..1, loesung}
+   ======================================================================== */
+function aufgabenKopf(a) {
+  const infos = a.info == null ? [] : (Array.isArray(a.info) ? a.info : [a.info]);
+  return [
+    a.bild ? el("div", { class: "bild", "aria-hidden": "true" }, a.bild) : null,
+    a.frage ? el("h2", { class: "frage" }, txt(a.frage)) : null,
+    infos.length ? el("div", { class: "infokasten" }, infos.map(i => el("p", {}, txt(i)))) : null,
+    a.tabelle ? tabelle(a.tabelle) : null,
+    a.hilfe ? el("details", { class: "hilfe" }, el("summary", {}, istReal ? "💡 Rechenhilfe" : "💡 Tipp"), el("p", {}, txt(a.hilfe))) : null
+  ];
+}
+
+function itemMC(a, modus, cb) {
+  let gewaehlt = null, gesperrt = false;
+  const reihe = a.fest ? a.antworten.map((_, i) => i) : mischen(a.antworten.map((_, i) => i));
+  const kn = [];
+  const kurz = a.antworten.every(x => String(x).length <= 22);
+  const box = el("div", { class: "antworten" + (kurz ? " kurz" : "") });
+  reihe.forEach(i => {
+    const b = el("button", { class: "antwort", type: "button" }, txt(a.antworten[i]));
+    b.addEventListener("click", () => {
+      if (gesperrt) return;
+      gewaehlt = i;
+      kn.forEach(k => k.b.classList.toggle("gewaehlt", k.i === i));
+      if (modus !== "pruefung" && cb) cb();
+    });
+    kn.push({ b, i }); box.append(b);
+  });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), box),
+    sofort: modus !== "pruefung",
+    beantwortet: () => gewaehlt !== null,
+    hinweisLeer: "Wähle zuerst eine Antwort.",
+    pruefen() {
+      gesperrt = true;
+      kn.forEach(k => {
+        k.b.disabled = true;
+        if (k.i === a.richtig) k.b.classList.add("richtig");
+        else if (k.i === gewaehlt) k.b.classList.add("falsch");
+      });
+      return { anteil: gewaehlt === a.richtig ? 1 : 0, loesung: a.antworten[a.richtig] };
+    }
+  };
+}
+
+function itemWF(a, modus, cb) {
+  return itemMC({ ...a, frage: a.frage || "Stimmt das?", info: a.aussage,
+    antworten: ["✓ Das stimmt", "✗ Das stimmt nicht"], richtig: a.wahr ? 0 : 1, fest: true }, modus, cb);
+}
+
+function itemMulti(a) {
+  const gew = new Set(); let gesperrt = false;
+  const reihe = a.fest ? a.antworten.map((_, i) => i) : mischen(a.antworten.map((_, i) => i));
+  const kn = [];
+  const box = el("div", { class: "antworten kurz" });
+  reihe.forEach(i => {
+    const b = el("button", { class: "antwort", type: "button" }, "☐ ", txt(a.antworten[i]));
+    b.addEventListener("click", () => {
+      if (gesperrt) return;
+      if (gew.has(i)) gew.delete(i); else gew.add(i);
+      b.classList.toggle("gewaehlt", gew.has(i));
+      b.firstChild.textContent = gew.has(i) ? "☒ " : "☐ ";
+    });
+    kn.push({ b, i }); box.append(b);
+  });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), el("p", { class: "gedaempft" }, `Wähle ${a.richtig.length} Antworten.`), box),
+    beantwortet: () => gew.size > 0,
+    hinweisLeer: "Wähle zuerst mindestens eine Antwort.",
+    pruefen() {
+      gesperrt = true;
+      let rg = 0, fg = 0;
+      kn.forEach(k => {
+        k.b.disabled = true;
+        const soll = a.richtig.includes(k.i);
+        if (soll && gew.has(k.i)) { rg++; k.b.classList.add("richtig"); }
+        else if (soll) k.b.classList.add("verpasst");
+        else if (gew.has(k.i)) { fg++; k.b.classList.add("falsch"); }
+      });
+      return { anteil: Math.max(0, rg - fg) / a.richtig.length, loesung: a.richtig.map(i => a.antworten[i]).join(" · ") };
+    }
+  };
+}
+
+function itemZahl(a, modus, cb) {
+  const inp = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Zahl", class: "zahlfeld", "aria-label": "Antwort als Zahl" });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && cb && modus !== "pruefung") cb(); });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a),
+      el("label", { class: "zahlzeile" }, a.vor ? el("span", {}, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null)),
+    beantwortet: () => !isNaN(zahlLesen(inp.value)),
+    hinweisLeer: "Gib zuerst eine Zahl ein.",
+    pruefen() {
+      inp.disabled = true;
+      const x = zahlLesen(inp.value);
+      const tol = a.toleranz == null ? 0.01 : a.toleranz;
+      const ok = [a.loesung].concat(a.auch || []).some(l => Math.abs(x - l) <= tol + 1e-9);
+      inp.classList.add(ok ? "richtig" : "falsch");
+      return { anteil: ok ? 1 : 0, loesung: a.rechenweg || (fmtZahl(a.loesung) + (a.einheit ? " " + a.einheit : "")) };
+    }
+  };
+}
+
+function itemZuordnung(a) {
+  const B = "ABCDEFGHIJ";
+  const opts = a.optionen;
+  const wahl = a.zeilen.map(() => null);
+  let gesperrt = false;
+  const kn = [];
+  const reihe = a.fest ? a.zeilen.map((_, i) => i) : mischen(a.zeilen.map((_, i) => i));
+  const liste = el("div", { class: "zuord" });
+  reihe.forEach(zi => {
+    const z = a.zeilen[zi];
+    const chips = [];
+    const box = el("div", { class: "chips" });
+    opts.forEach((o, oi) => {
+      const c = el("button", { class: "chip", type: "button" }, a.buchstaben ? B[oi] : txt(o));
+      c.addEventListener("click", () => {
+        if (gesperrt) return;
+        wahl[zi] = oi;
+        chips.forEach((cc, ci) => cc.classList.toggle("gewaehlt", ci === oi));
+      });
+      chips.push(c); box.append(c);
+    });
+    const loes = el("div", { class: "zloes verborgen" });
+    const row = el("div", { class: "zrow" }, el("div", { class: "zlinks" }, txt(z[0])), box, loes);
+    kn[zi] = { row, chips, loes };
+    liste.append(row);
+  });
+  const legende = a.buchstaben ? el("ul", { class: "legende" }, opts.map((o, i) => el("li", {}, el("strong", {}, B[i] + "  "), txt(o)))) : null;
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), legende, liste),
+    beantwortet: () => wahl.every(w => w !== null),
+    hinweisLeer: "Ordne zuerst jede Zeile zu.",
+    pruefen() {
+      gesperrt = true;
+      let ok = 0;
+      a.zeilen.forEach((z, zi) => {
+        const soll = opts.indexOf(z[1]);
+        const k = kn[zi];
+        k.chips.forEach(c => { c.disabled = true; });
+        if (soll >= 0) k.chips[soll].classList.add("soll");
+        if (wahl[zi] === soll) { ok++; k.row.classList.add("richtig"); }
+        else {
+          k.row.classList.add("falsch");
+          k.loes.classList.remove("verborgen");
+          setze(k.loes, "Richtig: " + (a.buchstaben ? B[soll] + " (" + opts[soll] + ")" : opts[soll]));
+        }
+      });
+      return { anteil: ok / a.zeilen.length, loesung: null };
+    }
+  };
+}
+
+function itemReihenfolge(a) {
+  const n = a.elemente.length;
+  let ord = mischen(a.elemente.map((_, i) => i));
+  if (ord.every((v, i) => v === i)) ord.reverse();
+  let gesperrt = false;
+  const liste = el("ol", { class: "reihe" });
+  function tausch(p, d) { const q = p + d; [ord[p], ord[q]] = [ord[q], ord[p]]; zeichne(); }
+  function zeichne() {
+    setze(liste, ...ord.map((ei, pos) => el("li", { class: "reiheel" },
+      el("strong", {}, (pos + 1) + "."),
+      el("span", { class: "reihetext" }, txt(a.elemente[ei])),
+      el("span", { class: "reihepfeile nicht-drucken" },
+        el("button", { type: "button", class: "pfeil", "aria-label": "nach oben", disabled: gesperrt || pos === 0, onclick: () => tausch(pos, -1) }, "▲"),
+        el("button", { type: "button", class: "pfeil", "aria-label": "nach unten", disabled: gesperrt || pos === n - 1, onclick: () => tausch(pos, 1) }, "▼")))));
+  }
+  zeichne();
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), el("p", { class: "gedaempft" }, "Verschiebe mit ▲ und ▼, bis die Reihenfolge stimmt."), liste),
+    beantwortet: () => true,
+    pruefen() {
+      gesperrt = true; zeichne();
+      let ok = 0;
+      [...liste.children].forEach((li, pos) => { const r = ord[pos] === pos; if (r) ok++; li.classList.add(r ? "richtig" : "falsch"); });
+      return { anteil: ok / n, loesung: a.elemente.map((e, i) => (i + 1) + ". " + e).join(" · ") };
+    }
+  };
+}
+
+function itemLuecke(a) {
+  const teile = a.text.split(/\{\{(\d+)\}\}/);
+  const nL = a.loesungen.length;
+  const fuell = Array(nL).fill(null);
+  let aktiv = 0, gesperrt = false;
+  const gaps = [];
+  const leer = " ".repeat(8);
+  const textBox = el("p", { class: "lueckentext" });
+  teile.forEach((t, i) => {
+    if (i % 2 === 0) { if (t) textBox.append(txt(t)); return; }
+    const gi = parseInt(t, 10) - 1;
+    const g = el("button", { type: "button", class: "luecke", "aria-label": "Lücke " + (gi + 1) }, leer);
+    g.addEventListener("click", () => { if (gesperrt) return; fuell[gi] = null; aktiv = gi; zeichne(); });
+    gaps[gi] = g; textBox.append(g);
+  });
+  const bank = el("div", { class: "chips bank" });
+  mischen(a.wortbank).forEach(w => {
+    const c = el("button", { type: "button", class: "chip" }, w);
+    c.addEventListener("click", () => {
+      if (gesperrt) return;
+      fuell[aktiv] = w;
+      const n = fuell.findIndex(f => f === null);
+      if (n >= 0) aktiv = n;
+      zeichne();
+    });
+    bank.append(c);
+  });
+  function zeichne() {
+    gaps.forEach((g, gi) => {
+      if (!gesperrt) g.textContent = fuell[gi] == null ? leer : fuell[gi];
+      g.classList.toggle("aktiv", gi === aktiv && !gesperrt);
+      g.classList.toggle("voll", fuell[gi] != null);
+    });
+  }
+  zeichne();
+  const passt = (gi, w) => { const l = a.loesungen[gi]; return (Array.isArray(l) ? l : [l]).some(x => String(x).toLowerCase() === String(w == null ? "" : w).toLowerCase()); };
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a),
+      el("p", { class: "gedaempft nicht-drucken" }, "Tippe auf eine Lücke und dann auf ein Wort. Tippst du auf ein eingesetztes Wort, wird die Lücke wieder frei."),
+      textBox, bank),
+    beantwortet: () => fuell.every(f => f !== null),
+    hinweisLeer: "Fülle zuerst alle Lücken.",
+    pruefen() {
+      gesperrt = true;
+      let ok = 0;
+      gaps.forEach((g, gi) => {
+        const r = passt(gi, fuell[gi]);
+        if (r) ok++;
+        g.disabled = true;
+        g.classList.add(r ? "richtig" : "falsch");
+        if (!r) { const l = a.loesungen[gi]; g.textContent = (fuell[gi] == null ? "(leer)" : fuell[gi]) + " → " + (Array.isArray(l) ? l[0] : l); }
+      });
+      bank.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      zeichne();
+      return { anteil: ok / nL, loesung: null };
+    }
+  };
+}
+
+function itemOffen(a) {
+  const ta = el("textarea", { rows: String(a.zeilen || 3), placeholder: "Deine Antwort", "aria-label": "Deine Antwort" });
+  const box = el("div", { class: "musterbox verborgen" });
+  return {
+    offen: true,
+    knoten: el("div", {}, ...aufgabenKopf(a), ta, box),
+    beantwortet: () => ta.value.trim().length > 0,
+    hinweisLeer: "Schreibe zuerst deine Antwort.",
+    pruefen() {
+      ta.disabled = true;
+      box.classList.remove("verborgen");
+      setze(box, el("strong", {}, "Musterlösung: "), txt(a.muster),
+        a.kriterien ? el("ul", {}, a.kriterien.map(k => el("li", {}, txt(k)))) : null);
+      return { anteil: null, loesung: null };
+    },
+    selbst(cb) {
+      const kn = [["Ganz richtig", 1], ["Teilweise", 0.5], ["Noch nicht", 0]].map(([t, w]) => {
+        const b = el("button", { type: "button", class: "chip" }, t);
+        b.addEventListener("click", () => { kn.forEach(k => k.classList.toggle("gewaehlt", k === b)); cb(w); });
+        return b;
+      });
+      box.append(el("p", { class: "selbst" }, "Vergleiche mit der Musterlösung. Wie gut war deine Antwort?"), el("div", { class: "chips" }, kn));
+    }
+  };
+}
+
+const ITEM = { mc: itemMC, wf: itemWF, multi: itemMulti, zahl: itemZahl, zuordnung: itemZuordnung,
+  reihenfolge: itemReihenfolge, luecke: itemLuecke, offen: itemOffen };
+function baueItem(a, modus, cb) { return ITEM[a.typ](a, modus, cb); }
+
+/* Aufgabenfolge mit Rückmeldung nach jeder Aufgabe (Stationen und Spiele) */
+function aufgabenFolge(aufgaben, opt) {
+  let i = 0, punkte = 0;
+  function zeige() {
+    window.scrollTo(0, 0);
+    const a = aufgaben[i];
+    const rm = el("div", { class: "rueckmeldung verborgen", "aria-live": "polite" });
+    const pruefKnopf = el("button", { class: "primaer", type: "button" }, "Antwort prüfen");
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, i + 1 < aufgaben.length ? "Weiter" : "Zum Ergebnis");
+    weiter.addEventListener("click", () => { i++; if (i >= aufgaben.length) opt.ende(punkte, aufgaben.length); else zeige(); });
+    let erledigt = false, bewertet = false;
+    function rueckmeldung(anteil, loesung) {
+      punkte += anteil;
+      rm.className = "rueckmeldung " + (anteil === 1 ? "ok" : anteil > 0 ? "teil" : "nein");
+      setze(rm, 
+        el("strong", {}, anteil === 1 ? "Richtig. " : anteil > 0 ? "Teilweise richtig. " : "Noch nicht. "),
+        anteil < 1 && loesung ? el("span", {}, "Richtig ist: ", txt(loesung), ". ") : null,
+        a.erklaerung ? el("span", {}, txt(a.erklaerung)) : null);
+      pruefKnopf.classList.add("verborgen");
+      weiter.classList.remove("verborgen");
+      weiter.focus();
+    }
+    const auswerten = () => {
+      if (erledigt) return;
+      if (!item.beantwortet()) {
+        rm.className = "rueckmeldung hinweis";
+        setze(rm, item.hinweisLeer || "Gib zuerst eine Antwort.");
+        return;
+      }
+      erledigt = true;
+      const r = item.pruefen();
+      if (r.anteil === null) {
+        pruefKnopf.classList.add("verborgen");
+        item.selbst(w => { if (bewertet) return; bewertet = true; rueckmeldung(w, null); });
+      } else rueckmeldung(r.anteil, r.loesung);
+    };
+    const item = baueItem(a, "station", auswerten);
+    pruefKnopf.addEventListener("click", auswerten);
+    setze(buehne, 
+      opt.zurueck(),
+      el("p", { class: "gedaempft" }, opt.kopf(i, aufgaben.length)),
+      el("div", { class: "leiste" }, el("i", { style: `width:${i / aufgaben.length * 100}%` })),
+      el("div", { class: "karte" }, item.knoten, rm,
+        el("div", { class: "zeile nicht-drucken" }, item.sofort ? null : pruefKnopf, weiter)));
+  }
+  zeige();
+}
+
+/* ========================================================================
+   6. BILDSCHIRME
+   ======================================================================== */
+function stationStatus(lz) {
+  const s = STAND.stationen[lz];
+  if (!s) return "";
+  return s.best / s.total >= 0.8 ? "✓" : `${s.best}/${s.total}`;
+}
+
+function menueKnopf(icon, titel, unter, aktion) {
+  return el("button", { class: "menueknopf", type: "button", onclick: aktion },
+    el("span", { class: "mi", "aria-hidden": "true" }, icon), el("strong", {}, titel), el("small", {}, unter));
+}
+
+BILDER.start = () => {
+  const n = DATEN.stationen.length;
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte held" },
+      el("h1", {}, DATEN.titel),
+      el("p", {}, DATEN.untertitel),
+      el("p", { class: "gedaempft" }, `Die Lernkontrolle dauert ${DATEN.lk.minuten} Minuten und hat ${DATEN.lk.punkte} Punkte. Hilfsmittel: ${DATEN.lk.hilfsmittel}.`)),
+    el("div", { class: "menue" },
+      menueKnopf("🧭", "Lernpfad", `${n} Stationen · ${fertig} bearbeitet`, () => gehe("lernpfad")),
+      menueKnopf("🎲", "Spiele", DATEN.spiele.map(s => s.titel).join(" · "), () => gehe("spiele")),
+      menueKnopf("📝", "Prüfung üben", letzte ? `zuletzt ${letzte.punkte} von ${letzte.max} Punkten` : "wie in der Lernkontrolle, mit Auswertung", () => gehe("pruefStart"))),
+    el("div", { class: "karte" },
+      el("h2", {}, "Deine Lernziele für die Lernkontrolle"),
+      el("ul", { class: "lzliste" }, DATEN.lernziele.map(z => el("li", {},
+        el("span", { class: "lzicon", "aria-hidden": "true" }, z.icon || "•"),
+        el("span", { class: "lztext" }, el("strong", {}, lzName(z.id) + ": "), z.text, el("span", { class: "marke " + z.art }, z.art)),
+        el("span", { class: "lzstatus" }, stationStatus(z.id))))),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6). ✓ = Station mit mindestens 80 % gelöst.")),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "klein", type: "button", onclick: () => frage("Willst du deinen ganzen Fortschritt in dieser App auf diesem Gerät löschen?", () => { STAND = leererStand(); standSpeichern(); gehe("start"); }, "Löschen") }, "Fortschritt löschen"),
+      Speicher.dauerhaft ? null : el("span", { class: "gedaempft" }, "Hinweis: In dieser Ansicht wird der Fortschritt nicht gespeichert.")));
+};
+
+BILDER.lernpfad = () => {
+  buehne.append(zurueckZeile(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Arbeite die Stationen der Reihe nach durch. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("div", { class: "pfad" }, DATEN.stationen.map((st, i) => {
+      const s = STAND.stationen[st.lz];
+      const gut = s && s.best / s.total >= 0.8;
+      return el("button", { class: "pfadknopf" + (gut ? " erledigt" : ""), type: "button", onclick: () => gehe("station", i) },
+        el("span", { class: "pfadnr" }, gut ? "✓" : String(i + 1)),
+        el("span", { class: "pfadicon", "aria-hidden": "true" }, st.icon),
+        el("span", { class: "pfadtext" }, el("strong", {}, st.titel),
+          el("small", {}, `${lzName(st.lz)} · ${st.uebungen.length} Übungen` + (s ? ` · beste Runde: ${s.best} von ${s.total}` : ""))));
+    })));
+};
+
+BILDER.station = (idx) => {
+  const st = DATEN.stationen[idx];
+  const lz = DATEN.lernziele.find(z => z.id === st.lz);
+  buehne.append(zurueckZeile("← Lernpfad", "lernpfad"),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, `Station ${idx + 1} von ${DATEN.stationen.length} · ${lzName(st.lz)}`),
+      el("h1", {}, st.icon + " " + st.titel),
+      lz ? el("p", { class: "lzzitat" }, "Ich kann " + lz.text.replace(/^Ich kann /, "")) : null),
+    el("div", { class: "karte" },
+      el("h2", {}, "Das musst du wissen"),
+      el("ul", { class: "merk" }, st.erklaerung.map(e => el("li", {}, txt(e)))),
+      st.beispiel ? el("div", { class: "beispiel" }, el("strong", {}, "Beispiel: "), txt(st.beispiel)) : null,
+      lz && lz.wo ? el("p", { class: "gedaempft" }, "Mehr dazu: " + lz.wo) : null),
+    el("div", { class: "zeile" }, el("button", { class: "primaer start-uebungen", type: "button", onclick: starte }, `Übungen starten (${st.uebungen.length})`)));
+  function starte() {
+    aufgabenFolge(st.uebungen, {
+      zurueck: () => zurueckZeile("← Lernpfad", "lernpfad"),
+      kopf: (i, n) => `${st.icon} ${st.titel} · Übung ${i + 1} von ${n}`,
+      ende: (punkte, n) => {
+        const p = halbPunkte(punkte);
+        const alt = STAND.stationen[st.lz];
+        STAND.stationen[st.lz] = { best: Math.max(p, alt ? alt.best : 0), total: n };
+        standSpeichern();
+        const gut = p / n >= 0.8;
+        const naechste = idx + 1 < DATEN.stationen.length;
+        setze(buehne, zurueckZeile("← Lernpfad", "lernpfad"),
+          el("div", { class: "karte akzent" },
+            el("h1", {}, st.icon + " " + st.titel),
+            el("p", { class: "gross" }, `${p} von ${n} Übungen richtig`),
+            el("p", {}, gut ? "Stark! Das sitzt. Weiter zur nächsten Station." : "Wiederhole die Station oder schau im Material nach" + (lz && lz.wo ? ": " + lz.wo : ".")),
+            el("div", { class: "zeile nicht-drucken" },
+              naechste ? el("button", { class: "primaer", type: "button", onclick: () => gehe("station", idx + 1) }, "Nächste Station") : el("button", { class: "primaer", type: "button", onclick: () => gehe("pruefStart") }, "Prüfung üben"),
+              el("button", { type: "button", onclick: () => gehe("station", idx) }, "Station wiederholen"),
+              el("button", { type: "button", onclick: () => gehe("lernpfad") }, "Zum Lernpfad"))));
+      }
+    });
+  }
+};
+
+/* ---------- Prüfung üben ---------- */
+function pruefAufgaben() { return DATEN.pruefung.teile.flatMap(t => t.aufgaben); }
+
+BILDER.pruefStart = () => {
+  const auf = pruefAufgaben();
+  const summe = auf.reduce((s, a) => s + a.punkte, 0);
+  const zeitWahl = el("input", { type: "checkbox", id: "mitZeit", checked: true });
+  buehne.append(zurueckZeile(),
+    el("div", { class: "karte held" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, DATEN.pruefung.hinweis),
+      el("ul", { class: "merk" },
+        el("li", {}, `${auf.length} Aufgaben, ${summe} Punkte, ${DATEN.lk.minuten} Minuten, Hilfsmittel: ${DATEN.lk.hilfsmittel}.`),
+        el("li", {}, "Gleiche Lernziele und ähnliche Aufgaben wie in der Lernkontrolle, aber andere Beispiele und Zahlen."),
+        el("li", {}, "Die Lösungen siehst du erst nach dem Abgeben. Offene Antworten bewertest du mit der Musterlösung selbst.")),
+      el("label", { class: "zeile", for: "mitZeit" }, zeitWahl, `Zeit anzeigen (${DATEN.lk.minuten} Minuten)`),
+      el("div", { class: "zeile" }, el("button", { class: "primaer pruef-start", type: "button", onclick: () => gehe("pruefung", { zeit: zeitWahl.checked }) }, "Probeprüfung starten"))),
+    STAND.pruefungen.length ? el("div", { class: "karte" }, el("h2", {}, "Deine letzten Probeprüfungen"),
+      el("ul", {}, STAND.pruefungen.slice(-5).reverse().map(p => el("li", {}, `${new Date(p.zeit).toLocaleDateString("de-CH")}: ${p.punkte} von ${p.max} Punkten`)))) : null);
+};
+
+BILDER.pruefung = (opt) => {
+  Zustand.inPruefung = true;
+  const max = pruefAufgaben().reduce((s, a) => s + a.punkte, 0);
+  const uhr = el("span", { class: "uhr" }, "");
+  const zusammen = el("div", { class: "karte held verborgen", id: "zusammenfassung" });
+  buehne.append(el("div", { class: "pruefkopf nicht-drucken" }, el("strong", {}, "Probeprüfung · " + DATEN.titel.replace(/^WAH · /, "")), uhr), zusammen);
+  const eintraege = [];
+  DATEN.pruefung.teile.forEach(teil => {
+    buehne.append(el("h2", { class: "teiltitel" }, teil.titel));
+    teil.aufgaben.forEach(a => {
+      const it = baueItem(a, "pruefung", null);
+      const fb = el("div", { class: "rueckmeldung verborgen" });
+      const karte = el("div", { class: "karte aufgabe" },
+        el("div", { class: "aufgkopf" }, el("strong", {}, "Aufgabe " + a.nr), el("span", { class: "gedaempft" }, `${lzName(a.lz)} · ${a.punkte} P.`)),
+        it.knoten, fb);
+      eintraege.push({ a, it, fb, karte, erreicht: null });
+      buehne.append(karte);
+    });
+  });
+  const abgabe = el("button", { class: "primaer abgeben", type: "button" }, "Prüfung abgeben");
+  const unten = el("div", { class: "zeile nicht-drucken" }, abgabe);
+  buehne.append(unten);
+  if (opt && opt.zeit) {
+    let rest = DATEN.lk.minuten * 60;
+    const zeige = () => { const m = Math.floor(Math.max(rest, 0) / 60), s = Math.max(rest, 0) % 60; uhr.textContent = rest > 0 ? `⏱ noch ${m}:${String(s).padStart(2, "0")}` : "⏱ Die Zeit ist um. Gib ab, wenn du fertig bist."; };
+    zeige();
+    laufenderTimer = setInterval(() => { rest--; zeige(); if (rest <= 0) timerStopp(); }, 1000);
+  }
+  let gespeichertIndex = null;
+  abgabe.addEventListener("click", () => {
+    const offen = eintraege.filter(e => !e.it.beantwortet()).length;
+    if (offen) frage(`${offen} Aufgabe(n) sind noch nicht beantwortet. Trotzdem abgeben?`, auswerten, "Abgeben", "Weiterarbeiten");
+    else auswerten();
+  });
+  function fbZeigen(e, anteil, loesung) {
+    e.fb.className = "rueckmeldung " + (anteil === 1 ? "ok" : anteil > 0 ? "teil" : "nein");
+    setze(e.fb, el("strong", {}, `${e.erreicht} von ${e.a.punkte} P. `),
+      anteil < 1 && loesung ? el("span", {}, "Lösung: ", txt(loesung), ". ") : null,
+      e.a.erklaerung ? el("span", {}, txt(e.a.erklaerung)) : null);
+  }
+  function auswerten() {
+    timerStopp();
+    Zustand.inPruefung = false;
+    uhr.textContent = "abgegeben";
+    eintraege.forEach(e => {
+      const r = e.it.pruefen();
+      if (r.anteil === null) {
+        e.fb.className = "rueckmeldung hinweis";
+        setze(e.fb, "Bewerte deine Antwort selbst (Knöpfe oben).");
+        e.it.selbst(w => { e.erreicht = halbPunkte(w * e.a.punkte); fbZeigen(e, w, null); zusammenfassen(); });
+      } else {
+        e.erreicht = halbPunkte(r.anteil * e.a.punkte);
+        fbZeigen(e, r.anteil, r.loesung);
+      }
+    });
+    setze(unten, 
+      el("button", { class: "primaer", type: "button", onclick: () => gehe("pruefung", opt) }, "Nochmals üben"),
+      el("button", { type: "button", onclick: () => window.print() }, "Drucken"),
+      el("button", { type: "button", onclick: () => gehe("start") }, "Zum Start"));
+    zusammenfassen();
+    window.scrollTo(0, 0);
+  }
+  function zusammenfassen() {
+    const total = eintraege.reduce((s, e) => s + (e.erreicht || 0), 0);
+    const unbewertet = eintraege.filter(e => e.erreicht === null).length;
+    const proLZ = DATEN.lernziele.map(z => {
+      const es = eintraege.filter(e => e.a.lz === z.id);
+      const m = es.reduce((s, e) => s + e.a.punkte, 0);
+      const p = es.reduce((s, e) => s + (e.erreicht || 0), 0);
+      return { z, m, p, quote: m ? p / m : 1 };
+    }).filter(x => x.m > 0);
+    const kann = proLZ.filter(x => x.quote >= 0.7), ueben = proLZ.filter(x => x.quote < 0.7);
+    const prozent = Math.round(total / max * 100);
+    zusammen.classList.remove("verborgen");
+    setze(zusammen, 
+      el("h1", {}, `Auswertung: ${total} von ${max} Punkten (${prozent} %)`),
+      el("p", {}, prozent >= 60 ? "In der Lernkontrolle ist ab 60 % genügend: Du bist auf gutem Weg." : "Für genügend brauchst du in der Lernkontrolle 60 %. Übe die Lernziele unten gezielt."),
+      unbewertet ? el("p", { class: "rueckmeldung hinweis" }, `${unbewertet} offene Antwort(en) musst du noch selbst bewerten (weiter unten bei der Aufgabe).`) : null,
+      el("div", { class: "tabwrap" }, el("table", { class: "ergebnis-lz" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Lernziel"), el("th", {}, "Punkte"), el("th", {}, "Stand"))),
+        el("tbody", {}, proLZ.map(x => el("tr", {},
+          el("td", {}, el("strong", {}, lzName(x.z.id) + " "), x.z.text),
+          el("td", {}, `${x.p} / ${x.m}`),
+          el("td", { class: x.quote >= 0.7 ? "gut" : "ueben" }, x.quote >= 0.7 ? "✓" : "üben")))))),
+      kann.length ? el("div", {}, el("h2", { class: "gut" }, "✓ Das kannst du schon"), el("ul", {}, kann.map(x => el("li", {}, lzName(x.z.id) + ": " + x.z.text)))) : null,
+      ueben.length ? el("div", {}, el("h2", { class: "ueben" }, "↻ Das übst du noch"),
+        el("ul", {}, ueben.map(x => {
+          const si = DATEN.stationen.findIndex(s => s.lz === x.z.id);
+          return el("li", {}, el("strong", {}, lzName(x.z.id) + ": "), x.z.text, el("br"),
+            el("span", { class: "gedaempft" }, "Üben mit: " + (x.z.wo || "Material der Einheit")),
+            si >= 0 ? el("button", { class: "klein nicht-drucken", type: "button", style: "margin-left:8px", onclick: () => gehe("station", si) }, "Zur Station " + (si + 1)) : null);
+        }))) : null);
+    const eintrag = { zeit: Date.now(), punkte: total, max };
+    if (gespeichertIndex === null) { STAND.pruefungen.push(eintrag); STAND.pruefungen = STAND.pruefungen.slice(-20); gespeichertIndex = STAND.pruefungen.length - 1; }
+    else STAND.pruefungen[gespeichertIndex] = eintrag;
+    standSpeichern();
+  }
+};
+
+/* ---------- Spiele ---------- */
+BILDER.spiele = () => {
+  buehne.append(zurueckZeile(), el("h1", {}, "🎲 Spiele"),
+    el("p", { class: "gedaempft" }, "Jedes Spiel übt Inhalte der Lernkontrolle. Dein Bestwert bleibt auf diesem Gerät gespeichert."),
+    el("div", { class: "menue" }, DATEN.spiele.map(sp => {
+      const b = STAND.spiele[sp.id];
+      return menueKnopf(sp.icon, sp.titel, sp.kurz + (b ? ` · Bestwert: ${b.text}` : ""), () => gehe("spiel", sp.id));
+    })));
+};
+
+BILDER.spiel = (id) => {
+  const sp = DATEN.spiele.find(s => s.id === id);
+  buehne.append(zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, sp.icon + " " + sp.titel),
+      el("p", {}, sp.regel),
+      el("div", { class: "zeile" }, el("button", { class: "primaer spiel-start", type: "button", onclick: () => SPIELE[sp.typ](sp) }, "Spiel starten"))));
+};
+
+function spielEnde(sp, erg, extra) {
+  timerStopp();
+  const alt = STAND.spiele[sp.id];
+  const neu = !alt || erg.besser(erg.wert, alt.wert);
+  if (neu) { STAND.spiele[sp.id] = { wert: erg.wert, text: erg.text }; standSpeichern(); }
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "karte akzent spielende" },
+      el("h1", {}, sp.icon + " " + sp.titel),
+      el("p", { class: "gross" }, erg.text),
+      neu ? el("p", { class: "rekord" }, "🏆 Neuer Bestwert auf diesem Gerät!") : el("p", { class: "gedaempft" }, "Dein Bestwert: " + alt.text),
+      extra || null,
+      el("div", { class: "zeile nicht-drucken" },
+        el("button", { class: "primaer", type: "button", onclick: () => SPIELE[sp.typ](sp) }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+}
+
+function fehlerListe(titel, liste) {
+  if (!liste.length) return el("p", { class: "gut" }, "Keine Fehler. Super!");
+  return el("div", {}, el("h2", {}, titel), el("ul", {}, liste.map(x => el("li", {}, txt(x)))));
+}
+
+const SPIELE = {};
+
+/* Bild-/Begriff-Paare: links Bild, rechts Begriff antippen */
+SPIELE.paare = (sp) => {
+  const runden = sp.daten.runden;
+  let r = 0, fehler = 0, total = 0;
+  function runde() {
+    const rd = runden[r];
+    const paare = mischen(rd.paare).slice(0, rd.anzahl || 6);
+    total += paare.length;
+    let wahl = null, gefunden = 0;
+    const lk = [], rk = [];
+    const fehlAnzeige = el("span", {}, `Fehlversuche: ${fehler}`);
+    const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Tippe links auf ein Bild und dann rechts auf das passende Feld.");
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, r + 1 < runden.length ? "Nächste Runde" : "Zum Ergebnis");
+    weiter.addEventListener("click", () => { r++; if (r < runden.length) runde(); else ende(); });
+    const spL = el("div", { class: "paarspalte" }), spR = el("div", { class: "paarspalte" });
+    mischen(paare.map((_, i) => i)).forEach(i => {
+      const b = el("button", { type: "button", class: "paarkarte links" }, el("span", { class: "paarbild", "aria-hidden": "true" }, paare[i][0]), el("span", {}, paare[i][1]));
+      b.addEventListener("click", () => { if (b.disabled) return; wahl = i; lk.forEach(x => x && x.classList.toggle("gewaehlt", x === b)); });
+      lk[i] = b; spL.append(b);
+    });
+    mischen(paare.map((_, i) => i)).forEach(j => {
+      const b = el("button", { type: "button", class: "paarkarte rechts" }, el("span", {}, paare[j][2]));
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        if (wahl === null) { info.className = "rueckmeldung hinweis"; info.textContent = "Tippe zuerst links auf ein Bild."; return; }
+        if (wahl === j) {
+          [lk[j], b].forEach(x => { x.classList.remove("gewaehlt"); x.classList.add("gefunden"); x.disabled = true; });
+          gefunden++;
+          info.className = "rueckmeldung ok";
+          setze(info, el("strong", {}, "Passt! "), txt(paare[j][3] || ""));
+          if (gefunden === paare.length) weiter.classList.remove("verborgen");
+        } else {
+          fehler++;
+          fehlAnzeige.textContent = `Fehlversuche: ${fehler}`;
+          b.classList.add("wackeln"); lk[wahl].classList.add("wackeln");
+          const l = lk[wahl];
+          setTimeout(() => { b.classList.remove("wackeln"); l.classList.remove("wackeln", "gewaehlt"); }, 450);
+          info.className = "rueckmeldung nein";
+          info.textContent = "Noch nicht. Versuche es nochmals.";
+        }
+        wahl = null;
+      });
+      rk[j] = b; spR.append(b);
+    });
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `Runde ${r + 1} von ${runden.length}: ${rd.titel}`), fehlAnzeige),
+      el("div", { class: "karte" }, el("div", { class: "paargitter" }, spL, spR), info, el("div", { class: "zeile" }, weiter)));
+  }
+  function ende() {
+    const sterne = fehler <= total * 0.15 ? "⭐⭐⭐" : fehler <= total * 0.4 ? "⭐⭐" : "⭐";
+    spielEnde(sp, { wert: fehler, text: `${sterne} ${total} Paare mit ${fehler} Fehlversuchen`, besser: (n, a) => n < a });
+  }
+  runde();
+};
+
+/* Wahr-Falsch-Blitz: Aussagen gegen die Zeit beurteilen */
+SPIELE.blitz = (sp) => {
+  const d = sp.daten;
+  const liste = mischen(d.aussagen);
+  let i = 0, ok = 0, rest = d.zeit, gesperrt = false, beendet = false;
+  const lauf = ++spielLauf;
+  const falsch = [];
+  const balken = el("i", { style: "width:100%" });
+  const zeitText = el("span", {}, `⏱ ${rest} s`);
+  const stand = el("span", {}, "✓ 0");
+  const karte = el("div", { class: "karte blitzkarte", "aria-live": "polite" }, "");
+  const ja = el("button", { type: "button", class: "blitz-ja" }, "✓ stimmt");
+  const nein = el("button", { type: "button", class: "blitz-nein" }, "✗ stimmt nicht");
+  ja.addEventListener("click", () => antwort(true));
+  nein.addEventListener("click", () => antwort(false));
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "spielkopf" }, zeitText, stand),
+    el("div", { class: "zeitbalken" }, balken), karte, el("div", { class: "blitzknoepfe" }, ja, nein));
+  const zeige = () => { karte.className = "karte blitzkarte"; setze(karte, txt(liste[i].t)); gesperrt = false; };
+  function antwort(w) {
+    if (gesperrt) return;
+    gesperrt = true;
+    const a = liste[i];
+    const r = w === a.w;
+    if (r) ok++; else falsch.push(`«${a.t}» ${a.w ? "stimmt" : "stimmt nicht"}. ${a.e}`);
+    stand.textContent = "✓ " + ok;
+    karte.classList.add(r ? "blink-ok" : "blink-nein");
+    setTimeout(() => { if (lauf !== spielLauf || beendet) return; i++; if (i >= liste.length) ende(); else zeige(); }, r ? 350 : 700);
+  }
+  function ende() {
+    if (beendet) return;
+    beendet = true;
+    timerStopp();
+    spielEnde(sp, { wert: ok, text: `${ok} von ${i} Aussagen richtig beurteilt`, besser: (n, a) => n > a },
+      fehlerListe("Das schaust du nochmals an", falsch));
+  }
+  zeige();
+  laufenderTimer = setInterval(() => {
+    rest--; zeitText.textContent = `⏱ ${Math.max(rest, 0)} s`; balken.style.width = Math.max(rest, 0) / d.zeit * 100 + "%";
+    if (rest <= 0) ende();
+  }, 1000);
+};
+
+/* Rechenstation und andere Aufgabenfolgen (Reihenfolge, Lückentext) */
+function folgeSpiel(sp, aufgaben, einheit) {
+  aufgabenFolge(aufgaben, {
+    zurueck: () => zurueckZeile("← Spiele", "spiele"),
+    kopf: (i, n) => `${sp.icon} ${sp.titel} · ${einheit} ${i + 1} von ${n}`,
+    ende: (punkte, n) => {
+      const p = halbPunkte(punkte);
+      spielEnde(sp, { wert: p / n, text: `${p} von ${n} ${einheit === "Aufgabe" ? "Aufgaben" : "Runden"} richtig`, besser: (a, b) => a > b });
+    }
+  });
+}
+SPIELE.rechnen = (sp) => folgeSpiel(sp, mischen(sp.daten.aufgaben).slice(0, sp.daten.runde || 6).map(a => ({ typ: "zahl", ...a })), "Aufgabe");
+SPIELE.reihenfolge = (sp) => folgeSpiel(sp, sp.daten.runden.map(a => ({ typ: "reihenfolge", ...a })), "Runde");
+SPIELE.luecke = (sp) => folgeSpiel(sp, mischen(sp.daten.texte).slice(0, sp.daten.runde || 4).map(a => ({ typ: "luecke", ...a })), "Runde");
+
+/* Escape-Rätsel: drei Räume, jede richtige Antwort liefert eine Ziffer des Codes */
+SPIELE.escape = (sp) => {
+  const raeume = sp.daten.raeume;
+  const start = Date.now();
+  let r = 0;
+  const uhr = el("span", { class: "uhr" }, "⏱ 0:00");
+  const zeit = () => { const s = Math.floor((Date.now() - start) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  laufenderTimer = setInterval(() => { uhr.textContent = "⏱ " + zeit(); }, 1000);
+  function raum() {
+    window.scrollTo(0, 0);
+    const rm = raeume[r];
+    const wahl = rm.fragen.map(() => null);
+    const ziffern = rm.fragen.map(f => f.typ === "zahl" ? null : mischen([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, f.antworten.length));
+    let versuche = 0;
+    const slots = rm.fragen.map(() => el("span", { class: "codeziffer" }, "?"));
+    const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Löse die Rätsel. Jede Antwort liefert eine Ziffer für das Schloss.");
+    const karten = rm.fragen.map((f, q) => {
+      let inhalt;
+      if (f.typ === "zahl") {
+        const inp = el("input", { type: "text", inputmode: "numeric", maxlength: "1", class: "zahlfeld", style: "width:5rem", "aria-label": "Ziffer" });
+        inp.addEventListener("input", () => { const z = zahlLesen(inp.value); wahl[q] = isNaN(z) ? null : z; slots[q].textContent = isNaN(z) ? "?" : String(z); });
+        inhalt = el("label", { class: "zahlzeile" }, "Ziffer:", inp);
+      } else {
+        const kn = [];
+        inhalt = el("div", { class: "antworten" }, mischen(f.antworten.map((_, i) => i)).map(i => {
+          const b = el("button", { type: "button", class: "antwort" }, el("span", { class: "ziffer" }, String(ziffern[q][i])), txt(f.antworten[i]));
+          b.addEventListener("click", () => { wahl[q] = i; kn.forEach(x => x.classList.toggle("gewaehlt", x === b)); slots[q].textContent = String(ziffern[q][i]); });
+          kn.push(b); return b;
+        }));
+      }
+      return el("div", { class: "karte aufgabe" }, el("strong", {}, `Rätsel ${q + 1}`), f.info ? el("div", { class: "infokasten" }, txt(f.info)) : null, el("h2", { class: "frage" }, txt(f.frage)), inhalt);
+    });
+    const oeffnen = el("button", { class: "primaer oeffnen", type: "button" }, "🔓 Schloss öffnen");
+    oeffnen.addEventListener("click", () => {
+      if (wahl.some(w => w === null)) { info.className = "rueckmeldung hinweis"; info.textContent = "Dir fehlen noch Ziffern."; return; }
+      const richtig = rm.fragen.map((f, q) => f.typ === "zahl" ? wahl[q] === f.loesung : wahl[q] === f.richtig);
+      const n = richtig.filter(Boolean).length;
+      if (n === rm.fragen.length) {
+        info.className = "rueckmeldung ok";
+        setze(info, el("strong", {}, "Klick! Das Schloss ist offen. "), el("ul", {}, rm.fragen.map(f => el("li", {}, txt(f.erklaerung || "")))));
+        oeffnen.classList.add("verborgen");
+        const w = el("button", { class: "primaer weiter", type: "button" }, r + 1 < raeume.length ? "Weiter in den nächsten Raum" : "Zum Ausgang");
+        w.addEventListener("click", () => { r++; if (r < raeume.length) raum(); else spielEnde(sp, { wert: Math.floor((Date.now() - start) / 1000), text: `🏃 Ausbruch geschafft in ${zeit()}`, besser: (a, b) => a < b }); });
+        info.after(w);
+      } else {
+        versuche++;
+        info.className = "rueckmeldung nein";
+        info.textContent = `Das Schloss bleibt zu. ${n} von ${rm.fragen.length} Ziffern stimmen.` + (versuche >= 2 ? " Die markierten Rätsel prüfst du nochmals." : "");
+        if (versuche >= 2) karten.forEach((k, q) => k.classList.toggle("pruefen", !richtig[q]));
+      }
+    });
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `${rm.icon} Raum ${r + 1} von ${raeume.length}: ${rm.titel}`), uhr),
+      el("div", { class: "karte akzent" }, el("p", {}, txt(rm.geschichte)), el("div", { class: "codefeld", "aria-label": "Code" }, slots)),
+      ...karten, info, el("div", { class: "zeile" }, oeffnen));
+  }
+  raum();
+};
+
+/* Duell gegen die Zeit: so viele Fragen wie möglich, Serienbonus */
+SPIELE.duell = (sp) => {
+  const d = sp.daten;
+  const pool = mischen(d.fragen);
+  let i = 0, punkte = 0, serie = 0, rest = d.zeit, richtigZ = 0, gesperrt = false, beendet = false;
+  const lauf = ++spielLauf;
+  const falsch = [];
+  const zeitText = el("span", {}, `⏱ ${rest} s`);
+  const stand = el("span", {}, "0 Punkte");
+  const balken = el("i", { style: "width:100%" });
+  const flaeche = el("div", { class: "karte" });
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "spielkopf" }, zeitText, stand), el("div", { class: "zeitbalken" }, balken), flaeche);
+  function zeige() {
+    gesperrt = false;
+    const a = pool[i];
+    const reihe = mischen(a.antworten.map((_, k) => k));
+    const kn = [];
+    const rm = el("div", { class: "rueckmeldung verborgen" });
+    setze(flaeche, 
+      a.schwer ? el("p", { class: "rekord" }, "⭐ Mut-Frage: doppelte Punkte") : null,
+      el("h2", { class: "frage" }, txt(a.frage)),
+      el("div", { class: "antworten" }, reihe.map(k => {
+        const b = el("button", { type: "button", class: "antwort" }, txt(a.antworten[k]));
+        b.addEventListener("click", () => {
+          if (gesperrt) return;
+          gesperrt = true;
+          const r = k === a.richtig;
+          kn.forEach(x => { x.b.disabled = true; if (x.k === a.richtig) x.b.classList.add("richtig"); else if (x.k === k) x.b.classList.add("falsch"); });
+          if (r) { serie++; richtigZ++; const p = (a.schwer ? 20 : 10) + (serie >= 3 ? 5 : 0); punkte += p; rm.className = "rueckmeldung ok"; rm.textContent = `+${p} Punkte` + (serie >= 3 ? ` (Serie ${serie})` : ""); }
+          else { serie = 0; falsch.push(`${a.frage} Richtig: ${a.antworten[a.richtig]}. ${a.erklaerung || ""}`); rm.className = "rueckmeldung nein"; setze(rm, "Noch nicht. ", txt(a.erklaerung || "")); }
+          stand.textContent = punkte + " Punkte";
+          setTimeout(() => { if (lauf !== spielLauf || beendet) return; i++; if (i >= pool.length || rest <= 0) ende(); else zeige(); }, r ? 500 : 1400);
+        });
+        kn.push({ b, k }); return b;
+      })), rm);
+  }
+  function ende() {
+    if (beendet) return;
+    beendet = true;
+    timerStopp();
+    spielEnde(sp, { wert: punkte, text: `${punkte} Punkte · ${richtigZ} von ${i} richtig`, besser: (n, a) => n > a }, fehlerListe("Das schaust du nochmals an", falsch));
+  }
+  zeige();
+  laufenderTimer = setInterval(() => {
+    rest--; zeitText.textContent = `⏱ ${Math.max(rest, 0)} s`; balken.style.width = Math.max(rest, 0) / d.zeit * 100 + "%";
+    if (rest <= 0 && !gesperrt) ende();
+  }, 1000);
+};
+
+/* Memory: Begriff und Erklärung aufdecken */
+SPIELE.memory = (sp) => {
+  const d = sp.daten;
+  const paare = mischen(d.paare).slice(0, d.anzahl || 6);
+  const karten = mischen(paare.flatMap((p, i) => [{ p: i, t: p[0] }, { p: i, t: p[1] }]));
+  let offen = [], zuege = 0, gefunden = 0, sperre = false;
+  const lauf = ++spielLauf;
+  const stand = el("span", {}, "Züge: 0");
+  const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Decke zwei Karten auf. Passen Begriff und Erklärung zusammen, bleiben sie offen.");
+  const gitter = el("div", { class: "memgitter" });
+  const kn = karten.map((k, idx) => {
+    const b = el("button", { type: "button", class: "memkarte zu", "aria-label": "verdeckte Karte" }, "?");
+    b.addEventListener("click", () => {
+      if (sperre || b.disabled || offen.includes(idx)) return;
+      b.className = "memkarte offen"; b.textContent = k.t;
+      offen.push(idx);
+      if (offen.length === 2) {
+        zuege++; stand.textContent = "Züge: " + zuege;
+        const [x, y] = offen;
+        if (karten[x].p === karten[y].p) {
+          [kn[x], kn[y]].forEach(c => { c.className = "memkarte gefunden"; c.disabled = true; });
+          gefunden++; offen = [];
+          info.className = "rueckmeldung ok"; info.textContent = `Paar gefunden: ${paare[karten[x].p][0]}`;
+          if (gefunden === paare.length) setTimeout(() => lauf === spielLauf && spielEnde(sp, { wert: zuege, text: `Alle ${paare.length} Paare in ${zuege} Zügen`, besser: (n, a) => n < a },
+            el("ul", {}, paare.map(p => el("li", {}, el("strong", {}, p[0] + ": "), p[1])))), 600);
+        } else {
+          sperre = true;
+          info.className = "rueckmeldung"; info.textContent = "Passt nicht. Merke dir die Karten.";
+          setTimeout(() => { if (lauf !== spielLauf) return; [kn[x], kn[y]].forEach(c => { c.className = "memkarte zu"; c.textContent = "?"; }); offen = []; sperre = false; }, 1200);
+        }
+      }
+    });
+    gitter.append(b);
+    return b;
+  });
+  setze(buehne, zurueckZeile("← Spiele", "spiele"), el("div", { class: "spielkopf" }, el("span", {}, `${paare.length} Paare`), stand), gitter, info);
+};
+
+/* Quizshow mit Punkteleiter und zwei Jokern; erreichte Punkte gehen nie verloren */
+SPIELE.quizshow = (sp) => {
+  const stufen = sp.daten.stufen;
+  const max = stufen.reduce((s, x) => s + x.punkte, 0);
+  let s = 0, punkte = 0, j5050 = true, jTipp = true, fehlversuch = false;
+  const benutzt = new Set();
+  function leiter() {
+    return el("div", { class: "leiter", "aria-label": "Punkteleiter" }, stufen.map((x, k) =>
+      el("span", { class: k === s ? "jetzt" : k < s ? "geschafft" : "" }, el("span", {}, `Stufe ${k + 1}`), el("span", {}, `${x.punkte}`))));
+  }
+  function zeige() {
+    window.scrollTo(0, 0);
+    const st = stufen[s];
+    let frei = st.fragen.filter(f => !benutzt.has(f));
+    if (!frei.length) frei = st.fragen;
+    const a = frei[Math.floor(Math.random() * frei.length)];
+    benutzt.add(a);
+    const reihe = mischen(a.antworten.map((_, k) => k));
+    const kn = [];
+    let gesperrt = false;
+    const rm = el("div", { class: "rueckmeldung verborgen" });
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, "Weiter");
+    const k5050 = el("button", { type: "button", class: "klein", disabled: !j5050 }, "50:50");
+    const kTipp = el("button", { type: "button", class: "klein", disabled: !jTipp }, "💡 Tipp");
+    k5050.addEventListener("click", () => {
+      if (!j5050 || gesperrt) return; j5050 = false; k5050.disabled = true;
+      mischen(kn.filter(x => x.k !== a.richtig)).slice(0, Math.max(0, kn.length - 2)).forEach(x => { x.b.disabled = true; x.b.style.visibility = "hidden"; });
+    });
+    kTipp.addEventListener("click", () => {
+      if (!jTipp || gesperrt) return; jTipp = false; kTipp.disabled = true;
+      rm.className = "rueckmeldung hinweis"; setze(rm, "💡 ", txt(a.tipp || "Zu dieser Frage gibt es keinen Tipp. Nimm den 50:50-Joker."));
+    });
+    const box = el("div", { class: "antworten" }, reihe.map(k => {
+      const b = el("button", { type: "button", class: "antwort" }, txt(a.antworten[k]));
+      b.addEventListener("click", () => {
+        if (gesperrt) return;
+        gesperrt = true;
+        kn.forEach(x => { x.b.disabled = true; if (x.k === a.richtig) x.b.classList.add("richtig"); else if (x.k === k) x.b.classList.add("falsch"); });
+        if (k === a.richtig) {
+          punkte += st.punkte; fehlversuch = false;
+          rm.className = "rueckmeldung ok"; setze(rm, el("strong", {}, `Richtig! +${st.punkte} Punkte. `), txt(a.erklaerung || ""));
+          weiter.textContent = s + 1 < stufen.length ? "Nächste Stufe" : "Zum Ergebnis";
+          weiter.onclick = () => { s++; if (s < stufen.length) zeige(); else ende(); };
+        } else if (!fehlversuch) {
+          fehlversuch = true;
+          rm.className = "rueckmeldung nein"; setze(rm, el("strong", {}, "Noch nicht. "), txt(a.erklaerung || ""), " Du bekommst eine zweite Frage auf dieser Stufe.");
+          weiter.textContent = "Zweite Chance";
+          weiter.onclick = zeige;
+        } else {
+          fehlversuch = false;
+          rm.className = "rueckmeldung nein"; setze(rm, el("strong", {}, "Noch nicht. "), txt(a.erklaerung || ""), " Es geht ohne Punkte eine Stufe weiter.");
+          weiter.textContent = s + 1 < stufen.length ? "Nächste Stufe" : "Zum Ergebnis";
+          weiter.onclick = () => { s++; if (s < stufen.length) zeige(); else ende(); };
+        }
+        weiter.classList.remove("verborgen");
+      });
+      kn.push({ b, k }); return b;
+    }));
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `Stufe ${s + 1} von ${stufen.length} · ${st.punkte} Punkte`), el("span", {}, `Konto: ${punkte}`)),
+      el("div", { class: "showgitter" },
+        el("div", { class: "karte" }, el("h2", { class: "frage" }, txt(a.frage)), box, el("div", { class: "zeile" }, k5050, kTipp), rm, el("div", { class: "zeile" }, weiter)),
+        leiter()));
+  }
+  function ende() { spielEnde(sp, { wert: punkte, text: `${punkte} von ${max} Punkten`, besser: (n, a) => n > a }); }
+  zeige();
+};
+
+/* ========================================================================
+   7. DATENPRÜFUNG UND START
+   ======================================================================== */
+function datenPruefen() {
+  const fehler = [];
+  const pr = (a, wo) => {
+    if (!ITEM[a.typ]) { fehler.push(wo + ": unbekannter Typ " + a.typ); return; }
+    if (a.typ === "mc" && !(a.richtig >= 0 && a.richtig < a.antworten.length)) fehler.push(wo + ": richtig ausserhalb");
+    if (a.typ === "multi" && a.richtig.some(i => i >= a.antworten.length)) fehler.push(wo + ": richtig ausserhalb");
+    if (a.typ === "zuordnung") a.zeilen.forEach(z => { if (!a.optionen.includes(z[1])) fehler.push(wo + ": Option fehlt: " + z[1]); });
+    if (a.typ === "luecke") {
+      const n = (a.text.match(/\{\{\d+\}\}/g) || []).length;
+      if (n !== a.loesungen.length) fehler.push(wo + ": Lücken " + n + " ≠ Lösungen " + a.loesungen.length);
+      a.loesungen.forEach(l => { const ls = Array.isArray(l) ? l : [l]; if (!ls.some(x => a.wortbank.includes(x))) fehler.push(wo + ": Lösung nicht in Wortbank: " + ls[0]); });
+    }
+    if (a.typ === "zahl" && typeof a.loesung !== "number") fehler.push(wo + ": loesung keine Zahl");
+  };
+  DATEN.stationen.forEach((s, i) => {
+    if (!DATEN.lernziele.some(z => z.id === s.lz)) fehler.push("Station " + (i + 1) + ": LZ unbekannt");
+    s.uebungen.forEach((a, k) => pr(a, `Station ${i + 1} Übung ${k + 1}`));
+  });
+  pruefAufgaben().forEach(a => { pr(a, "Prüfung " + a.nr); if (!DATEN.lernziele.some(z => z.id === a.lz)) fehler.push("Prüfung " + a.nr + ": LZ unbekannt"); });
+  const summe = pruefAufgaben().reduce((s, a) => s + a.punkte, 0);
+  if (Math.abs(summe - DATEN.lk.punkte) > 1e-9) fehler.push(`Prüfung: ${summe} Punkte statt ${DATEN.lk.punkte}`);
+  DATEN.spiele.forEach(sp => {
+    if (!SPIELE[sp.typ]) fehler.push("Spiel " + sp.id + ": Typ fehlt");
+    if (sp.typ === "rechnen") sp.daten.aufgaben.forEach((a, k) => pr({ typ: "zahl", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "luecke") sp.daten.texte.forEach((a, k) => pr({ typ: "luecke", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "duell") sp.daten.fragen.forEach((a, k) => pr({ typ: "mc", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "quizshow") sp.daten.stufen.forEach((st, k) => st.fragen.forEach((a, m) => pr({ typ: "mc", ...a }, `Spiel ${sp.id} Stufe ${k + 1}.${m + 1}`)));
+    if (sp.typ === "escape") sp.daten.raeume.forEach((rm, k) => rm.fragen.forEach((f, m) => {
+      if (f.typ === "zahl") { if (!(Number.isInteger(f.loesung) && f.loesung >= 0 && f.loesung <= 9)) fehler.push(`Escape ${k + 1}.${m + 1}: Ziffer 0-9 nötig`); }
+      else pr({ typ: "mc", ...f }, `Escape ${k + 1}.${m + 1}`);
+    }));
+  });
+  fehler.forEach(f => console.error("Datenfehler: " + f));
+  return fehler.length === 0;
+}
+
+document.title = DATEN.titel;
+$("#titel").textContent = DATEN.kurztitel || DATEN.titel;
+if (istReal) document.body.classList.add("real");
+$("#heim").addEventListener("click", () => {
+  if (Zustand.inPruefung) frage("Probeprüfung abbrechen? Deine Antworten gehen verloren.", () => gehe("start"), "Abbrechen", "Weiterarbeiten");
+  else gehe("start");
+});
+if (DATEN.wortspeicher && DATEN.wortspeicher.length) {
+  const wb = $("#wortBtn");
+  wb.classList.remove("verborgen");
+  wb.addEventListener("click", () => {
+    const hg = el("div", { class: "dialog-hg nicht-drucken" });
+    hg.addEventListener("click", e => { if (e.target === hg) hg.remove(); });
+    hg.append(el("div", { class: "dialog" }, el("h2", {}, "📖 Wortspeicher"),
+      el("ul", { class: "wortliste" }, DATEN.wortspeicher.map(([w, e]) => el("li", {}, el("strong", {}, w + ": "), e))),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => hg.remove() }, "Schliessen"))));
+    document.body.append(hg);
+  });
+}
+datenPruefen();
+gehe("start");
+
+</script>
+</body>
+</html>

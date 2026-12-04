@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 3 · Kochtag 27 · Real</title>
+<style>
+:root{
+  --bg:#f6f4f0; --karte:#ffffff; --text:#1d232b; --gedaempft:#58626e;
+  --akzent:#9a4a16; --akzent-hell:#c4692f; --akzent-zart:#fbeee4;
+  --rand:#d9d4cc; --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:10px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:160px;font-size:.95rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.18rem;margin:.3em 0 .5em;line-height:1.3}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+.karte.held{background:linear-gradient(135deg,var(--akzent-zart),#fff 70%);border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;border:1px solid var(--rand);
+  background:var(--karte);color:var(--text);cursor:pointer}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.klein{min-height:40px;padding:6px 12px;font-size:.9rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.menueknopf{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:16px;
+  border-radius:var(--radius);border:2px solid var(--akzent-zart);min-height:110px}
+.menueknopf .mi{font-size:2rem;line-height:1}
+.menueknopf strong{font-size:1.15rem;color:var(--akzent)}
+.menueknopf small{color:var(--gedaempft)}
+.lzliste{list-style:none;padding:0;margin:0}
+.lzliste li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rand)}
+.lzliste li:last-child{border-bottom:0}
+.lzicon{font-size:1.4rem;width:2rem;text-align:center;flex:none}
+.lztext{flex:1}
+.lzstatus{flex:none;font-weight:700;color:var(--richtig);min-width:3rem;text-align:right}
+.marke{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.marke.gL{background:#e6f0fa;color:#1f4e79}
+.marke.aL{background:#fbefd9;color:#8a5a00}
+.pfad{display:grid;gap:10px}
+.pfadknopf{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px}
+.pfadknopf.erledigt{border-color:var(--richtig);background:#f1f8f4}
+.pfadnr{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--akzent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.erledigt .pfadnr{background:var(--richtig)}
+.pfadicon{font-size:1.6rem;flex:none}
+.pfadtext{display:flex;flex-direction:column}
+.pfadtext small{color:var(--gedaempft)}
+.lzzitat{font-style:italic;color:var(--gedaempft)}
+.merk{margin:.2em 0 .4em;padding-left:1.2em}
+.merk li{margin:.25em 0}
+.beispiel{background:var(--akzent-zart);border-radius:10px;padding:10px 12px;margin-top:8px}
+.leiste{height:8px;background:var(--rand);border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+.frage{font-size:1.12rem}
+.bild{font-size:2.6rem;line-height:1.1;margin-bottom:4px}
+.infokasten{background:#f3f1ec;border:1px dashed #b9b1a5;border-radius:10px;padding:10px 12px;margin:8px 0}
+.infokasten p{margin:.2em 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{background:var(--akzent-zart)}
+.tabwrap{overflow-x:auto}
+.antworten{display:grid;gap:10px;margin:12px 0}
+.antworten.kurz{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.antwort{text-align:left;width:100%}
+.antwort.gewaehlt,.chip.gewaehlt{border-color:var(--akzent);background:var(--akzent-zart);font-weight:600}
+.antwort.richtig,.chip.soll.gewaehlt{background:#e6f4ec;border-color:var(--richtig);color:var(--richtig);font-weight:600}
+.antwort.falsch{background:#fbeceb;border-color:var(--falsch);color:var(--falsch)}
+.antwort.verpasst{border:2px dashed var(--richtig)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{min-height:44px;padding:6px 12px;border-radius:999px}
+.chip.soll{border:2px solid var(--richtig)}
+.zuord{display:grid;gap:10px;margin-top:8px}
+.zrow{border:1px solid var(--rand);border-radius:12px;padding:8px 10px}
+.zrow.richtig{border-color:var(--richtig);background:#f1f8f4}
+.zrow.falsch{border-color:var(--falsch);background:#fdf3f2}
+.zlinks{font-weight:600}
+.antwort,.chip,.reihetext,.zlinks,td{overflow-wrap:anywhere;hyphens:auto}
+.zloes{color:var(--richtig);font-size:.92rem}
+.legende{list-style:none;padding:0;margin:6px 0;background:#f3f1ec;border-radius:10px;padding:8px 12px}
+.legende li{margin:.2em 0}
+.zahlzeile{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zahlfeld{font:inherit;min-height:var(--tap);padding:8px 10px;border:2px solid var(--rand);border-radius:10px;width:11rem;background:#fff}
+.zahlfeld.richtig{border-color:var(--richtig);background:#e6f4ec}
+.zahlfeld.falsch{border-color:var(--falsch);background:#fbeceb}
+.einheit{font-weight:600}
+textarea{font:inherit;width:100%;min-height:90px;padding:10px;border:2px solid var(--rand);border-radius:10px;background:#fff}
+.musterbox{background:#eef5f0;border-left:4px solid var(--richtig);border-radius:10px;padding:10px 12px;margin-top:8px}
+.selbst{margin:.6em 0 .2em;font-weight:600}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reiheel{display:flex;align-items:center;gap:8px;border:1px solid var(--rand);border-radius:12px;padding:6px 8px;background:#fff}
+.reiheel.richtig{border-color:var(--richtig);background:#f1f8f4}
+.reiheel.falsch{border-color:var(--falsch);background:#fdf3f2}
+.reihetext{flex:1}
+.reihepfeile{display:flex;gap:6px;flex:none}
+.pfeil{min-width:48px;padding:6px}
+.lueckentext{line-height:2.4}
+.luecke{min-height:40px;min-width:5rem;padding:2px 10px;margin:0 3px;border:2px dashed var(--gedaempft);border-radius:8px;background:#fff;vertical-align:middle}
+.luecke.voll{border-style:solid;border-color:var(--akzent);font-weight:600}
+.luecke.aktiv{outline:3px solid var(--akzent-hell)}
+.luecke.richtig{border-color:var(--richtig);background:#e6f4ec;color:var(--richtig)}
+.luecke.falsch{border-color:var(--falsch);background:#fbeceb;color:var(--falsch)}
+.bank{border-top:1px solid var(--rand);padding-top:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c39}
+.rueckmeldung.teil{background:#fbf3df;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8e2a23}
+.rueckmeldung.hinweis{background:#fff7e0;color:#6b5414}
+.hilfe{margin:6px 0;background:#fff7e0;border-radius:10px;padding:6px 10px}
+.hilfe summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.teiltitel{margin-top:1em;color:var(--akzent)}
+.aufgkopf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--rand);padding-bottom:4px;margin-bottom:6px}
+.aufgabe.pruefen{outline:3px solid var(--halb)}
+.pruefkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--akzent-zart);padding:8px 12px;border-radius:10px;margin-bottom:8px}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700}
+.ergebnis-lz td:last-child{font-weight:700}
+.gut{color:var(--richtig)} .ueben{color:var(--falsch)}
+.gross{font-size:1.3rem;font-weight:700}
+.rekord{color:var(--gold);font-weight:700}
+/* Spiele */
+.spielkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-weight:700}
+.paargitter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paarspalte{display:grid;gap:8px;align-content:start;min-width:0}
+.paarkarte{display:flex;align-items:center;gap:8px;text-align:left;min-height:56px;font-size:.95rem;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.paarbild{font-size:1.7rem;flex:none}
+.paarkarte.gewaehlt{border-color:var(--akzent);background:var(--akzent-zart);font-weight:600}
+.paarkarte.gefunden{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.wackeln{animation:wackeln .4s;border-color:var(--falsch) !important}
+@keyframes wackeln{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.blitzkarte{font-size:1.25rem;font-weight:600;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center}
+.blitzknoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitzknoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.blitz-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.blitz-nein{background:#fbeceb;border-color:var(--falsch);color:#8e2a23}
+.blink-ok{box-shadow:0 0 0 4px var(--richtig) inset}
+.blink-nein{box-shadow:0 0 0 4px var(--falsch) inset}
+.zeitbalken{height:12px;background:var(--rand);border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.zeitbalken > i{display:block;height:100%;background:var(--akzent-hell);transition:width 1s linear}
+.codefeld{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.codeziffer{width:3rem;height:3.4rem;border:3px solid var(--akzent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;background:#fff}
+.ziffer{display:inline-block;min-width:1.8rem;text-align:center;font-weight:700;background:var(--akzent);color:#fff;border-radius:6px;margin-right:8px;padding:0 4px}
+.memgitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.memkarte{min-height:96px;font-size:.92rem;padding:8px}
+.memkarte.zu{background:var(--akzent);color:#fff;font-size:1.6rem;font-weight:700}
+.memkarte.offen{background:var(--akzent-zart);border-color:var(--akzent)}
+.memkarte.gefunden{background:#e6f4ec;border-color:var(--richtig);color:#145c39}
+.leiter{display:flex;flex-direction:column-reverse;gap:4px;margin:8px 0}
+.leiter span{padding:4px 10px;border-radius:8px;background:#f0ede7;font-size:.9rem;display:flex;justify-content:space-between}
+.leiter span.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter span.geschafft{background:#e6f4ec;color:#145c39}
+.showgitter{display:grid;grid-template-columns:1fr 170px;gap:12px}
+@media (max-width:600px){.showgitter{grid-template-columns:1fr}.paargitter{gap:6px}.paarkarte{font-size:.88rem}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.wortliste{list-style:none;padding:0;margin:0}
+.wortliste li{padding:6px 0;border-bottom:1px solid var(--rand)}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .nicht-drucken,.kopfleiste,.bank,.hilfe{display:none !important}
+  button{min-height:0;padding:2px 8px}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+
+</style>
+</head>
+<body>
+<div class="huelle">
+  <header class="kopfleiste nicht-drucken">
+    <button id="heim" class="klein" type="button">🏠 Start</button>
+    <span class="titel" id="titel"></span>
+    <button id="wortBtn" class="klein verborgen" type="button">📖 Wortspeicher</button>
+  </header>
+  <main id="buehne"></main>
+</div>
+
+<script>
+/* ========================================================================
+   1. INHALT: nur dieser Block wird angepasst, wenn die App ein neues Thema
+   bekommt. Die Logik darunter kennt keine konkreten Fragen.
+
+   Aufgabentypen (Stationen, Spiele mit Aufgabenfolge, «Prüfung üben»):
+     mc          {typ:"mc", frage, antworten:[…], richtig:Index ab 0, erklaerung, fest:true = nicht mischen}
+     wf          {typ:"wf", aussage, wahr:true/false, erklaerung}
+     multi       {typ:"multi", frage, antworten:[…], richtig:[Indizes], erklaerung}
+     zahl        {typ:"zahl", frage, loesung:Zahl, toleranz, einheit, vor, rechenweg, hilfe}
+     zuordnung   {typ:"zuordnung", frage, optionen:[…], zeilen:[["links","Option"],…], buchstaben:true}
+     reihenfolge {typ:"reihenfolge", frage, elemente:[in richtiger Reihenfolge]}
+     luecke      {typ:"luecke", frage, text:"… {{1}} … {{2}}", loesungen:[…], wortbank:[… mit 2-3 Extrawörtern]}
+     offen       {typ:"offen", frage, muster, kriterien:[…]}  (nur Selbsteinschätzung)
+   Zusätzlich bei jeder Aufgabe möglich: info (Text oder Liste), tabelle {kopf, zeilen}, bild (Emoji).
+   In «Prüfung üben» zusätzlich: nr, lz, afb, punkte.
+   **fett** im Text wird fett angezeigt.
+   ======================================================================== */
+const DATEN = {
+  appId: "wah3-j1-lk3-kt27-real",          // Speicherschlüssel: pro App eindeutig
+  niveau: "Real",
+  titel: "WAH · Lernkontrolle 3 · Kochtag 27 · Real",
+  kurztitel: "WAH · LK 3 · Kochtag 27 · Real",
+  untertitel: "Konsumentscheidungen und Ernährung: Übe für die Lernkontrolle 3. Geprüft wird der Stoff der Kochtage 15-26.",
+  lk: { punkte: 20, minuten: 25, hilfsmittel: "Taschenrechner" },
+
+  /* Lernziele der LK 3 (wie auf dem Lernziele-Blatt), wo = Übungsmaterial */
+  lernziele: [
+    { id: "LZ1", art: "gL", icon: "🥕", text: "Ich kann mit dem Saisonkalender bestimmen, ob ein Gemüse Saison hat, und die Saisonampel zuordnen.", wo: "AB 28 (Ordner KT16\\V3), Saisonkalender mit Saisonampel (KT01\\V3), Saison-Detektiv (Kochtag 20)" },
+    { id: "LZ2", art: "gL", icon: "🏷️", text: "Ich kann Labels ihrer Bedeutung zuordnen und eine Zutatenliste lesen.", wo: "AB 30 und AB 31 (Ordner KT17\\V3), Etiketten Guetzli (KT15\\V3); TT S. 12-13" },
+    { id: "LZ3", art: "gL", icon: "🍽️", text: "Ich kann den ausgewogenen Teller und die Lebensmittelpyramide beschreiben und Lebensmittel mit verstecktem Fett erkennen.", wo: "AB 32 und AB 33 (Ordner KT18\\V3), AB 35 (KT19\\V3), AB 38 (KT21\\V3), AB 39 Teil C (KT22\\V3); TT S. 16-17" },
+    { id: "LZ4", art: "gL", icon: "🧊", text: "Ich kann eine Nährwerttabelle lesen und den Zucker einer Portion in Würfelzucker umrechnen.", wo: "AB 31 (Ordner KT17\\V3), AB 34 (KT19\\V3); TT S. 22-23" },
+    { id: "LZ5", art: "gL", icon: "📅", text: "Ich kann mit dem Datum auf der Packung und mit den Sinnen entscheiden, ob ich ein Lebensmittel verwende, einfriere oder wegwerfe.", wo: "AB 42 Fallkarten (Ordner KT24\\V3); TT S. 12-13" },
+    { id: "LZ6", art: "gL", icon: "💰", text: "Ich kann Preise pro kg vergleichen und ausrechnen, was ein Menü pro Person kostet.", wo: "AB 37 (Ordner KT20\\V3), AB 38b (KT21\\V3), Kostenrechnung Trendmenü (KT25\\V3)" },
+    { id: "LZ7", art: "gL", icon: "🛒", text: "Ich kann erklären, wie ein Laden mich zum Kaufen bringen will, und begründen, ob ein Beitrag bezahlte Werbung ist.", wo: "AB 36 (Ordner KT20\\V3), AB 45 (KT25\\V3)" },
+    { id: "LZ8", art: "aL", icon: "🫘", text: "Ich kann vegetarische Proteinquellen nach Preis, Umweltwirkung und Proteingehalt vergleichen und meine Wahl mit zwei Kriterien begründen.", wo: "AB 40 (Ordner KT23\\V3)" }
+  ],
+
+  /* Wortspeicher: [Wort, Erklärung] */
+  wortspeicher: [
+    ["Saison", "Zeit, in der ein Gemüse oder eine Frucht in der Schweiz wächst"],
+    ["frisch geerntet", "wächst jetzt bei uns und wird geerntet"],
+    ["vom Lager", "im Herbst geerntet und kühl gelagert, z.B. Rüebli, Kartoffeln"],
+    ["Saisonampel", "grün = Schweiz frisch oder Lager · gelb = Europa mit Lastwagen oder Schiff · rot = Flugzeug"],
+    ["Label", "Zeichen auf der Packung: Das Produkt erfüllt bestimmte Regeln"],
+    ["Zutatenliste", "Liste aller Zutaten, die grösste Menge zuerst"],
+    ["Allergen", "Stoff, der eine Allergie auslösen kann; in der Zutatenliste hervorgehoben"],
+    ["ausgewogener Teller", "Hauptmahlzeit: 2/5 Gemüse und Früchte, 2/5 stärkereich, 1/5 proteinreich"],
+    ["Lebensmittelpyramide", "zeigt Mengen für den ganzen Tag: unten viel, oben wenig"],
+    ["verstecktes Fett", "Fett, das man nicht sieht, z.B. in Gipfeli, Chips, Wurst"],
+    ["Nährwerttabelle", "Tabelle auf der Packung mit Energie, Fett, Zucker usw."],
+    ["davon Zucker", "Zeile in der Nährwerttabelle, in der du den Zucker abliest"],
+    ["Würfelzucker", "ein Würfel wiegt etwa 3 g"],
+    ["MHD", "«mindestens haltbar bis»: Qualität garantiert, danach prüfen"],
+    ["Verbrauchsdatum", "«zu verbrauchen bis»: danach nicht mehr essen"],
+    ["Preis pro kg", "Grundpreis: Preis : Gramm × 1000"],
+    ["Augenhöhe", "Regalplatz für teure Marken"],
+    ["Quengelware", "Süssigkeiten an der Kasse für Spontankäufe"],
+    ["Werbung", "Eine Marke bezahlt oder schenkt etwas für den Beitrag"],
+    ["Empfehlung", "ein Tipp ohne Gegenleistung"],
+    ["Protein", "Baustoff für Muskeln, Organe und Abwehr"],
+    ["Hülsenfrüchte", "Kichererbsen, Linsen, Bohnen"],
+    ["CO2", "Treibhausgas; zeigt die Klimawirkung eines Lebensmittels"]
+  ],
+
+  /* Lernpfad: eine Station pro Lernziel */
+  stationen: [
+    {
+      lz: "LZ1", icon: "🥕", titel: "Saison und Saisonampel",
+      erklaerung: [
+        "Der **Saisonkalender** zeigt, wann Gemüse und Früchte in der Schweiz wachsen.",
+        "**frisch geerntet**: wächst jetzt bei uns, z.B. im Winter Rosenkohl, Lauch, Nüsslisalat, Chicorée.",
+        "**vom Lager**: im Herbst geerntet und kühl gelagert, z.B. Rüebli, Randen, Kartoffeln, Kabis, Zwiebeln.",
+        "**keine Saison**: wächst jetzt bei uns nur im beheizten Gewächshaus oder kommt von weit her, z.B. Tomaten im Winter.",
+        "**Saisonampel**: 🟢 grün = Schweiz frisch oder vom Lager · 🟡 gelb = aus Europa mit Lastwagen oder Schiff in der Saison dort (auch Bananen per Schiff) · 🔴 rot = mit dem Flugzeug oder weit ausserhalb der Saison."
+      ],
+      beispiel: "Im Januar kommen Kartoffeln aus dem Schweizer Lager: Saisonampel grün.",
+      uebungen: [
+        { typ: "mc", bild: "🥬", frage: "Es ist Januar. Wie kommt **Lauch** aus der Schweiz in den Laden?", antworten: ["frisch geerntet", "vom Lager", "keine Saison"], richtig: 0, fest: true, erklaerung: "Lauch wird auch im Winter frisch geerntet." },
+        { typ: "mc", bild: "🧅", frage: "Es ist Januar. **Zwiebeln** aus der Schweiz: frisch geerntet, vom Lager oder keine Saison?", antworten: ["frisch geerntet", "vom Lager", "keine Saison"], richtig: 1, fest: true, erklaerung: "Zwiebeln werden im Herbst geerntet und kühl gelagert." },
+        { typ: "mc", bild: "🫑", frage: "Es ist Januar. **Peperoni** im Laden: frisch geerntet, vom Lager oder keine Saison?", antworten: ["frisch geerntet", "vom Lager", "keine Saison"], richtig: 2, fest: true, erklaerung: "Peperoni wachsen im Winter nicht bei uns. Sie kommen z.B. aus Spanien." },
+        { typ: "zuordnung", frage: "Welche Farbe hat die Saisonampel?", optionen: ["grün", "gelb", "rot"], zeilen: [
+          ["🍓 Erdbeeren aus Südafrika, mit dem Flugzeug (Dezember)", "rot"],
+          ["🍌 Bananen, mit dem Schiff", "gelb"],
+          ["🥔 Kartoffeln vom Schweizer Lager (Februar)", "grün"],
+          ["🍊 Clementinen aus Italien, mit dem Lastwagen (Winter)", "gelb"]],
+          erklaerung: "Flugzeug = rot. Europa mit Lastwagen oder Schiff in der Saison dort = gelb, Bananen per Schiff ebenfalls gelb. Schweiz frisch oder Lager = grün." },
+        { typ: "wf", aussage: "Saisonware ist oft günstiger, weil die Ernte gross und der Transportweg kurz ist.", wahr: true, erklaerung: "Grosse Ernte, grosses Angebot und kurze Wege machen Saisonware oft günstiger (AB 28)." }
+      ]
+    },
+    {
+      lz: "LZ2", icon: "🏷️", titel: "Labels und Zutatenliste",
+      erklaerung: [
+        "**Labels** zeigen, dass ein Produkt bestimmte Regeln erfüllt. Glaubwürdig ist ein Label, wenn eine **unabhängige Stelle** kontrolliert.",
+        "Bio: **Knospe** (Bio aus der Schweiz), **Demeter** (biologisch-dynamisch), **EU-Bio** (Bio nach EU-Regeln).",
+        "Fairer Handel: **Fairtrade Max Havelaar** (Mindestpreis und Prämie). Fisch: **MSC** (Wildfisch, nicht überfischt), **ASC** (verantwortungsvolle Zucht).",
+        "Tierwohl und Umwelt: **KAGfreiland** (viel Auslauf), **IP-Suisse** (weniger Pflanzenschutzmittel, nicht bio). Herkunft: **Suisse Garantie**, Regionalmarken.",
+        "**Zutatenliste**: Die Zutat mit der grössten Menge steht zuerst. **Allergene** sind hervorgehoben, z.B. fett."
+      ],
+      beispiel: "Zutaten: Haferflocken, Zucker, **Mandeln**, Rapsöl. Am meisten drin: Haferflocken. Allergen: Mandeln (fett).",
+      uebungen: [
+        { typ: "zuordnung", frage: "Welches Label passt zur Bedeutung?", optionen: ["MSC", "ASC", "KAGfreiland", "EU-Bio", "Suisse Garantie"], zeilen: [
+          ["Fisch aus verantwortungsvoller Zucht", "ASC"],
+          ["Nutztiere haben viel Auslauf und Weide", "KAGfreiland"],
+          ["Bio nach den Regeln der EU", "EU-Bio"],
+          ["Rohstoffe aus der Schweiz, hier verarbeitet", "Suisse Garantie"]],
+          erklaerung: "MSC bleibt übrig: Es steht für Wildfisch aus nachhaltiger Fischerei." },
+        { typ: "mc", bild: "🍌", frage: "Du kaufst Bananen. Welches Label zeigt **fairen Handel**?", antworten: ["Fairtrade Max Havelaar", "MSC", "IP-Suisse", "KAGfreiland"], richtig: 0, erklaerung: "Fairtrade: Die Bauernfamilien erhalten einen Mindestpreis und eine Prämie für Projekte." },
+        { typ: "mc", frage: "Auf einer Packung steht «Naturnah produziert» mit einem grünen Blatt. Eine Kontrollstelle ist nicht genannt. Was stimmt?", antworten: ["Das ist kein glaubwürdiges Label: Es fehlen Regeln und eine unabhängige Kontrolle.", "Das ist ein Bio-Label wie die Knospe.", "Das ist ein Label für Fisch.", "Das Blatt zeigt fairen Handel."], richtig: 0, erklaerung: "«Naturnah» ist ein vages Werbewort. Das grüne Blatt soll nur umweltfreundlich wirken." },
+        { typ: "mc", info: "Fruchtsalat-Becher. Zutaten: Äpfel, Bananen, Orangen, Joghurt (**Milch**), Honig, Zitronensaft.", frage: "Welche Zutat ist am meisten drin?", antworten: ["Äpfel", "Honig", "Joghurt", "Zitronensaft"], richtig: 0, erklaerung: "Die Zutaten stehen nach Menge geordnet: die grösste Menge zuerst." },
+        { typ: "mc", info: "Fruchtsalat-Becher. Zutaten: Äpfel, Bananen, Orangen, Joghurt (**Milch**), Honig, Zitronensaft.", frage: "Welches Allergen erkennst du, und woran?", antworten: ["Milch: Sie ist fett gedruckt.", "Äpfel: Sie stehen zuerst.", "Honig: Er ist süss.", "Zitronensaft: Er steht am Schluss."], richtig: 0, erklaerung: "Allergene werden in der Zutatenliste hervorgehoben, z.B. fett." }
+      ]
+    },
+    {
+      lz: "LZ3", icon: "🍽️", titel: "Teller, Pyramide und verstecktes Fett",
+      erklaerung: [
+        "**Ausgewogener Teller** (Hauptmahlzeit): 🥦 grüne Gruppe Gemüse und Früchte **2/5** · 🍝 braune Gruppe stärkereiche Lebensmittel **2/5** · 🍗 rote Gruppe proteinreiche Lebensmittel **1/5** · dazu ein Getränk, am besten Wasser.",
+        "**Lebensmittelpyramide** (ganzer Tag): Was unten steht, brauchst du viel, was oben steht, wenig.",
+        "Getreideprodukte und Kartoffeln: **3 Portionen** pro Tag, am besten **Vollkorn**. Milchprodukte: **2-3 Portionen** pro Tag (z.B. 2 dl Milch oder 30 g Hartkäse). Milch zählt zur roten Gruppe, nicht zum Getränk.",
+        "**Sichtbares Fett**: Butter, Öl, Rahm. **Verstecktes Fett**: in Gipfeli, Blätterteig, Chips, Pommes frites, Wurst, Käse, Nüssen, Schokolade.",
+        "Wertvoll sind Rapsöl, Nüsse und Fisch. Die Pyramide empfiehlt täglich etwa 2 Esslöffel Pflanzenöl."
+      ],
+      uebungen: [
+        { typ: "luecke", frage: "Ergänze den ausgewogenen Teller.", text: "Gemüse und Früchte nehmen etwa {{1}} ein, stärkereiche Lebensmittel etwa {{2}} und proteinreiche Lebensmittel etwa {{3}}.", loesungen: ["2/5", "2/5", "1/5"], wortbank: ["2/5", "1/5", "die Hälfte", "4/5"], erklaerung: "2/5 grün, 2/5 braun, 1/5 rot (TT S. 16/17)." },
+        { typ: "zuordnung", frage: "In welche Gruppe des Tellers gehört das Lebensmittel?", optionen: ["grüne Gruppe", "braune Gruppe", "rote Gruppe"], zeilen: [
+          ["🍚 Reis", "braune Gruppe"], ["🥦 Broccoli", "grüne Gruppe"], ["🥚 Ei", "rote Gruppe"], ["🥔 Kartoffeln", "braune Gruppe"], ["🥛 Joghurt", "rote Gruppe"]],
+          erklaerung: "Reis und Kartoffeln liefern vor allem Stärke. Ei und Joghurt liefern Protein." },
+        { typ: "mc", frage: "Wie viele Portionen **Milchprodukte** empfiehlt die Lebensmittelpyramide pro Tag?", antworten: ["2-3", "keine", "1", "6"], richtig: 0, erklaerung: "2-3 Portionen, z.B. 2 dl Milch, 150-200 g Joghurt oder 30 g Hartkäse. Rahm und Butter zählen nicht dazu." },
+        { typ: "mc", frage: "Wie viele Portionen **Getreideprodukte und Kartoffeln** empfiehlt die Pyramide, und was ist am besten?", antworten: ["3 Portionen, am besten Vollkorn", "1 Portion, am besten Weissmehl", "6 Portionen, am besten Weissbrot", "3 Portionen, am besten Gipfeli"], richtig: 0, erklaerung: "Vollkorn liefert Nahrungsfasern: Sie sättigen lange und helfen der Verdauung." },
+        { typ: "multi", frage: "In welchen Lebensmitteln steckt **verstecktes Fett**?", antworten: ["Blätterteigstangen", "Wurst", "Baumnüsse", "Rapsöl", "Apfel", "Rahm"], richtig: [0, 1, 2], erklaerung: "Rapsöl und Rahm sind sichtbares Fett, ein Apfel hat kaum Fett." },
+        { typ: "wf", aussage: "Rapsöl hat pro Portion viel Fett. Darum ist Rapsöl ungesund.", wahr: false, erklaerung: "Die Pyramide empfiehlt täglich etwa 2 Esslöffel Öl. Rapsöl liefert wertvolle Fettsäuren (AB 35)." }
+      ]
+    },
+    {
+      lz: "LZ4", icon: "🧊", titel: "Nährwerttabelle und Würfelzucker",
+      erklaerung: [
+        "In der **Nährwerttabelle** liest du den Zucker in der Zeile **«davon Zucker»** ab, meist pro 100 g oder pro 100 ml.",
+        "Zucker in der ganzen Packung: **Zucker pro 100 g × Menge : 100**.",
+        "Würfelzucker: **Zucker : 3** (ein Würfel wiegt etwa 3 g).",
+        "Getränke machen kaum satt. Darum trinkt man schnell viel Zucker. Gegen Durst: Hahnenwasser."
+      ],
+      beispiel: "Cola: 10 g Zucker pro 100 ml. Glas 200 ml: 10 × 200 : 100 = 20 g. 20 : 3 = rund 7 Würfel.",
+      uebungen: [
+        { typ: "mc", frage: "Wie viel Zucker hat der Fruchtdrink pro 100 ml?", tabelle: { kopf: ["pro 100 ml", "Fruchtdrink (erfunden)"], zeilen: [["Energie", "180 kJ (43 kcal)"], ["Fett", "0 g"], ["Kohlenhydrate", "10.4 g"], ["davon Zucker", "9.8 g"], ["Eiweiss", "0.2 g"], ["Salz", "0 g"]] }, antworten: ["9.8 g", "10.4 g", "43 g", "0.2 g"], richtig: 0, erklaerung: "Den Zucker liest du in der Zeile «davon Zucker» ab, nicht bei den Kohlenhydraten." },
+        { typ: "zahl", frage: "Der Fruchtdrink hat 9.8 g Zucker pro 100 ml. Die Flasche hat 330 ml. Wie viel Zucker steckt in der Flasche?", loesung: 32.34, toleranz: 0.4, einheit: "g", hilfe: "Zucker pro 100 ml × Menge : 100", rechenweg: "9.8 × 330 : 100 = 32.3 g" },
+        { typ: "zahl", frage: "Wie viele Würfelzucker zu 3 g sind 32.3 g Zucker? Runde auf ganze Würfel.", loesung: 11, toleranz: 0.25, einheit: "Würfel", hilfe: "Zucker : 3", rechenweg: "32.3 : 3 = 10.8, also rund 11 Würfel" },
+        { typ: "zahl", frage: "Schoko-Pudding: 16 g Zucker pro 100 g. Der Becher wiegt 125 g. Wie viel Zucker steckt im Becher?", loesung: 20, toleranz: 0.05, einheit: "g", hilfe: "Zucker pro 100 g × Menge : 100", rechenweg: "16 × 125 : 100 = 20 g" },
+        { typ: "zahl", frage: "Wie viele Würfelzucker zu 3 g sind 20 g Zucker? Runde auf ganze Würfel.", loesung: 7, toleranz: 0.35, einheit: "Würfel", hilfe: "Zucker : 3", rechenweg: "20 : 3 = 6.7, also rund 7 Würfel" },
+        { typ: "mc", bild: "🚰", frage: "Welches Getränk empfiehlst du gegen Durst?", antworten: ["Hahnenwasser: kein Zucker und fast gratis", "Eistee aus dem Laden", "Cola", "Energydrink"], richtig: 0, erklaerung: "Hahnenwasser hat 0 g Zucker und ist fast gratis (AB 34)." }
+      ]
+    },
+    {
+      lz: "LZ5", icon: "📅", titel: "Datum und Sinne: verwenden, einfrieren oder wegwerfen?",
+      erklaerung: [
+        "**«Mindestens haltbar bis» (MHD)**: Bis zu diesem Datum ist die Qualität garantiert. Danach ist das Lebensmittel oft noch gut: prüfe mit Augen, Nase und Zunge.",
+        "**«Zu verbrauchen bis» (Verbrauchsdatum)**: auf leicht verderblichen Lebensmitteln wie Hackfleisch oder frischem Fisch. Nach dem Datum isst du sie nicht mehr. Bis zum Datum kannst du sie noch **einfrieren**.",
+        "Immer wegwerfen: **Schimmel**, **gewölbter Deckel**, saurer oder fauliger Geruch, auch wenn das Datum noch nicht erreicht ist.",
+        "So prüfst du: 1. Packung · 2. Aussehen · 3. Geruch · 4. eine kleine Menge probieren.",
+        "Entscheide: **A** prüfen und verwenden · **B** heute verwenden oder einfrieren · **C** wegwerfen."
+      ],
+      uebungen: [
+        { typ: "mc", bild: "🥛", frage: "**UHT-Milch**: «mindestens haltbar bis» vor 1 Woche, ungeöffnet. Was tust du?", antworten: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], richtig: 0, fest: true, erklaerung: "MHD überschritten, aber die Packung ist zu: prüfen und verwenden." },
+        { typ: "mc", bild: "🍗", frage: "**Pouletschenkel**: «zu verbrauchen bis» gestern. Sie riechen normal. Was tust du?", antworten: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], richtig: 2, fest: true, erklaerung: "Das Verbrauchsdatum ist überschritten: nicht mehr essen, auch wenn es normal riecht." },
+        { typ: "mc", bild: "🥩", frage: "**Rindsgeschnetzeltes**: «zu verbrauchen bis» heute. Ihr kocht erst übermorgen. Was tust du?", antworten: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], richtig: 1, fest: true, erklaerung: "Bis zum Verbrauchsdatum darfst du einfrieren: heute noch einfrieren." },
+        { typ: "mc", bild: "🦠", frage: "**Quark**: «mindestens haltbar bis» übermorgen. Oben ist ein grüner Schimmelfleck. Was tust du?", antworten: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], richtig: 2, fest: true, erklaerung: "Schimmel: wegwerfen. Das Datum spielt keine Rolle." },
+        { typ: "mc", bild: "🍞", frage: "**Brot vom Vortag**: kein Datum, hart, kein Schimmel. Was tust du?", antworten: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], richtig: 0, fest: true, erklaerung: "Hartes Brot ohne Schimmel verwerten, z.B. Fotzelschnitten oder Croûtons." },
+        { typ: "wf", aussage: "Nach dem MHD muss man ein Lebensmittel sofort wegwerfen.", wahr: false, erklaerung: "Nach dem MHD ist es oft noch gut. Prüfe mit Augen, Nase und Zunge." }
+      ]
+    },
+    {
+      lz: "LZ6", icon: "💰", titel: "Preis pro kg und Menü pro Person",
+      erklaerung: [
+        "Packungen sind verschieden gross. Darum vergleichst du den **Preis pro kg** (Grundpreis).",
+        "**Preis : Gramm × 1000 = Preis pro kg**.",
+        "Kosten für die gebrauchte Menge: **Preis der Packung : Menge der Packung × gebrauchte Menge**.",
+        "Kosten pro Person: **Kosten des Menüs : Anzahl Personen**."
+      ],
+      beispiel: "Teigwaren: 500 g kosten CHF 2.95. 2.95 : 500 × 1000 = CHF 5.90 pro kg.",
+      uebungen: [
+        { typ: "zahl", frage: "Markenreis: 750 g kosten CHF 4.20. Wie hoch ist der Preis pro kg?", loesung: 5.6, einheit: "CHF pro kg", hilfe: "Preis : Gramm × 1000", rechenweg: "4.20 : 750 × 1000 = CHF 5.60" },
+        { typ: "mc", frage: "Reis, Eigenmarke: 1 kg kostet CHF 2.40. Markenreis: CHF 5.60 pro kg. Welcher Reis ist pro kg günstiger?", antworten: ["die Eigenmarke", "der Markenreis", "beide gleich"], richtig: 0, erklaerung: "CHF 2.40 ist weniger als CHF 5.60 pro kg." },
+        { typ: "zahl", frage: "Haferflocken: 500 g kosten CHF 1.85. Wie hoch ist der Preis pro kg?", loesung: 3.7, einheit: "CHF pro kg", hilfe: "Preis : Gramm × 1000", rechenweg: "1.85 : 500 × 1000 = CHF 3.70" },
+        { typ: "zahl", frage: "Mozzarella: 150 g kosten CHF 1.80. Ihr braucht 100 g. Was kosten 100 g?", loesung: 1.2, einheit: "CHF", hilfe: "Preis der Packung : Menge der Packung × gebrauchte Menge", rechenweg: "1.80 : 150 × 100 = CHF 1.20" },
+        { typ: "zahl", frage: "Ein Menü für 4 Personen kostet zusammen CHF 21.80. Was kostet es pro Person?", loesung: 5.45, einheit: "CHF", hilfe: "Kosten : Anzahl Personen", rechenweg: "21.80 : 4 = CHF 5.45" }
+      ]
+    },
+    {
+      lz: "LZ7", icon: "🛒", titel: "Verkaufstricks und Werbung",
+      erklaerung: [
+        "**Eingang**: Früchte, Blumen und Backduft machen Appetit und gute Laune. Wer sich wohlfühlt, kauft mehr.",
+        "**Augenhöhe**: teure Marken. Was man ohne Bücken sieht, kauft man öfter. **Unten**: Grosspackungen und Eigenmarken, pro kg oft günstiger.",
+        "**Milch, Brot, Eier** stehen weit hinten: Auf dem Weg siehst du viele andere Angebote.",
+        "**Kasse**: Süssigkeiten und Kaugummi. Beim Warten greift man spontan zu, besonders Kinder (Quengelware).",
+        "**Werbung**: Eine Marke bezahlt oder schenkt etwas. Signale: «Bezahlte Partnerschaft», #werbung, #ad, Rabattcode, «Link in Bio», Marke gross im Bild, «Danke für das Paket». **Empfehlung**: ein Tipp ohne Gegenleistung."
+      ],
+      uebungen: [
+        { typ: "mc", bild: "🍎", frage: "Beim Eingang liegen Früchte, und es riecht nach Brot. Warum macht der Laden das?", antworten: ["Das macht Appetit und gute Laune. So kauft man mehr.", "Früchte sind dort am billigsten.", "Das ist so vorgeschrieben.", "Damit die Früchte schneller reif werden."], richtig: 0, erklaerung: "Farben und Düfte wirken frisch und machen Appetit (AB 36)." },
+        { typ: "mc", frage: "Auf Augenhöhe steht ein Markenjoghurt, ganz unten das Joghurt der Eigenmarke. Welches ist pro kg meist günstiger?", antworten: ["das Joghurt der Eigenmarke unten", "das Markenjoghurt auf Augenhöhe"], richtig: 0, erklaerung: "Auf Augenhöhe steht, was der Laden besonders verkaufen will, meist pro kg teurer." },
+        { typ: "mc", frage: "Teigwaren sind in der Aktion «3 für 2». Wann lohnt sich das?", antworten: ["nur wenn du die drei Packungen wirklich brauchst", "immer", "nie", "nur, wenn die Packung bunt ist"], richtig: 0, erklaerung: "Sonst kaufst du zu viel. Vergleiche auch den Preis pro kg mit der Eigenmarke." },
+        { typ: "zuordnung", frage: "Werbung oder Empfehlung? (alle Posts sind erfunden)", optionen: ["Werbung", "Empfehlung"], zeilen: [
+          ["Über dem Video steht «Bezahlte Partnerschaft mit Knusperhof».", "Werbung"],
+          ["Jemand zeigt das Rezept der Grossmutter, ohne Marke und ohne Code.", "Empfehlung"],
+          ["Text: «Mit dem Code SPAR15 gibt es 15 % Rabatt. Link in Bio.»", "Werbung"],
+          ["Text: «Danke an Frischpaket für das Gratis-Paket!»", "Werbung"]],
+          erklaerung: "Bezahlung, Rabattcode oder Gratisprodukt = Werbung. Ein Tipp ohne Gegenleistung = Empfehlung." },
+        { typ: "multi", frage: "Ein Post hat keinen Hinweis «Werbung». Welche zwei Signale zeigen trotzdem, dass es Werbung ist?", antworten: ["ein Rabattcode im Text", "die Marke gross im Bild", "das Essen sieht lecker aus", "der Post hat ein Foto"], richtig: [0, 1], erklaerung: "Rabattcode und Marke im Fokus sind Signale für Werbung (AB 45)." }
+      ]
+    },
+    {
+      lz: "LZ8", icon: "🫘", titel: "Proteinquellen vergleichen",
+      erklaerung: [
+        "**Proteine** sind Baustoffe für Muskeln, Organe und die Abwehr.",
+        "Vegetarische Proteinquellen: Eier, Käse, **Hülsenfrüchte** (Kichererbsen, Linsen, Bohnen) und **Tofu**.",
+        "Vergleiche nach **Proteingehalt** (g pro 100 g), **Preis** (CHF pro kg) und **Klimawirkung** (kg CO2 pro kg).",
+        "Begründe deine Wahl mit **zwei Werten** aus der Tabelle, z.B. «Kichererbsen, weil sie nur CHF 4.40 pro kg kosten und weil sie nur 1.8 kg CO2 pro kg verursachen.»",
+        "**Hülsenfrüchte und Getreide** sind ein gutes Team: Zusammen kann der Körper mehr Protein verwerten, z.B. Curry mit Reis, Linsensuppe mit Brot."
+      ],
+      uebungen: [
+        { typ: "mc", frage: "Welche Proteinquelle hat pro 100 g am meisten Protein?", tabelle: { kopf: ["Proteinquelle", "Protein pro 100 g", "Preis pro kg", "CO2 pro kg"], zeilen: [["Käse (Emmentaler)", "28.4 g", "CHF 18.00", "23.9 kg"], ["Tofu nature", "14.7 g", "CHF 13.00", "3.2 kg"], ["Eier", "12.6 g", "CHF 11.50", "4.7 kg"], ["Kichererbsen (getrocknet)", "18.6 g", "CHF 4.40", "1.8 kg"]] }, antworten: ["Käse (Emmentaler)", "Tofu nature", "Eier", "Kichererbsen"], richtig: 0, erklaerung: "Käse: 28.4 g Protein pro 100 g. Beispielpreise; Werte aus AB 40." },
+        { typ: "mc", frage: "Welche Proteinquelle verursacht pro kg am wenigsten CO2?", tabelle: { kopf: ["Proteinquelle", "CO2 pro kg"], zeilen: [["Lachs (Zucht)", "13.6 kg"], ["Käse (Emmentaler)", "23.9 kg"], ["Pouletbrust", "9.9 kg"], ["Kichererbsen (getrocknet)", "1.8 kg"]] }, antworten: ["Kichererbsen", "Käse", "Lachs", "Pouletbrust"], richtig: 0, erklaerung: "Kichererbsen: nur 1.8 kg CO2 pro kg." },
+        { typ: "mc", frage: "Ihr wollt ein vegetarisches Gericht, das das Klima wenig belastet. Welche Begründung für **Tofu** passt?", antworten: ["Tofu verursacht nur 3.2 kg CO2 pro kg, viel weniger als Käse (23.9 kg).", "Tofu hat am meisten Protein pro 100 g.", "Tofu ist am teuersten.", "Tofu verursacht 33 kg CO2 pro kg."], richtig: 0, erklaerung: "Eine gute Begründung nennt einen Wert aus der Tabelle und vergleicht." },
+        { typ: "multi", frage: "In welchen Gerichten sind **Hülsenfrüchte und Getreide** zusammen?", antworten: ["Linsensuppe mit Brot", "Hummus mit Crackern", "Kartoffelstock mit Poulet", "Spiegelei mit Speck"], richtig: [0, 1], erklaerung: "Linsen und Kichererbsen (Hummus) sind Hülsenfrüchte, Brot und Cracker Getreide. Kartoffeln sind kein Getreide." },
+        { typ: "wf", aussage: "Hülsenfrüchte und Getreide zusammen liefern dem Körper mehr verwertbares Protein.", wahr: true, erklaerung: "Darum essen wir Curry mit Reis und Hummus mit Crackern (AB 40)." }
+      ]
+    }
+  ],
+
+  /* Spiele */
+  spiele: [
+    {
+      id: "paare", typ: "paare", icon: "🧩", titel: "Bild-/Begriff-Paare", kurz: "Bild und Bedeutung verbinden",
+      regel: "Tippe links auf ein Bild und dann rechts auf die passende Bedeutung. Es gibt vier Runden: Labels, Teller, Laden und Datum. Versuche, möglichst wenige Fehlversuche zu machen.",
+      daten: { runden: [
+        { titel: "Labels", anzahl: 6, paare: [
+          ["🌱", "Knospe", "Bio aus der Schweiz: Der ganze Hof arbeitet biologisch.", "Knospe = Bio Suisse."],
+          ["🐟", "MSC", "Wildfisch aus nachhaltiger Fischerei", "MSC: Die Bestände werden nicht überfischt."],
+          ["🦐", "ASC", "Fisch und Meeresfrüchte aus verantwortungsvoller Zucht", ""],
+          ["🤝", "Fairtrade Max Havelaar", "Mindestpreis und Prämie für Bauernfamilien", ""],
+          ["🐄", "KAGfreiland", "Tierwohl: viel Auslauf und Weide", ""],
+          ["🐞", "IP-Suisse", "Schweizer Höfe: weniger Pflanzenschutzmittel, nicht bio", "Das Zeichen ist ein Marienkäfer."],
+          ["🇨🇭", "Suisse Garantie", "Herkunft Schweiz: Rohstoffe aus der Schweiz, hier verarbeitet", ""],
+          ["🇪🇺", "EU-Bio", "Bio nach den Regeln der EU", "Das Zeichen ist das Euro-Blatt."]] },
+        { titel: "Teller und Pyramide", anzahl: 6, paare: [
+          ["🥦", "grüne Gruppe", "Gemüse und Früchte: 2/5 vom Teller", ""],
+          ["🍝", "braune Gruppe", "stärkereich (Getreide, Kartoffeln): 2/5 vom Teller", ""],
+          ["🍗", "rote Gruppe", "proteinreich (Fleisch, Fisch, Ei, Tofu, Milchprodukte): 1/5", ""],
+          ["💧", "Getränk", "am besten Wasser", ""],
+          ["🥛", "Milchprodukte", "2-3 Portionen pro Tag", ""],
+          ["🌾", "Getreideprodukte", "3 Portionen pro Tag, am besten Vollkorn", ""],
+          ["🥐", "Gipfeli", "verstecktes Fett im Teig", ""],
+          ["🧈", "Butter", "sichtbares Fett", ""]] },
+        { titel: "Im Laden", anzahl: 6, paare: [
+          ["👀", "Augenhöhe", "teure Marken: ohne Bücken gesehen, öfter gekauft", ""],
+          ["⬇️", "unten im Regal", "Grosspackungen und Eigenmarken", ""],
+          ["🍬", "Kasse", "Süssigkeiten für Spontankäufe (Quengelware)", ""],
+          ["🥚", "hinten im Laden", "Milch, Brot und Eier: der Weg führt an allem vorbei", ""],
+          ["🍎", "Eingang", "Frisches und Duft machen Appetit", ""],
+          ["⚖️", "Grundpreis", "Preis pro kg oder pro Liter zum Vergleichen", ""]] },
+        { titel: "Datum und Sinne", anzahl: 6, paare: [
+          ["📅", "«mindestens haltbar bis»", "Qualität garantiert, danach prüfen", ""],
+          ["⏰", "«zu verbrauchen bis»", "nach dem Datum nicht mehr essen", ""],
+          ["❄️", "Verbrauchsdatum heute", "heute verwenden oder einfrieren", ""],
+          ["🦠", "Schimmel auf dem Brot", "ganzes Brot wegwerfen", ""],
+          ["🎈", "gewölbter Deckel", "Gas durch Keime: wegwerfen", ""],
+          ["👃", "MHD vorbei, riecht frisch", "prüfen und verwenden", ""]] }
+      ] }
+    },
+    {
+      id: "rechner", typ: "rechnen", icon: "🧮", titel: "Preis- und Zucker-Rechner", kurz: "6 Rechnungen mit Rechenhilfe",
+      regel: "Du bekommst 6 Rechnungen zu Preis pro kg, Kosten pro Person und Würfelzucker. Die Rechenhilfe zeigt dir die Formel. Nimm den Taschenrechner.",
+      daten: { runde: 6, aufgaben: [
+        { frage: "Teigwaren: 500 g kosten CHF 1.60. Wie hoch ist der Preis pro kg?", loesung: 3.2, einheit: "CHF pro kg", hilfe: "Preis : Gramm × 1000", rechenweg: "1.60 : 500 × 1000 = CHF 3.20" },
+        { frage: "Käse: 250 g kosten CHF 4.50. Wie hoch ist der Preis pro kg?", loesung: 18, einheit: "CHF pro kg", hilfe: "Preis : Gramm × 1000", rechenweg: "4.50 : 250 × 1000 = CHF 18.00" },
+        { frage: "Butterzopf: 300 g kosten CHF 3.30. Wie hoch ist der Preis pro kg?", loesung: 11, einheit: "CHF pro kg", hilfe: "Preis : Gramm × 1000", rechenweg: "3.30 : 300 × 1000 = CHF 11.00" },
+        { frage: "Äpfel: 1.5 kg kosten CHF 4.35. Wie hoch ist der Preis pro kg?", loesung: 2.9, einheit: "CHF pro kg", hilfe: "Preis : kg", rechenweg: "4.35 : 1.5 = CHF 2.90" },
+        { frage: "Ein Pizza-Abend für 4 Personen kostet CHF 18.60. Was kostet er pro Person?", loesung: 4.65, einheit: "CHF", hilfe: "Kosten : Anzahl Personen", rechenweg: "18.60 : 4 = CHF 4.65" },
+        { frage: "Ein Kochtag-Menü für 6 Personen kostet CHF 27.00. Was kostet es pro Person?", loesung: 4.5, einheit: "CHF", hilfe: "Kosten : Anzahl Personen", rechenweg: "27.00 : 6 = CHF 4.50" },
+        { frage: "Rindshack: 500 g kosten CHF 10.50. Ihr braucht 300 g. Was kosten 300 g?", loesung: 6.3, einheit: "CHF", hilfe: "Preis der Packung : Menge der Packung × gebrauchte Menge", rechenweg: "10.50 : 500 × 300 = CHF 6.30" },
+        { frage: "Milchschokolade: 100 g kosten CHF 1.60. Ihr braucht 250 g. Was kosten 250 g?", loesung: 4, einheit: "CHF", hilfe: "Preis : 100 × gebrauchte Gramm", rechenweg: "1.60 : 100 × 250 = CHF 4.00" },
+        { frage: "Eistee selbst gemacht: 3.3 g Zucker pro 100 ml. Wie viel Zucker hat ein Glas mit 250 ml?", loesung: 8.25, toleranz: 0.3, einheit: "g", hilfe: "Zucker pro 100 ml × Menge : 100", rechenweg: "3.3 × 250 : 100 = 8.3 g" },
+        { frage: "Sirup (verdünnt): 7 g Zucker pro 100 ml. Wie viel Zucker hat eine Flasche mit 500 ml?", loesung: 35, einheit: "g", hilfe: "Zucker pro 100 ml × Menge : 100", rechenweg: "7 × 500 : 100 = 35 g" },
+        { frage: "Wie viele Würfelzucker zu 3 g sind 24 g Zucker?", loesung: 8, einheit: "Würfel", hilfe: "Zucker : 3", rechenweg: "24 : 3 = 8 Würfel" },
+        { frage: "Wie viele Würfelzucker zu 3 g sind 45 g Zucker?", loesung: 15, einheit: "Würfel", hilfe: "Zucker : 3", rechenweg: "45 : 3 = 15 Würfel" },
+        { frage: "Cornflakes: 8 g Zucker pro 100 g. Wie viel Zucker hat eine Portion von 40 g?", loesung: 3.2, einheit: "g", hilfe: "Zucker pro 100 g × Menge : 100", rechenweg: "8 × 40 : 100 = 3.2 g" },
+        { frage: "Kakao-Getränk: 9 g Zucker pro 100 ml. Becher 200 ml. Wie viele Würfelzucker zu 3 g sind das?", loesung: 6, einheit: "Würfel", hilfe: "zuerst Zucker: 9 × 200 : 100, dann : 3", rechenweg: "9 × 200 : 100 = 18 g; 18 : 3 = 6 Würfel" }
+      ] }
+    },
+    {
+      id: "blitz", typ: "blitz", icon: "⚡", titel: "Wahr-Falsch-Blitz", kurz: "75 Sekunden: stimmt oder stimmt nicht?",
+      regel: "Du hast 75 Sekunden. Entscheide bei jeder Aussage: stimmt oder stimmt nicht. Am Schluss siehst du, was du nochmals anschauen solltest.",
+      daten: { zeit: 75, aussagen: [
+        { t: "Im Januar werden Rüebli in der Schweiz frisch geerntet.", w: false, e: "Rüebli kommen im Winter vom Lager." },
+        { t: "Rosenkohl wird im Winter frisch geerntet.", w: true, e: "Rosenkohl ist ein Wintergemüse." },
+        { t: "Mangos mit dem Flugzeug haben die Saisonampel rot.", w: true, e: "Flugzeug = rot." },
+        { t: "Bananen per Schiff haben die Saisonampel grün.", w: false, e: "Bananen kommen per Schiff: gelb." },
+        { t: "Die Knospe ist ein Bio-Label aus der Schweiz.", w: true, e: "Knospe = Bio Suisse." },
+        { t: "MSC steht für Fisch aus Zucht.", w: false, e: "MSC = Wildfisch aus nachhaltiger Fischerei. Zucht = ASC." },
+        { t: "IP-Suisse ist ein Bio-Label.", w: false, e: "IP-Suisse ist nicht bio: weniger Pflanzenschutzmittel, mehr Biodiversität." },
+        { t: "In der Zutatenliste steht die grösste Zutat zuerst.", w: true, e: "Die Zutaten stehen nach Menge geordnet." },
+        { t: "Allergene sind in der Zutatenliste hervorgehoben.", w: true, e: "Zum Beispiel fett gedruckt." },
+        { t: "Auf dem ausgewogenen Teller nimmt Fleisch die Hälfte ein.", w: false, e: "Proteinreiche Lebensmittel: etwa 1/5." },
+        { t: "Die Pyramide empfiehlt 2-3 Portionen Milchprodukte pro Tag.", w: true, e: "Zum Beispiel 2 dl Milch oder 30 g Hartkäse pro Portion." },
+        { t: "In Chips steckt verstecktes Fett.", w: true, e: "Das Fett sieht man nicht." },
+        { t: "Butter ist verstecktes Fett.", w: false, e: "Butter siehst du: sichtbares Fett." },
+        { t: "Den Zucker liest du in der Zeile «Kohlenhydrate» ab.", w: false, e: "Den Zucker liest du in der Zeile «davon Zucker» ab." },
+        { t: "Ein Würfelzucker wiegt etwa 3 g.", w: true, e: "Darum rechnest du Zucker : 3." },
+        { t: "Nach dem MHD ist ein Lebensmittel immer verdorben.", w: false, e: "Es ist oft noch gut: prüfen." },
+        { t: "Hackfleisch isst man nach dem Verbrauchsdatum nicht mehr.", w: true, e: "«Zu verbrauchen bis» ist eine feste Grenze." },
+        { t: "Ein Joghurt mit gewölbtem Deckel wirfst du weg.", w: true, e: "Der gewölbte Deckel zeigt Gas durch Keime." },
+        { t: "Den Preis pro kg rechnest du so: Preis : Gramm × 1000.", w: true, e: "So vergleichst du verschieden grosse Packungen." },
+        { t: "Süssigkeiten an der Kasse sollen Spontankäufe auslösen.", w: true, e: "Beim Warten greift man spontan zu." },
+        { t: "Ein Rabattcode im Post ist ein Signal für Werbung.", w: true, e: "Mit dem Code verdient jemand mit." },
+        { t: "Kichererbsen verursachen pro kg mehr CO2 als Rindfleisch.", w: false, e: "Kichererbsen 1.8 kg, Rindfleisch 33-100 kg CO2 pro kg." },
+        { t: "Linsensuppe mit Brot verbindet Hülsenfrüchte und Getreide.", w: true, e: "Ein gutes Team: Der Körper kann mehr Protein verwerten." },
+        { t: "Teure Marken stehen meist ganz unten im Regal.", w: false, e: "Teure Marken stehen auf Augenhöhe." }
+      ] }
+    }
+  ],
+
+  /* Prüfung üben: parallel zur LK 3 (gleiche Lernziele und Punkte, andere Beispiele) */
+  pruefung: {
+    hinweis: "Löse die Probeprüfung wie eine echte Lernkontrolle: allein, mit Taschenrechner, ohne Unterlagen.",
+    teile: [
+      { titel: "Teil A: Grundwissen", aufgaben: [
+        { nr: "1a", lz: "LZ1", afb: "I", punkte: 1.5, typ: "zuordnung", frage: "Es ist Januar. Hat das Gemüse jetzt in der Schweiz Saison? Wähle in jeder Zeile.", optionen: ["frisch geerntet", "vom Lager", "keine Saison"], fest: true, zeilen: [["Chicorée", "frisch geerntet"], ["Sellerie", "vom Lager"], ["Fenchel", "keine Saison"]], erklaerung: "Chicorée wird im Winter frisch geerntet, Sellerie kommt vom Lager, Fenchel kommt im Winter aus Italien (AB 28)." },
+        { nr: "1b", lz: "LZ1", afb: "I", punkte: 0.5, typ: "mc", frage: "Welche Farbe hat die Saisonampel? Mango aus Indien, Etikette «by air» (Flugzeug)", antworten: ["grün", "gelb", "rot"], richtig: 2, fest: true, erklaerung: "Flugzeug = rot." },
+        { nr: "2", lz: "LZ2", afb: "I", punkte: 2, typ: "zuordnung", buchstaben: true, fest: true, frage: "Ordne jedem Label die passende Bedeutung zu. Eine Bedeutung bleibt übrig.", optionen: [
+          "Herkunft aus einer bestimmten Region; die Regeln sind je nach Marke verschieden.",
+          "Tierwohl: Nutztiere haben viel Auslauf und Weide.",
+          "Bio nach den Regeln der EU: Mindeststandard für Bio-Produkte aus der EU.",
+          "Wildfisch aus nachhaltiger Fischerei: Die Fischbestände werden nicht überfischt.",
+          "Biologisch-dynamische Landwirtschaft: bio mit zusätzlichen strengen Regeln für Boden und Tiere."],
+          zeilen: [
+            ["EU-Bio", "Bio nach den Regeln der EU: Mindeststandard für Bio-Produkte aus der EU."],
+            ["KAGfreiland", "Tierwohl: Nutztiere haben viel Auslauf und Weide."],
+            ["Regionalmarke, z.B. «Aus der Region. Für die Region.»", "Herkunft aus einer bestimmten Region; die Regeln sind je nach Marke verschieden."],
+            ["Demeter", "Biologisch-dynamische Landwirtschaft: bio mit zusätzlichen strengen Regeln für Boden und Tiere."]],
+          erklaerung: "Übrig bleibt D: Das ist MSC (AB 30)." },
+        { nr: "3a", lz: "LZ3", afb: "I", punkte: 1.5, typ: "luecke", frage: "Ergänze die Anteile des ausgewogenen Tellers.", text: "Gemüse und Früchte (grüne Gruppe): etwa {{1}} · stärkereiche Lebensmittel (braune Gruppe): etwa {{2}} · proteinreiche Lebensmittel (rote Gruppe): etwa {{3}}", loesungen: ["2/5", "2/5", "1/5"], wortbank: ["1/5", "2/5", "die Hälfte", "3/5"] },
+        { nr: "3b", lz: "LZ3", afb: "I", punkte: 0.5, typ: "mc", frage: "Wie viele Portionen Getreideprodukte und Kartoffeln empfiehlt die Lebensmittelpyramide pro Tag?", antworten: ["1", "3", "6", "8"], richtig: 1, fest: true },
+        { nr: "3c", lz: "LZ3", afb: "I", punkte: 0.5, typ: "mc", frage: "Welche Getreideprodukte empfiehlt die Lebensmittelpyramide besonders?", antworten: ["Vollkornprodukte", "Weissbrot", "Gipfeli", "gezuckerte Cornflakes"], richtig: 0 },
+        { nr: "3d", lz: "LZ3", afb: "I", punkte: 0.5, typ: "mc", frage: "Wohin gehört Milch beim ausgewogenen Teller?", antworten: ["zur roten Gruppe (proteinreich)", "zum Getränk", "zur grünen Gruppe", "neben den Teller"], richtig: 0, erklaerung: "Milch liefert Protein und Kalzium und zählt nicht als Getränk." },
+        { nr: "4", lz: "LZ3", afb: "I", punkte: 1.5, typ: "multi", frage: "Wähle die drei Lebensmittel, in denen viel verstecktes Fett steckt. (Jede falsche Wahl gibt 0.5 P. Abzug.)", antworten: ["Blätterteigstangen", "Olivenöl", "Wurst", "Rüebli", "Baumnüsse", "Rahm"], richtig: [0, 2, 4], fest: true, erklaerung: "Olivenöl und Rahm sind sichtbares Fett, Rüebli haben kaum Fett (AB 35)." }
+      ] },
+      { titel: "Teil B: Anwenden", aufgaben: [
+        { nr: "5a", lz: "LZ2", afb: "II", punkte: 1, typ: "mc", info: "Etikett «Selbst gemacht: Fruchtriegel». Zutaten: Datteln, getrocknete Aprikosen, **Mandeln**, Kokosraspel, Zitronensaft.", frage: "Welche Zutat ist am meisten drin, und woher weisst du das?", antworten: ["Datteln: Die Zutaten stehen nach Menge geordnet, die grösste zuerst.", "Mandeln: Sie sind fett gedruckt.", "Zitronensaft: Er steht am Schluss.", "Aprikosen: Sie sind am grössten."], richtig: 0 },
+        { nr: "5b", lz: "LZ2", afb: "II", punkte: 0.5, typ: "mc", info: "Zutaten: Datteln, getrocknete Aprikosen, **Mandeln**, Kokosraspel, Zitronensaft.", frage: "Warum steht «Mandeln» fett?", antworten: ["Mandeln sind ein Allergen. Allergene werden hervorgehoben.", "Mandeln sind am teuersten.", "Mandeln sind die grösste Zutat.", "Mandeln sind bio."], richtig: 0 },
+        { nr: "6", lz: "LZ5", afb: "II", punkte: 2, typ: "zuordnung", fest: true, frage: "Entscheide bei jedem Fall: A prüfen und verwenden, B heute verwenden oder einfrieren, C wegwerfen.", optionen: ["A prüfen und verwenden", "B heute verwenden oder einfrieren", "C wegwerfen"], zeilen: [
+          ["UHT-Milch: «mindestens haltbar bis» vor 1 Woche, ungeöffnet.", "A prüfen und verwenden"],
+          ["Rahm: «mindestens haltbar bis» vor 2 Tagen. Er riecht säuerlich und ist klumpig.", "C wegwerfen"],
+          ["Forellenfilet: «zu verbrauchen bis» morgen. Ihr kocht es erst in drei Tagen.", "B heute verwenden oder einfrieren"],
+          ["Hüttenkäse: «mindestens haltbar bis» gestern. Der Deckel ist flach, er riecht frisch.", "A prüfen und verwenden"]],
+          erklaerung: "MHD vorbei, aber Sinnesprüfung in Ordnung: A. Säuerlich und klumpig: verdorben (C). Vor dem Verbrauchsdatum einfrieren: B (AB 42)." },
+        { nr: "7a", lz: "LZ4", afb: "II", punkte: 0.5, typ: "mc", frage: "Lies die Nährwerttabelle (erfundenes Produkt, Flasche 330 ml). Wie viel Zucker steckt in 100 ml?", tabelle: { kopf: ["pro 100 ml", "Schoko-Drink"], zeilen: [["Energie", "290 kJ (69 kcal)"], ["Fett", "1.5 g"], ["Kohlenhydrate", "11.2 g"], ["davon Zucker", "10.5 g"], ["Eiweiss", "3.2 g"], ["Salz", "0.1 g"]] }, antworten: ["10.5 g", "11.2 g", "69 g", "3.2 g"], richtig: 0 },
+        { nr: "7b", lz: "LZ4", afb: "II", punkte: 1, typ: "zahl", frage: "Berechne den Zucker in der ganzen Flasche (330 ml).", loesung: 34.65, toleranz: 0.4, einheit: "g", rechenweg: "10.5 × 330 : 100 = 34.7 g" },
+        { nr: "7c", lz: "LZ4", afb: "II", punkte: 0.5, typ: "zahl", frage: "Wie viele Würfelzucker zu 3 g sind das? Runde auf ganze Würfel.", loesung: 12, toleranz: 0.5, einheit: "Würfel", rechenweg: "34.7 : 3 = 11.6, also rund 12 Würfel" },
+        { nr: "8a", lz: "LZ6", afb: "II", punkte: 0.5, typ: "zahl", frage: "Spaghetti, Marke: 750 g kosten CHF 3.60 (Beispielpreis). Berechne den Preis pro kg.", loesung: 4.8, einheit: "CHF pro kg", rechenweg: "3.60 : 750 × 1000 = CHF 4.80" },
+        { nr: "8b", lz: "LZ6", afb: "II", punkte: 0.5, typ: "zahl", frage: "Spaghetti, Eigenmarke: 500 g kosten CHF 0.95 (Beispielpreis). Berechne den Preis pro kg.", loesung: 1.9, einheit: "CHF pro kg", rechenweg: "0.95 : 500 × 1000 = CHF 1.90" },
+        { nr: "8c", lz: "LZ6", afb: "II", punkte: 0.5, typ: "zahl", frage: "Ein Menü für 4 Personen kostet zusammen CHF 19.40. Was kostet eine Portion?", loesung: 4.85, einheit: "CHF", rechenweg: "19.40 : 4 = CHF 4.85" },
+        { nr: "9", lz: "LZ7", afb: "II", punkte: 1, typ: "offen", frage: "Beim Eingang des Ladens liegen frische Früchte und Blumen, und es riecht nach frischem Brot. Erkläre, warum der Laden das so macht.", muster: "Farben und Düfte machen Appetit und gute Laune; der Laden wirkt frisch und gepflegt (0.5 P.). Wer Appetit hat und sich wohlfühlt, kauft mehr ein (0.5 P.).", kriterien: ["Wirkung auf dich genannt (Appetit, gute Laune): 0.5 P.", "Ziel des Ladens genannt (mehr verkaufen): 0.5 P."] }
+      ] },
+      { titel: "Teil C: Begründen und Beurteilen", aufgaben: [
+        { nr: "10a", lz: "LZ7", afb: "III", punkte: 0.5, typ: "mc", info: "Post von @backstube.xl (48'000 Follower). Kein Hinweis über dem Video. Im Video werden Brownies gebacken, die Mehlpackung «Mühlengold» steht immer gut sichtbar daneben. Text: «Mit diesem Mehl gelingt alles! Spare 10 % mit dem Code BACK10 im Onlineshop.» (erfundener Post)", frage: "Ist das Werbung, eine Empfehlung oder unklar?", antworten: ["Werbung", "Empfehlung", "unklar"], richtig: 0, fest: true },
+        { nr: "10b", lz: "LZ7", afb: "III", punkte: 1, typ: "offen", frage: "Nenne zwei Signale aus dem Post, die zeigen, dass er Werbung ist.", muster: "Rabattcode BACK10 · Marke «Mühlengold» immer gut sichtbar im Bild · Hinweis auf den Onlineshop · viele Follower.", kriterien: ["pro passendes Signal 0.5 P. (höchstens 1 P.)"] },
+        { nr: "11a", lz: "LZ8", afb: "III", punkte: 1.5, typ: "offen", frage: "Ihr kocht einen Eintopf für ein Klassenfest. Er soll günstig sein und das Klima wenig belasten. Wähle eine Proteinquelle aus der Tabelle und begründe mit zwei Werten aus der Tabelle.", tabelle: { kopf: ["Proteinquelle", "Protein pro 100 g", "Beispielpreis pro kg", "CO2 pro kg Lebensmittel"], zeilen: [["Lachs (Zucht)", "19.9 g", "CHF 35.00", "13.6 kg"], ["Käse (Emmentaler)", "28.4 g", "CHF 18.00", "23.9 kg"], ["Tofu nature", "14.7 g", "CHF 13.00", "3.2 kg"], ["Eier", "12.6 g", "CHF 11.50", "4.7 kg"]] }, muster: "z.B. Tofu: nur 3.2 kg CO2 pro kg (am wenigsten in der Tabelle) und mit CHF 13.00 pro kg viel günstiger als Lachs und Käse. Auch richtig: Eier, weil sie am günstigsten sind (CHF 11.50 pro kg) und wenig CO2 verursachen (4.7 kg).", kriterien: ["passende Wahl: 0.5 P.", "zwei richtige Werte aus der Tabelle: je 0.5 P."] },
+        { nr: "11b", lz: "LZ8", afb: "II", punkte: 0.5, typ: "mc", frage: "Welches Gericht verbindet Hülsenfrüchte und Getreide zu einem guten Team?", antworten: ["Bohneneintopf mit Brot", "Kartoffelgratin mit Käse", "Spiegelei mit Speck", "Fruchtsalat mit Joghurt"], richtig: 0, erklaerung: "Bohnen (Hülsenfrucht) und Brot (Getreide): Zusammen kann der Körper mehr Protein verwerten." }
+      ] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER: nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher. So läuft dieselbe Datei als Vorschau und als echte Datei.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute || {})) {
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on") && typeof w === "function") k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (w !== null && w !== undefined && w !== false) k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Inhalt ersetzen; null und false werden übersprungen (replaceChildren würde sie als Text zeigen) */
+function setze(knoten, ...kinder) { knoten.replaceChildren(...kinder.flat().filter(k => k != null && k !== false)); }
+
+/* **fett** wird zu <strong> */
+function txt(s) {
+  const frag = document.createDocumentFragment();
+  String(s == null ? "" : s).split("**").forEach((teil, i) => {
+    if (!teil) return;
+    frag.append(i % 2 ? el("strong", {}, teil) : document.createTextNode(teil));
+  });
+  return frag;
+}
+
+/* Ersatz für confirm(): eingebettete Ansichten blockieren die Browserdialoge. */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog" },
+    el("p", {}, text),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function zahlLesen(s) {
+  const t = String(s == null ? "" : s).replace(/[\u2212\u2013]/g, "-").replace(/[’'\s]/g, "").replace(/,/g, ".");
+  const m = t.match(/-?\d+(?:\.\d+)?|-?\.\d+/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+const fmtZahl = x => String(Math.round(x * 100) / 100);
+const halbPunkte = x => Math.floor(x * 2 + 1e-9) / 2;
+const lzName = id => String(id).replace("LZ", "LZ ");
+
+function tabelle(t) {
+  return el("div", { class: "tabwrap" }, el("table", {},
+    t.kopf ? el("thead", {}, el("tr", {}, t.kopf.map(k => el("th", {}, txt(k))))) : null,
+    el("tbody", {}, t.zeilen.map(z => el("tr", {}, z.map(c => el("td", {}, txt(c))))))));
+}
+
+function zurueckZeile(text = "← Start", ziel = "start", arg) {
+  return el("div", { class: "zeile nicht-drucken", style: "margin-top:0" },
+    el("button", { class: "klein", type: "button", onclick: () => gehe(ziel, arg) }, text));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const PRAEFIX = DATEN.appId + ":";
+const S_STAND = PRAEFIX + "stand";
+const leererStand = () => ({ stationen: {}, spiele: {}, pruefungen: [] });
+let STAND = Speicher.lies(S_STAND, null) || leererStand();
+const standSpeichern = () => Speicher.schreib(S_STAND, STAND);
+const istReal = DATEN.niveau === "Real";
+const Zustand = { inPruefung: false };
+let laufenderTimer = null;
+let spielLauf = 0; /* verhindert verspätete Aktionen nach einem Bildschirmwechsel */
+function timerStopp() { if (laufenderTimer) { clearInterval(laufenderTimer); laufenderTimer = null; } }
+
+const BILDER = {};
+function gehe(name, arg) {
+  timerStopp();
+  spielLauf++;
+  Zustand.inPruefung = false;
+  document.querySelectorAll(".dialog-hg").forEach(d => d.remove());
+  setze(buehne, );
+  window.scrollTo(0, 0);
+  BILDER[name](arg);
+}
+
+/* ========================================================================
+   5. AUFGABEN-BAUSTEINE (Stationen, Spiele und «Prüfung üben»)
+   Jeder Baustein liefert: knoten, beantwortet(), pruefen() → {anteil 0..1, loesung}
+   ======================================================================== */
+function aufgabenKopf(a) {
+  const infos = a.info == null ? [] : (Array.isArray(a.info) ? a.info : [a.info]);
+  return [
+    a.bild ? el("div", { class: "bild", "aria-hidden": "true" }, a.bild) : null,
+    a.frage ? el("h2", { class: "frage" }, txt(a.frage)) : null,
+    infos.length ? el("div", { class: "infokasten" }, infos.map(i => el("p", {}, txt(i)))) : null,
+    a.tabelle ? tabelle(a.tabelle) : null,
+    a.hilfe ? el("details", { class: "hilfe" }, el("summary", {}, istReal ? "💡 Rechenhilfe" : "💡 Tipp"), el("p", {}, txt(a.hilfe))) : null
+  ];
+}
+
+function itemMC(a, modus, cb) {
+  let gewaehlt = null, gesperrt = false;
+  const reihe = a.fest ? a.antworten.map((_, i) => i) : mischen(a.antworten.map((_, i) => i));
+  const kn = [];
+  const kurz = a.antworten.every(x => String(x).length <= 22);
+  const box = el("div", { class: "antworten" + (kurz ? " kurz" : "") });
+  reihe.forEach(i => {
+    const b = el("button", { class: "antwort", type: "button" }, txt(a.antworten[i]));
+    b.addEventListener("click", () => {
+      if (gesperrt) return;
+      gewaehlt = i;
+      kn.forEach(k => k.b.classList.toggle("gewaehlt", k.i === i));
+      if (modus !== "pruefung" && cb) cb();
+    });
+    kn.push({ b, i }); box.append(b);
+  });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), box),
+    sofort: modus !== "pruefung",
+    beantwortet: () => gewaehlt !== null,
+    hinweisLeer: "Wähle zuerst eine Antwort.",
+    pruefen() {
+      gesperrt = true;
+      kn.forEach(k => {
+        k.b.disabled = true;
+        if (k.i === a.richtig) k.b.classList.add("richtig");
+        else if (k.i === gewaehlt) k.b.classList.add("falsch");
+      });
+      return { anteil: gewaehlt === a.richtig ? 1 : 0, loesung: a.antworten[a.richtig] };
+    }
+  };
+}
+
+function itemWF(a, modus, cb) {
+  return itemMC({ ...a, frage: a.frage || "Stimmt das?", info: a.aussage,
+    antworten: ["✓ Das stimmt", "✗ Das stimmt nicht"], richtig: a.wahr ? 0 : 1, fest: true }, modus, cb);
+}
+
+function itemMulti(a) {
+  const gew = new Set(); let gesperrt = false;
+  const reihe = a.fest ? a.antworten.map((_, i) => i) : mischen(a.antworten.map((_, i) => i));
+  const kn = [];
+  const box = el("div", { class: "antworten kurz" });
+  reihe.forEach(i => {
+    const b = el("button", { class: "antwort", type: "button" }, "☐ ", txt(a.antworten[i]));
+    b.addEventListener("click", () => {
+      if (gesperrt) return;
+      if (gew.has(i)) gew.delete(i); else gew.add(i);
+      b.classList.toggle("gewaehlt", gew.has(i));
+      b.firstChild.textContent = gew.has(i) ? "☒ " : "☐ ";
+    });
+    kn.push({ b, i }); box.append(b);
+  });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), el("p", { class: "gedaempft" }, `Wähle ${a.richtig.length} Antworten.`), box),
+    beantwortet: () => gew.size > 0,
+    hinweisLeer: "Wähle zuerst mindestens eine Antwort.",
+    pruefen() {
+      gesperrt = true;
+      let rg = 0, fg = 0;
+      kn.forEach(k => {
+        k.b.disabled = true;
+        const soll = a.richtig.includes(k.i);
+        if (soll && gew.has(k.i)) { rg++; k.b.classList.add("richtig"); }
+        else if (soll) k.b.classList.add("verpasst");
+        else if (gew.has(k.i)) { fg++; k.b.classList.add("falsch"); }
+      });
+      return { anteil: Math.max(0, rg - fg) / a.richtig.length, loesung: a.richtig.map(i => a.antworten[i]).join(" · ") };
+    }
+  };
+}
+
+function itemZahl(a, modus, cb) {
+  const inp = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Zahl", class: "zahlfeld", "aria-label": "Antwort als Zahl" });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && cb && modus !== "pruefung") cb(); });
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a),
+      el("label", { class: "zahlzeile" }, a.vor ? el("span", {}, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null)),
+    beantwortet: () => !isNaN(zahlLesen(inp.value)),
+    hinweisLeer: "Gib zuerst eine Zahl ein.",
+    pruefen() {
+      inp.disabled = true;
+      const x = zahlLesen(inp.value);
+      const tol = a.toleranz == null ? 0.01 : a.toleranz;
+      const ok = [a.loesung].concat(a.auch || []).some(l => Math.abs(x - l) <= tol + 1e-9);
+      inp.classList.add(ok ? "richtig" : "falsch");
+      return { anteil: ok ? 1 : 0, loesung: a.rechenweg || (fmtZahl(a.loesung) + (a.einheit ? " " + a.einheit : "")) };
+    }
+  };
+}
+
+function itemZuordnung(a) {
+  const B = "ABCDEFGHIJ";
+  const opts = a.optionen;
+  const wahl = a.zeilen.map(() => null);
+  let gesperrt = false;
+  const kn = [];
+  const reihe = a.fest ? a.zeilen.map((_, i) => i) : mischen(a.zeilen.map((_, i) => i));
+  const liste = el("div", { class: "zuord" });
+  reihe.forEach(zi => {
+    const z = a.zeilen[zi];
+    const chips = [];
+    const box = el("div", { class: "chips" });
+    opts.forEach((o, oi) => {
+      const c = el("button", { class: "chip", type: "button" }, a.buchstaben ? B[oi] : txt(o));
+      c.addEventListener("click", () => {
+        if (gesperrt) return;
+        wahl[zi] = oi;
+        chips.forEach((cc, ci) => cc.classList.toggle("gewaehlt", ci === oi));
+      });
+      chips.push(c); box.append(c);
+    });
+    const loes = el("div", { class: "zloes verborgen" });
+    const row = el("div", { class: "zrow" }, el("div", { class: "zlinks" }, txt(z[0])), box, loes);
+    kn[zi] = { row, chips, loes };
+    liste.append(row);
+  });
+  const legende = a.buchstaben ? el("ul", { class: "legende" }, opts.map((o, i) => el("li", {}, el("strong", {}, B[i] + "  "), txt(o)))) : null;
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), legende, liste),
+    beantwortet: () => wahl.every(w => w !== null),
+    hinweisLeer: "Ordne zuerst jede Zeile zu.",
+    pruefen() {
+      gesperrt = true;
+      let ok = 0;
+      a.zeilen.forEach((z, zi) => {
+        const soll = opts.indexOf(z[1]);
+        const k = kn[zi];
+        k.chips.forEach(c => { c.disabled = true; });
+        if (soll >= 0) k.chips[soll].classList.add("soll");
+        if (wahl[zi] === soll) { ok++; k.row.classList.add("richtig"); }
+        else {
+          k.row.classList.add("falsch");
+          k.loes.classList.remove("verborgen");
+          setze(k.loes, "Richtig: " + (a.buchstaben ? B[soll] + " (" + opts[soll] + ")" : opts[soll]));
+        }
+      });
+      return { anteil: ok / a.zeilen.length, loesung: null };
+    }
+  };
+}
+
+function itemReihenfolge(a) {
+  const n = a.elemente.length;
+  let ord = mischen(a.elemente.map((_, i) => i));
+  if (ord.every((v, i) => v === i)) ord.reverse();
+  let gesperrt = false;
+  const liste = el("ol", { class: "reihe" });
+  function tausch(p, d) { const q = p + d; [ord[p], ord[q]] = [ord[q], ord[p]]; zeichne(); }
+  function zeichne() {
+    setze(liste, ...ord.map((ei, pos) => el("li", { class: "reiheel" },
+      el("strong", {}, (pos + 1) + "."),
+      el("span", { class: "reihetext" }, txt(a.elemente[ei])),
+      el("span", { class: "reihepfeile nicht-drucken" },
+        el("button", { type: "button", class: "pfeil", "aria-label": "nach oben", disabled: gesperrt || pos === 0, onclick: () => tausch(pos, -1) }, "▲"),
+        el("button", { type: "button", class: "pfeil", "aria-label": "nach unten", disabled: gesperrt || pos === n - 1, onclick: () => tausch(pos, 1) }, "▼")))));
+  }
+  zeichne();
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a), el("p", { class: "gedaempft" }, "Verschiebe mit ▲ und ▼, bis die Reihenfolge stimmt."), liste),
+    beantwortet: () => true,
+    pruefen() {
+      gesperrt = true; zeichne();
+      let ok = 0;
+      [...liste.children].forEach((li, pos) => { const r = ord[pos] === pos; if (r) ok++; li.classList.add(r ? "richtig" : "falsch"); });
+      return { anteil: ok / n, loesung: a.elemente.map((e, i) => (i + 1) + ". " + e).join(" · ") };
+    }
+  };
+}
+
+function itemLuecke(a) {
+  const teile = a.text.split(/\{\{(\d+)\}\}/);
+  const nL = a.loesungen.length;
+  const fuell = Array(nL).fill(null);
+  let aktiv = 0, gesperrt = false;
+  const gaps = [];
+  const leer = " ".repeat(8);
+  const textBox = el("p", { class: "lueckentext" });
+  teile.forEach((t, i) => {
+    if (i % 2 === 0) { if (t) textBox.append(txt(t)); return; }
+    const gi = parseInt(t, 10) - 1;
+    const g = el("button", { type: "button", class: "luecke", "aria-label": "Lücke " + (gi + 1) }, leer);
+    g.addEventListener("click", () => { if (gesperrt) return; fuell[gi] = null; aktiv = gi; zeichne(); });
+    gaps[gi] = g; textBox.append(g);
+  });
+  const bank = el("div", { class: "chips bank" });
+  mischen(a.wortbank).forEach(w => {
+    const c = el("button", { type: "button", class: "chip" }, w);
+    c.addEventListener("click", () => {
+      if (gesperrt) return;
+      fuell[aktiv] = w;
+      const n = fuell.findIndex(f => f === null);
+      if (n >= 0) aktiv = n;
+      zeichne();
+    });
+    bank.append(c);
+  });
+  function zeichne() {
+    gaps.forEach((g, gi) => {
+      if (!gesperrt) g.textContent = fuell[gi] == null ? leer : fuell[gi];
+      g.classList.toggle("aktiv", gi === aktiv && !gesperrt);
+      g.classList.toggle("voll", fuell[gi] != null);
+    });
+  }
+  zeichne();
+  const passt = (gi, w) => { const l = a.loesungen[gi]; return (Array.isArray(l) ? l : [l]).some(x => String(x).toLowerCase() === String(w == null ? "" : w).toLowerCase()); };
+  return {
+    knoten: el("div", {}, ...aufgabenKopf(a),
+      el("p", { class: "gedaempft nicht-drucken" }, "Tippe auf eine Lücke und dann auf ein Wort. Tippst du auf ein eingesetztes Wort, wird die Lücke wieder frei."),
+      textBox, bank),
+    beantwortet: () => fuell.every(f => f !== null),
+    hinweisLeer: "Fülle zuerst alle Lücken.",
+    pruefen() {
+      gesperrt = true;
+      let ok = 0;
+      gaps.forEach((g, gi) => {
+        const r = passt(gi, fuell[gi]);
+        if (r) ok++;
+        g.disabled = true;
+        g.classList.add(r ? "richtig" : "falsch");
+        if (!r) { const l = a.loesungen[gi]; g.textContent = (fuell[gi] == null ? "(leer)" : fuell[gi]) + " → " + (Array.isArray(l) ? l[0] : l); }
+      });
+      bank.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      zeichne();
+      return { anteil: ok / nL, loesung: null };
+    }
+  };
+}
+
+function itemOffen(a) {
+  const ta = el("textarea", { rows: String(a.zeilen || 3), placeholder: "Deine Antwort", "aria-label": "Deine Antwort" });
+  const box = el("div", { class: "musterbox verborgen" });
+  return {
+    offen: true,
+    knoten: el("div", {}, ...aufgabenKopf(a), ta, box),
+    beantwortet: () => ta.value.trim().length > 0,
+    hinweisLeer: "Schreibe zuerst deine Antwort.",
+    pruefen() {
+      ta.disabled = true;
+      box.classList.remove("verborgen");
+      setze(box, el("strong", {}, "Musterlösung: "), txt(a.muster),
+        a.kriterien ? el("ul", {}, a.kriterien.map(k => el("li", {}, txt(k)))) : null);
+      return { anteil: null, loesung: null };
+    },
+    selbst(cb) {
+      const kn = [["Ganz richtig", 1], ["Teilweise", 0.5], ["Noch nicht", 0]].map(([t, w]) => {
+        const b = el("button", { type: "button", class: "chip" }, t);
+        b.addEventListener("click", () => { kn.forEach(k => k.classList.toggle("gewaehlt", k === b)); cb(w); });
+        return b;
+      });
+      box.append(el("p", { class: "selbst" }, "Vergleiche mit der Musterlösung. Wie gut war deine Antwort?"), el("div", { class: "chips" }, kn));
+    }
+  };
+}
+
+const ITEM = { mc: itemMC, wf: itemWF, multi: itemMulti, zahl: itemZahl, zuordnung: itemZuordnung,
+  reihenfolge: itemReihenfolge, luecke: itemLuecke, offen: itemOffen };
+function baueItem(a, modus, cb) { return ITEM[a.typ](a, modus, cb); }
+
+/* Aufgabenfolge mit Rückmeldung nach jeder Aufgabe (Stationen und Spiele) */
+function aufgabenFolge(aufgaben, opt) {
+  let i = 0, punkte = 0;
+  function zeige() {
+    window.scrollTo(0, 0);
+    const a = aufgaben[i];
+    const rm = el("div", { class: "rueckmeldung verborgen", "aria-live": "polite" });
+    const pruefKnopf = el("button", { class: "primaer", type: "button" }, "Antwort prüfen");
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, i + 1 < aufgaben.length ? "Weiter" : "Zum Ergebnis");
+    weiter.addEventListener("click", () => { i++; if (i >= aufgaben.length) opt.ende(punkte, aufgaben.length); else zeige(); });
+    let erledigt = false, bewertet = false;
+    function rueckmeldung(anteil, loesung) {
+      punkte += anteil;
+      rm.className = "rueckmeldung " + (anteil === 1 ? "ok" : anteil > 0 ? "teil" : "nein");
+      setze(rm, 
+        el("strong", {}, anteil === 1 ? "Richtig. " : anteil > 0 ? "Teilweise richtig. " : "Noch nicht. "),
+        anteil < 1 && loesung ? el("span", {}, "Richtig ist: ", txt(loesung), ". ") : null,
+        a.erklaerung ? el("span", {}, txt(a.erklaerung)) : null);
+      pruefKnopf.classList.add("verborgen");
+      weiter.classList.remove("verborgen");
+      weiter.focus();
+    }
+    const auswerten = () => {
+      if (erledigt) return;
+      if (!item.beantwortet()) {
+        rm.className = "rueckmeldung hinweis";
+        setze(rm, item.hinweisLeer || "Gib zuerst eine Antwort.");
+        return;
+      }
+      erledigt = true;
+      const r = item.pruefen();
+      if (r.anteil === null) {
+        pruefKnopf.classList.add("verborgen");
+        item.selbst(w => { if (bewertet) return; bewertet = true; rueckmeldung(w, null); });
+      } else rueckmeldung(r.anteil, r.loesung);
+    };
+    const item = baueItem(a, "station", auswerten);
+    pruefKnopf.addEventListener("click", auswerten);
+    setze(buehne, 
+      opt.zurueck(),
+      el("p", { class: "gedaempft" }, opt.kopf(i, aufgaben.length)),
+      el("div", { class: "leiste" }, el("i", { style: `width:${i / aufgaben.length * 100}%` })),
+      el("div", { class: "karte" }, item.knoten, rm,
+        el("div", { class: "zeile nicht-drucken" }, item.sofort ? null : pruefKnopf, weiter)));
+  }
+  zeige();
+}
+
+/* ========================================================================
+   6. BILDSCHIRME
+   ======================================================================== */
+function stationStatus(lz) {
+  const s = STAND.stationen[lz];
+  if (!s) return "";
+  return s.best / s.total >= 0.8 ? "✓" : `${s.best}/${s.total}`;
+}
+
+function menueKnopf(icon, titel, unter, aktion) {
+  return el("button", { class: "menueknopf", type: "button", onclick: aktion },
+    el("span", { class: "mi", "aria-hidden": "true" }, icon), el("strong", {}, titel), el("small", {}, unter));
+}
+
+BILDER.start = () => {
+  const n = DATEN.stationen.length;
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte held" },
+      el("h1", {}, DATEN.titel),
+      el("p", {}, DATEN.untertitel),
+      el("p", { class: "gedaempft" }, `Die Lernkontrolle dauert ${DATEN.lk.minuten} Minuten und hat ${DATEN.lk.punkte} Punkte. Hilfsmittel: ${DATEN.lk.hilfsmittel}.`)),
+    el("div", { class: "menue" },
+      menueKnopf("🧭", "Lernpfad", `${n} Stationen · ${fertig} bearbeitet`, () => gehe("lernpfad")),
+      menueKnopf("🎲", "Spiele", DATEN.spiele.map(s => s.titel).join(" · "), () => gehe("spiele")),
+      menueKnopf("📝", "Prüfung üben", letzte ? `zuletzt ${letzte.punkte} von ${letzte.max} Punkten` : "wie in der Lernkontrolle, mit Auswertung", () => gehe("pruefStart"))),
+    el("div", { class: "karte" },
+      el("h2", {}, "Deine Lernziele für die Lernkontrolle"),
+      el("ul", { class: "lzliste" }, DATEN.lernziele.map(z => el("li", {},
+        el("span", { class: "lzicon", "aria-hidden": "true" }, z.icon || "•"),
+        el("span", { class: "lztext" }, el("strong", {}, lzName(z.id) + ": "), z.text, el("span", { class: "marke " + z.art }, z.art)),
+        el("span", { class: "lzstatus" }, stationStatus(z.id))))),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6). ✓ = Station mit mindestens 80 % gelöst.")),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "klein", type: "button", onclick: () => frage("Willst du deinen ganzen Fortschritt in dieser App auf diesem Gerät löschen?", () => { STAND = leererStand(); standSpeichern(); gehe("start"); }, "Löschen") }, "Fortschritt löschen"),
+      Speicher.dauerhaft ? null : el("span", { class: "gedaempft" }, "Hinweis: In dieser Ansicht wird der Fortschritt nicht gespeichert.")));
+};
+
+BILDER.lernpfad = () => {
+  buehne.append(zurueckZeile(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Arbeite die Stationen der Reihe nach durch. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("div", { class: "pfad" }, DATEN.stationen.map((st, i) => {
+      const s = STAND.stationen[st.lz];
+      const gut = s && s.best / s.total >= 0.8;
+      return el("button", { class: "pfadknopf" + (gut ? " erledigt" : ""), type: "button", onclick: () => gehe("station", i) },
+        el("span", { class: "pfadnr" }, gut ? "✓" : String(i + 1)),
+        el("span", { class: "pfadicon", "aria-hidden": "true" }, st.icon),
+        el("span", { class: "pfadtext" }, el("strong", {}, st.titel),
+          el("small", {}, `${lzName(st.lz)} · ${st.uebungen.length} Übungen` + (s ? ` · beste Runde: ${s.best} von ${s.total}` : ""))));
+    })));
+};
+
+BILDER.station = (idx) => {
+  const st = DATEN.stationen[idx];
+  const lz = DATEN.lernziele.find(z => z.id === st.lz);
+  buehne.append(zurueckZeile("← Lernpfad", "lernpfad"),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, `Station ${idx + 1} von ${DATEN.stationen.length} · ${lzName(st.lz)}`),
+      el("h1", {}, st.icon + " " + st.titel),
+      lz ? el("p", { class: "lzzitat" }, "Ich kann " + lz.text.replace(/^Ich kann /, "")) : null),
+    el("div", { class: "karte" },
+      el("h2", {}, "Das musst du wissen"),
+      el("ul", { class: "merk" }, st.erklaerung.map(e => el("li", {}, txt(e)))),
+      st.beispiel ? el("div", { class: "beispiel" }, el("strong", {}, "Beispiel: "), txt(st.beispiel)) : null,
+      lz && lz.wo ? el("p", { class: "gedaempft" }, "Mehr dazu: " + lz.wo) : null),
+    el("div", { class: "zeile" }, el("button", { class: "primaer start-uebungen", type: "button", onclick: starte }, `Übungen starten (${st.uebungen.length})`)));
+  function starte() {
+    aufgabenFolge(st.uebungen, {
+      zurueck: () => zurueckZeile("← Lernpfad", "lernpfad"),
+      kopf: (i, n) => `${st.icon} ${st.titel} · Übung ${i + 1} von ${n}`,
+      ende: (punkte, n) => {
+        const p = halbPunkte(punkte);
+        const alt = STAND.stationen[st.lz];
+        STAND.stationen[st.lz] = { best: Math.max(p, alt ? alt.best : 0), total: n };
+        standSpeichern();
+        const gut = p / n >= 0.8;
+        const naechste = idx + 1 < DATEN.stationen.length;
+        setze(buehne, zurueckZeile("← Lernpfad", "lernpfad"),
+          el("div", { class: "karte akzent" },
+            el("h1", {}, st.icon + " " + st.titel),
+            el("p", { class: "gross" }, `${p} von ${n} Übungen richtig`),
+            el("p", {}, gut ? "Stark! Das sitzt. Weiter zur nächsten Station." : "Wiederhole die Station oder schau im Material nach" + (lz && lz.wo ? ": " + lz.wo : ".")),
+            el("div", { class: "zeile nicht-drucken" },
+              naechste ? el("button", { class: "primaer", type: "button", onclick: () => gehe("station", idx + 1) }, "Nächste Station") : el("button", { class: "primaer", type: "button", onclick: () => gehe("pruefStart") }, "Prüfung üben"),
+              el("button", { type: "button", onclick: () => gehe("station", idx) }, "Station wiederholen"),
+              el("button", { type: "button", onclick: () => gehe("lernpfad") }, "Zum Lernpfad"))));
+      }
+    });
+  }
+};
+
+/* ---------- Prüfung üben ---------- */
+function pruefAufgaben() { return DATEN.pruefung.teile.flatMap(t => t.aufgaben); }
+
+BILDER.pruefStart = () => {
+  const auf = pruefAufgaben();
+  const summe = auf.reduce((s, a) => s + a.punkte, 0);
+  const zeitWahl = el("input", { type: "checkbox", id: "mitZeit", checked: true });
+  buehne.append(zurueckZeile(),
+    el("div", { class: "karte held" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, DATEN.pruefung.hinweis),
+      el("ul", { class: "merk" },
+        el("li", {}, `${auf.length} Aufgaben, ${summe} Punkte, ${DATEN.lk.minuten} Minuten, Hilfsmittel: ${DATEN.lk.hilfsmittel}.`),
+        el("li", {}, "Gleiche Lernziele und ähnliche Aufgaben wie in der Lernkontrolle, aber andere Beispiele und Zahlen."),
+        el("li", {}, "Die Lösungen siehst du erst nach dem Abgeben. Offene Antworten bewertest du mit der Musterlösung selbst.")),
+      el("label", { class: "zeile", for: "mitZeit" }, zeitWahl, `Zeit anzeigen (${DATEN.lk.minuten} Minuten)`),
+      el("div", { class: "zeile" }, el("button", { class: "primaer pruef-start", type: "button", onclick: () => gehe("pruefung", { zeit: zeitWahl.checked }) }, "Probeprüfung starten"))),
+    STAND.pruefungen.length ? el("div", { class: "karte" }, el("h2", {}, "Deine letzten Probeprüfungen"),
+      el("ul", {}, STAND.pruefungen.slice(-5).reverse().map(p => el("li", {}, `${new Date(p.zeit).toLocaleDateString("de-CH")}: ${p.punkte} von ${p.max} Punkten`)))) : null);
+};
+
+BILDER.pruefung = (opt) => {
+  Zustand.inPruefung = true;
+  const max = pruefAufgaben().reduce((s, a) => s + a.punkte, 0);
+  const uhr = el("span", { class: "uhr" }, "");
+  const zusammen = el("div", { class: "karte held verborgen", id: "zusammenfassung" });
+  buehne.append(el("div", { class: "pruefkopf nicht-drucken" }, el("strong", {}, "Probeprüfung · " + DATEN.titel.replace(/^WAH · /, "")), uhr), zusammen);
+  const eintraege = [];
+  DATEN.pruefung.teile.forEach(teil => {
+    buehne.append(el("h2", { class: "teiltitel" }, teil.titel));
+    teil.aufgaben.forEach(a => {
+      const it = baueItem(a, "pruefung", null);
+      const fb = el("div", { class: "rueckmeldung verborgen" });
+      const karte = el("div", { class: "karte aufgabe" },
+        el("div", { class: "aufgkopf" }, el("strong", {}, "Aufgabe " + a.nr), el("span", { class: "gedaempft" }, `${lzName(a.lz)} · ${a.punkte} P.`)),
+        it.knoten, fb);
+      eintraege.push({ a, it, fb, karte, erreicht: null });
+      buehne.append(karte);
+    });
+  });
+  const abgabe = el("button", { class: "primaer abgeben", type: "button" }, "Prüfung abgeben");
+  const unten = el("div", { class: "zeile nicht-drucken" }, abgabe);
+  buehne.append(unten);
+  if (opt && opt.zeit) {
+    let rest = DATEN.lk.minuten * 60;
+    const zeige = () => { const m = Math.floor(Math.max(rest, 0) / 60), s = Math.max(rest, 0) % 60; uhr.textContent = rest > 0 ? `⏱ noch ${m}:${String(s).padStart(2, "0")}` : "⏱ Die Zeit ist um. Gib ab, wenn du fertig bist."; };
+    zeige();
+    laufenderTimer = setInterval(() => { rest--; zeige(); if (rest <= 0) timerStopp(); }, 1000);
+  }
+  let gespeichertIndex = null;
+  abgabe.addEventListener("click", () => {
+    const offen = eintraege.filter(e => !e.it.beantwortet()).length;
+    if (offen) frage(`${offen} Aufgabe(n) sind noch nicht beantwortet. Trotzdem abgeben?`, auswerten, "Abgeben", "Weiterarbeiten");
+    else auswerten();
+  });
+  function fbZeigen(e, anteil, loesung) {
+    e.fb.className = "rueckmeldung " + (anteil === 1 ? "ok" : anteil > 0 ? "teil" : "nein");
+    setze(e.fb, el("strong", {}, `${e.erreicht} von ${e.a.punkte} P. `),
+      anteil < 1 && loesung ? el("span", {}, "Lösung: ", txt(loesung), ". ") : null,
+      e.a.erklaerung ? el("span", {}, txt(e.a.erklaerung)) : null);
+  }
+  function auswerten() {
+    timerStopp();
+    Zustand.inPruefung = false;
+    uhr.textContent = "abgegeben";
+    eintraege.forEach(e => {
+      const r = e.it.pruefen();
+      if (r.anteil === null) {
+        e.fb.className = "rueckmeldung hinweis";
+        setze(e.fb, "Bewerte deine Antwort selbst (Knöpfe oben).");
+        e.it.selbst(w => { e.erreicht = halbPunkte(w * e.a.punkte); fbZeigen(e, w, null); zusammenfassen(); });
+      } else {
+        e.erreicht = halbPunkte(r.anteil * e.a.punkte);
+        fbZeigen(e, r.anteil, r.loesung);
+      }
+    });
+    setze(unten, 
+      el("button", { class: "primaer", type: "button", onclick: () => gehe("pruefung", opt) }, "Nochmals üben"),
+      el("button", { type: "button", onclick: () => window.print() }, "Drucken"),
+      el("button", { type: "button", onclick: () => gehe("start") }, "Zum Start"));
+    zusammenfassen();
+    window.scrollTo(0, 0);
+  }
+  function zusammenfassen() {
+    const total = eintraege.reduce((s, e) => s + (e.erreicht || 0), 0);
+    const unbewertet = eintraege.filter(e => e.erreicht === null).length;
+    const proLZ = DATEN.lernziele.map(z => {
+      const es = eintraege.filter(e => e.a.lz === z.id);
+      const m = es.reduce((s, e) => s + e.a.punkte, 0);
+      const p = es.reduce((s, e) => s + (e.erreicht || 0), 0);
+      return { z, m, p, quote: m ? p / m : 1 };
+    }).filter(x => x.m > 0);
+    const kann = proLZ.filter(x => x.quote >= 0.7), ueben = proLZ.filter(x => x.quote < 0.7);
+    const prozent = Math.round(total / max * 100);
+    zusammen.classList.remove("verborgen");
+    setze(zusammen, 
+      el("h1", {}, `Auswertung: ${total} von ${max} Punkten (${prozent} %)`),
+      el("p", {}, prozent >= 60 ? "In der Lernkontrolle ist ab 60 % genügend: Du bist auf gutem Weg." : "Für genügend brauchst du in der Lernkontrolle 60 %. Übe die Lernziele unten gezielt."),
+      unbewertet ? el("p", { class: "rueckmeldung hinweis" }, `${unbewertet} offene Antwort(en) musst du noch selbst bewerten (weiter unten bei der Aufgabe).`) : null,
+      el("div", { class: "tabwrap" }, el("table", { class: "ergebnis-lz" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Lernziel"), el("th", {}, "Punkte"), el("th", {}, "Stand"))),
+        el("tbody", {}, proLZ.map(x => el("tr", {},
+          el("td", {}, el("strong", {}, lzName(x.z.id) + " "), x.z.text),
+          el("td", {}, `${x.p} / ${x.m}`),
+          el("td", { class: x.quote >= 0.7 ? "gut" : "ueben" }, x.quote >= 0.7 ? "✓" : "üben")))))),
+      kann.length ? el("div", {}, el("h2", { class: "gut" }, "✓ Das kannst du schon"), el("ul", {}, kann.map(x => el("li", {}, lzName(x.z.id) + ": " + x.z.text)))) : null,
+      ueben.length ? el("div", {}, el("h2", { class: "ueben" }, "↻ Das übst du noch"),
+        el("ul", {}, ueben.map(x => {
+          const si = DATEN.stationen.findIndex(s => s.lz === x.z.id);
+          return el("li", {}, el("strong", {}, lzName(x.z.id) + ": "), x.z.text, el("br"),
+            el("span", { class: "gedaempft" }, "Üben mit: " + (x.z.wo || "Material der Einheit")),
+            si >= 0 ? el("button", { class: "klein nicht-drucken", type: "button", style: "margin-left:8px", onclick: () => gehe("station", si) }, "Zur Station " + (si + 1)) : null);
+        }))) : null);
+    const eintrag = { zeit: Date.now(), punkte: total, max };
+    if (gespeichertIndex === null) { STAND.pruefungen.push(eintrag); STAND.pruefungen = STAND.pruefungen.slice(-20); gespeichertIndex = STAND.pruefungen.length - 1; }
+    else STAND.pruefungen[gespeichertIndex] = eintrag;
+    standSpeichern();
+  }
+};
+
+/* ---------- Spiele ---------- */
+BILDER.spiele = () => {
+  buehne.append(zurueckZeile(), el("h1", {}, "🎲 Spiele"),
+    el("p", { class: "gedaempft" }, "Jedes Spiel übt Inhalte der Lernkontrolle. Dein Bestwert bleibt auf diesem Gerät gespeichert."),
+    el("div", { class: "menue" }, DATEN.spiele.map(sp => {
+      const b = STAND.spiele[sp.id];
+      return menueKnopf(sp.icon, sp.titel, sp.kurz + (b ? ` · Bestwert: ${b.text}` : ""), () => gehe("spiel", sp.id));
+    })));
+};
+
+BILDER.spiel = (id) => {
+  const sp = DATEN.spiele.find(s => s.id === id);
+  buehne.append(zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, sp.icon + " " + sp.titel),
+      el("p", {}, sp.regel),
+      el("div", { class: "zeile" }, el("button", { class: "primaer spiel-start", type: "button", onclick: () => SPIELE[sp.typ](sp) }, "Spiel starten"))));
+};
+
+function spielEnde(sp, erg, extra) {
+  timerStopp();
+  const alt = STAND.spiele[sp.id];
+  const neu = !alt || erg.besser(erg.wert, alt.wert);
+  if (neu) { STAND.spiele[sp.id] = { wert: erg.wert, text: erg.text }; standSpeichern(); }
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "karte akzent spielende" },
+      el("h1", {}, sp.icon + " " + sp.titel),
+      el("p", { class: "gross" }, erg.text),
+      neu ? el("p", { class: "rekord" }, "🏆 Neuer Bestwert auf diesem Gerät!") : el("p", { class: "gedaempft" }, "Dein Bestwert: " + alt.text),
+      extra || null,
+      el("div", { class: "zeile nicht-drucken" },
+        el("button", { class: "primaer", type: "button", onclick: () => SPIELE[sp.typ](sp) }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+}
+
+function fehlerListe(titel, liste) {
+  if (!liste.length) return el("p", { class: "gut" }, "Keine Fehler. Super!");
+  return el("div", {}, el("h2", {}, titel), el("ul", {}, liste.map(x => el("li", {}, txt(x)))));
+}
+
+const SPIELE = {};
+
+/* Bild-/Begriff-Paare: links Bild, rechts Begriff antippen */
+SPIELE.paare = (sp) => {
+  const runden = sp.daten.runden;
+  let r = 0, fehler = 0, total = 0;
+  function runde() {
+    const rd = runden[r];
+    const paare = mischen(rd.paare).slice(0, rd.anzahl || 6);
+    total += paare.length;
+    let wahl = null, gefunden = 0;
+    const lk = [], rk = [];
+    const fehlAnzeige = el("span", {}, `Fehlversuche: ${fehler}`);
+    const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Tippe links auf ein Bild und dann rechts auf das passende Feld.");
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, r + 1 < runden.length ? "Nächste Runde" : "Zum Ergebnis");
+    weiter.addEventListener("click", () => { r++; if (r < runden.length) runde(); else ende(); });
+    const spL = el("div", { class: "paarspalte" }), spR = el("div", { class: "paarspalte" });
+    mischen(paare.map((_, i) => i)).forEach(i => {
+      const b = el("button", { type: "button", class: "paarkarte links" }, el("span", { class: "paarbild", "aria-hidden": "true" }, paare[i][0]), el("span", {}, paare[i][1]));
+      b.addEventListener("click", () => { if (b.disabled) return; wahl = i; lk.forEach(x => x && x.classList.toggle("gewaehlt", x === b)); });
+      lk[i] = b; spL.append(b);
+    });
+    mischen(paare.map((_, i) => i)).forEach(j => {
+      const b = el("button", { type: "button", class: "paarkarte rechts" }, el("span", {}, paare[j][2]));
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        if (wahl === null) { info.className = "rueckmeldung hinweis"; info.textContent = "Tippe zuerst links auf ein Bild."; return; }
+        if (wahl === j) {
+          [lk[j], b].forEach(x => { x.classList.remove("gewaehlt"); x.classList.add("gefunden"); x.disabled = true; });
+          gefunden++;
+          info.className = "rueckmeldung ok";
+          setze(info, el("strong", {}, "Passt! "), txt(paare[j][3] || ""));
+          if (gefunden === paare.length) weiter.classList.remove("verborgen");
+        } else {
+          fehler++;
+          fehlAnzeige.textContent = `Fehlversuche: ${fehler}`;
+          b.classList.add("wackeln"); lk[wahl].classList.add("wackeln");
+          const l = lk[wahl];
+          setTimeout(() => { b.classList.remove("wackeln"); l.classList.remove("wackeln", "gewaehlt"); }, 450);
+          info.className = "rueckmeldung nein";
+          info.textContent = "Noch nicht. Versuche es nochmals.";
+        }
+        wahl = null;
+      });
+      rk[j] = b; spR.append(b);
+    });
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `Runde ${r + 1} von ${runden.length}: ${rd.titel}`), fehlAnzeige),
+      el("div", { class: "karte" }, el("div", { class: "paargitter" }, spL, spR), info, el("div", { class: "zeile" }, weiter)));
+  }
+  function ende() {
+    const sterne = fehler <= total * 0.15 ? "⭐⭐⭐" : fehler <= total * 0.4 ? "⭐⭐" : "⭐";
+    spielEnde(sp, { wert: fehler, text: `${sterne} ${total} Paare mit ${fehler} Fehlversuchen`, besser: (n, a) => n < a });
+  }
+  runde();
+};
+
+/* Wahr-Falsch-Blitz: Aussagen gegen die Zeit beurteilen */
+SPIELE.blitz = (sp) => {
+  const d = sp.daten;
+  const liste = mischen(d.aussagen);
+  let i = 0, ok = 0, rest = d.zeit, gesperrt = false, beendet = false;
+  const lauf = ++spielLauf;
+  const falsch = [];
+  const balken = el("i", { style: "width:100%" });
+  const zeitText = el("span", {}, `⏱ ${rest} s`);
+  const stand = el("span", {}, "✓ 0");
+  const karte = el("div", { class: "karte blitzkarte", "aria-live": "polite" }, "");
+  const ja = el("button", { type: "button", class: "blitz-ja" }, "✓ stimmt");
+  const nein = el("button", { type: "button", class: "blitz-nein" }, "✗ stimmt nicht");
+  ja.addEventListener("click", () => antwort(true));
+  nein.addEventListener("click", () => antwort(false));
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "spielkopf" }, zeitText, stand),
+    el("div", { class: "zeitbalken" }, balken), karte, el("div", { class: "blitzknoepfe" }, ja, nein));
+  const zeige = () => { karte.className = "karte blitzkarte"; setze(karte, txt(liste[i].t)); gesperrt = false; };
+  function antwort(w) {
+    if (gesperrt) return;
+    gesperrt = true;
+    const a = liste[i];
+    const r = w === a.w;
+    if (r) ok++; else falsch.push(`«${a.t}» ${a.w ? "stimmt" : "stimmt nicht"}. ${a.e}`);
+    stand.textContent = "✓ " + ok;
+    karte.classList.add(r ? "blink-ok" : "blink-nein");
+    setTimeout(() => { if (lauf !== spielLauf || beendet) return; i++; if (i >= liste.length) ende(); else zeige(); }, r ? 350 : 700);
+  }
+  function ende() {
+    if (beendet) return;
+    beendet = true;
+    timerStopp();
+    spielEnde(sp, { wert: ok, text: `${ok} von ${i} Aussagen richtig beurteilt`, besser: (n, a) => n > a },
+      fehlerListe("Das schaust du nochmals an", falsch));
+  }
+  zeige();
+  laufenderTimer = setInterval(() => {
+    rest--; zeitText.textContent = `⏱ ${Math.max(rest, 0)} s`; balken.style.width = Math.max(rest, 0) / d.zeit * 100 + "%";
+    if (rest <= 0) ende();
+  }, 1000);
+};
+
+/* Rechenstation und andere Aufgabenfolgen (Reihenfolge, Lückentext) */
+function folgeSpiel(sp, aufgaben, einheit) {
+  aufgabenFolge(aufgaben, {
+    zurueck: () => zurueckZeile("← Spiele", "spiele"),
+    kopf: (i, n) => `${sp.icon} ${sp.titel} · ${einheit} ${i + 1} von ${n}`,
+    ende: (punkte, n) => {
+      const p = halbPunkte(punkte);
+      spielEnde(sp, { wert: p / n, text: `${p} von ${n} ${einheit === "Aufgabe" ? "Aufgaben" : "Runden"} richtig`, besser: (a, b) => a > b });
+    }
+  });
+}
+SPIELE.rechnen = (sp) => folgeSpiel(sp, mischen(sp.daten.aufgaben).slice(0, sp.daten.runde || 6).map(a => ({ typ: "zahl", ...a })), "Aufgabe");
+SPIELE.reihenfolge = (sp) => folgeSpiel(sp, sp.daten.runden.map(a => ({ typ: "reihenfolge", ...a })), "Runde");
+SPIELE.luecke = (sp) => folgeSpiel(sp, mischen(sp.daten.texte).slice(0, sp.daten.runde || 4).map(a => ({ typ: "luecke", ...a })), "Runde");
+
+/* Escape-Rätsel: drei Räume, jede richtige Antwort liefert eine Ziffer des Codes */
+SPIELE.escape = (sp) => {
+  const raeume = sp.daten.raeume;
+  const start = Date.now();
+  let r = 0;
+  const uhr = el("span", { class: "uhr" }, "⏱ 0:00");
+  const zeit = () => { const s = Math.floor((Date.now() - start) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  laufenderTimer = setInterval(() => { uhr.textContent = "⏱ " + zeit(); }, 1000);
+  function raum() {
+    window.scrollTo(0, 0);
+    const rm = raeume[r];
+    const wahl = rm.fragen.map(() => null);
+    const ziffern = rm.fragen.map(f => f.typ === "zahl" ? null : mischen([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, f.antworten.length));
+    let versuche = 0;
+    const slots = rm.fragen.map(() => el("span", { class: "codeziffer" }, "?"));
+    const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Löse die Rätsel. Jede Antwort liefert eine Ziffer für das Schloss.");
+    const karten = rm.fragen.map((f, q) => {
+      let inhalt;
+      if (f.typ === "zahl") {
+        const inp = el("input", { type: "text", inputmode: "numeric", maxlength: "1", class: "zahlfeld", style: "width:5rem", "aria-label": "Ziffer" });
+        inp.addEventListener("input", () => { const z = zahlLesen(inp.value); wahl[q] = isNaN(z) ? null : z; slots[q].textContent = isNaN(z) ? "?" : String(z); });
+        inhalt = el("label", { class: "zahlzeile" }, "Ziffer:", inp);
+      } else {
+        const kn = [];
+        inhalt = el("div", { class: "antworten" }, mischen(f.antworten.map((_, i) => i)).map(i => {
+          const b = el("button", { type: "button", class: "antwort" }, el("span", { class: "ziffer" }, String(ziffern[q][i])), txt(f.antworten[i]));
+          b.addEventListener("click", () => { wahl[q] = i; kn.forEach(x => x.classList.toggle("gewaehlt", x === b)); slots[q].textContent = String(ziffern[q][i]); });
+          kn.push(b); return b;
+        }));
+      }
+      return el("div", { class: "karte aufgabe" }, el("strong", {}, `Rätsel ${q + 1}`), f.info ? el("div", { class: "infokasten" }, txt(f.info)) : null, el("h2", { class: "frage" }, txt(f.frage)), inhalt);
+    });
+    const oeffnen = el("button", { class: "primaer oeffnen", type: "button" }, "🔓 Schloss öffnen");
+    oeffnen.addEventListener("click", () => {
+      if (wahl.some(w => w === null)) { info.className = "rueckmeldung hinweis"; info.textContent = "Dir fehlen noch Ziffern."; return; }
+      const richtig = rm.fragen.map((f, q) => f.typ === "zahl" ? wahl[q] === f.loesung : wahl[q] === f.richtig);
+      const n = richtig.filter(Boolean).length;
+      if (n === rm.fragen.length) {
+        info.className = "rueckmeldung ok";
+        setze(info, el("strong", {}, "Klick! Das Schloss ist offen. "), el("ul", {}, rm.fragen.map(f => el("li", {}, txt(f.erklaerung || "")))));
+        oeffnen.classList.add("verborgen");
+        const w = el("button", { class: "primaer weiter", type: "button" }, r + 1 < raeume.length ? "Weiter in den nächsten Raum" : "Zum Ausgang");
+        w.addEventListener("click", () => { r++; if (r < raeume.length) raum(); else spielEnde(sp, { wert: Math.floor((Date.now() - start) / 1000), text: `🏃 Ausbruch geschafft in ${zeit()}`, besser: (a, b) => a < b }); });
+        info.after(w);
+      } else {
+        versuche++;
+        info.className = "rueckmeldung nein";
+        info.textContent = `Das Schloss bleibt zu. ${n} von ${rm.fragen.length} Ziffern stimmen.` + (versuche >= 2 ? " Die markierten Rätsel prüfst du nochmals." : "");
+        if (versuche >= 2) karten.forEach((k, q) => k.classList.toggle("pruefen", !richtig[q]));
+      }
+    });
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `${rm.icon} Raum ${r + 1} von ${raeume.length}: ${rm.titel}`), uhr),
+      el("div", { class: "karte akzent" }, el("p", {}, txt(rm.geschichte)), el("div", { class: "codefeld", "aria-label": "Code" }, slots)),
+      ...karten, info, el("div", { class: "zeile" }, oeffnen));
+  }
+  raum();
+};
+
+/* Duell gegen die Zeit: so viele Fragen wie möglich, Serienbonus */
+SPIELE.duell = (sp) => {
+  const d = sp.daten;
+  const pool = mischen(d.fragen);
+  let i = 0, punkte = 0, serie = 0, rest = d.zeit, richtigZ = 0, gesperrt = false, beendet = false;
+  const lauf = ++spielLauf;
+  const falsch = [];
+  const zeitText = el("span", {}, `⏱ ${rest} s`);
+  const stand = el("span", {}, "0 Punkte");
+  const balken = el("i", { style: "width:100%" });
+  const flaeche = el("div", { class: "karte" });
+  setze(buehne, zurueckZeile("← Spiele", "spiele"),
+    el("div", { class: "spielkopf" }, zeitText, stand), el("div", { class: "zeitbalken" }, balken), flaeche);
+  function zeige() {
+    gesperrt = false;
+    const a = pool[i];
+    const reihe = mischen(a.antworten.map((_, k) => k));
+    const kn = [];
+    const rm = el("div", { class: "rueckmeldung verborgen" });
+    setze(flaeche, 
+      a.schwer ? el("p", { class: "rekord" }, "⭐ Mut-Frage: doppelte Punkte") : null,
+      el("h2", { class: "frage" }, txt(a.frage)),
+      el("div", { class: "antworten" }, reihe.map(k => {
+        const b = el("button", { type: "button", class: "antwort" }, txt(a.antworten[k]));
+        b.addEventListener("click", () => {
+          if (gesperrt) return;
+          gesperrt = true;
+          const r = k === a.richtig;
+          kn.forEach(x => { x.b.disabled = true; if (x.k === a.richtig) x.b.classList.add("richtig"); else if (x.k === k) x.b.classList.add("falsch"); });
+          if (r) { serie++; richtigZ++; const p = (a.schwer ? 20 : 10) + (serie >= 3 ? 5 : 0); punkte += p; rm.className = "rueckmeldung ok"; rm.textContent = `+${p} Punkte` + (serie >= 3 ? ` (Serie ${serie})` : ""); }
+          else { serie = 0; falsch.push(`${a.frage} Richtig: ${a.antworten[a.richtig]}. ${a.erklaerung || ""}`); rm.className = "rueckmeldung nein"; setze(rm, "Noch nicht. ", txt(a.erklaerung || "")); }
+          stand.textContent = punkte + " Punkte";
+          setTimeout(() => { if (lauf !== spielLauf || beendet) return; i++; if (i >= pool.length || rest <= 0) ende(); else zeige(); }, r ? 500 : 1400);
+        });
+        kn.push({ b, k }); return b;
+      })), rm);
+  }
+  function ende() {
+    if (beendet) return;
+    beendet = true;
+    timerStopp();
+    spielEnde(sp, { wert: punkte, text: `${punkte} Punkte · ${richtigZ} von ${i} richtig`, besser: (n, a) => n > a }, fehlerListe("Das schaust du nochmals an", falsch));
+  }
+  zeige();
+  laufenderTimer = setInterval(() => {
+    rest--; zeitText.textContent = `⏱ ${Math.max(rest, 0)} s`; balken.style.width = Math.max(rest, 0) / d.zeit * 100 + "%";
+    if (rest <= 0 && !gesperrt) ende();
+  }, 1000);
+};
+
+/* Memory: Begriff und Erklärung aufdecken */
+SPIELE.memory = (sp) => {
+  const d = sp.daten;
+  const paare = mischen(d.paare).slice(0, d.anzahl || 6);
+  const karten = mischen(paare.flatMap((p, i) => [{ p: i, t: p[0] }, { p: i, t: p[1] }]));
+  let offen = [], zuege = 0, gefunden = 0, sperre = false;
+  const lauf = ++spielLauf;
+  const stand = el("span", {}, "Züge: 0");
+  const info = el("div", { class: "rueckmeldung", "aria-live": "polite" }, "Decke zwei Karten auf. Passen Begriff und Erklärung zusammen, bleiben sie offen.");
+  const gitter = el("div", { class: "memgitter" });
+  const kn = karten.map((k, idx) => {
+    const b = el("button", { type: "button", class: "memkarte zu", "aria-label": "verdeckte Karte" }, "?");
+    b.addEventListener("click", () => {
+      if (sperre || b.disabled || offen.includes(idx)) return;
+      b.className = "memkarte offen"; b.textContent = k.t;
+      offen.push(idx);
+      if (offen.length === 2) {
+        zuege++; stand.textContent = "Züge: " + zuege;
+        const [x, y] = offen;
+        if (karten[x].p === karten[y].p) {
+          [kn[x], kn[y]].forEach(c => { c.className = "memkarte gefunden"; c.disabled = true; });
+          gefunden++; offen = [];
+          info.className = "rueckmeldung ok"; info.textContent = `Paar gefunden: ${paare[karten[x].p][0]}`;
+          if (gefunden === paare.length) setTimeout(() => lauf === spielLauf && spielEnde(sp, { wert: zuege, text: `Alle ${paare.length} Paare in ${zuege} Zügen`, besser: (n, a) => n < a },
+            el("ul", {}, paare.map(p => el("li", {}, el("strong", {}, p[0] + ": "), p[1])))), 600);
+        } else {
+          sperre = true;
+          info.className = "rueckmeldung"; info.textContent = "Passt nicht. Merke dir die Karten.";
+          setTimeout(() => { if (lauf !== spielLauf) return; [kn[x], kn[y]].forEach(c => { c.className = "memkarte zu"; c.textContent = "?"; }); offen = []; sperre = false; }, 1200);
+        }
+      }
+    });
+    gitter.append(b);
+    return b;
+  });
+  setze(buehne, zurueckZeile("← Spiele", "spiele"), el("div", { class: "spielkopf" }, el("span", {}, `${paare.length} Paare`), stand), gitter, info);
+};
+
+/* Quizshow mit Punkteleiter und zwei Jokern; erreichte Punkte gehen nie verloren */
+SPIELE.quizshow = (sp) => {
+  const stufen = sp.daten.stufen;
+  const max = stufen.reduce((s, x) => s + x.punkte, 0);
+  let s = 0, punkte = 0, j5050 = true, jTipp = true, fehlversuch = false;
+  const benutzt = new Set();
+  function leiter() {
+    return el("div", { class: "leiter", "aria-label": "Punkteleiter" }, stufen.map((x, k) =>
+      el("span", { class: k === s ? "jetzt" : k < s ? "geschafft" : "" }, el("span", {}, `Stufe ${k + 1}`), el("span", {}, `${x.punkte}`))));
+  }
+  function zeige() {
+    window.scrollTo(0, 0);
+    const st = stufen[s];
+    let frei = st.fragen.filter(f => !benutzt.has(f));
+    if (!frei.length) frei = st.fragen;
+    const a = frei[Math.floor(Math.random() * frei.length)];
+    benutzt.add(a);
+    const reihe = mischen(a.antworten.map((_, k) => k));
+    const kn = [];
+    let gesperrt = false;
+    const rm = el("div", { class: "rueckmeldung verborgen" });
+    const weiter = el("button", { class: "primaer verborgen weiter", type: "button" }, "Weiter");
+    const k5050 = el("button", { type: "button", class: "klein", disabled: !j5050 }, "50:50");
+    const kTipp = el("button", { type: "button", class: "klein", disabled: !jTipp }, "💡 Tipp");
+    k5050.addEventListener("click", () => {
+      if (!j5050 || gesperrt) return; j5050 = false; k5050.disabled = true;
+      mischen(kn.filter(x => x.k !== a.richtig)).slice(0, Math.max(0, kn.length - 2)).forEach(x => { x.b.disabled = true; x.b.style.visibility = "hidden"; });
+    });
+    kTipp.addEventListener("click", () => {
+      if (!jTipp || gesperrt) return; jTipp = false; kTipp.disabled = true;
+      rm.className = "rueckmeldung hinweis"; setze(rm, "💡 ", txt(a.tipp || "Zu dieser Frage gibt es keinen Tipp. Nimm den 50:50-Joker."));
+    });
+    const box = el("div", { class: "antworten" }, reihe.map(k => {
+      const b = el("button", { type: "button", class: "antwort" }, txt(a.antworten[k]));
+      b.addEventListener("click", () => {
+        if (gesperrt) return;
+        gesperrt = true;
+        kn.forEach(x => { x.b.disabled = true; if (x.k === a.richtig) x.b.classList.add("richtig"); else if (x.k === k) x.b.classList.add("falsch"); });
+        if (k === a.richtig) {
+          punkte += st.punkte; fehlversuch = false;
+          rm.className = "rueckmeldung ok"; setze(rm, el("strong", {}, `Richtig! +${st.punkte} Punkte. `), txt(a.erklaerung || ""));
+          weiter.textContent = s + 1 < stufen.length ? "Nächste Stufe" : "Zum Ergebnis";
+          weiter.onclick = () => { s++; if (s < stufen.length) zeige(); else ende(); };
+        } else if (!fehlversuch) {
+          fehlversuch = true;
+          rm.className = "rueckmeldung nein"; setze(rm, el("strong", {}, "Noch nicht. "), txt(a.erklaerung || ""), " Du bekommst eine zweite Frage auf dieser Stufe.");
+          weiter.textContent = "Zweite Chance";
+          weiter.onclick = zeige;
+        } else {
+          fehlversuch = false;
+          rm.className = "rueckmeldung nein"; setze(rm, el("strong", {}, "Noch nicht. "), txt(a.erklaerung || ""), " Es geht ohne Punkte eine Stufe weiter.");
+          weiter.textContent = s + 1 < stufen.length ? "Nächste Stufe" : "Zum Ergebnis";
+          weiter.onclick = () => { s++; if (s < stufen.length) zeige(); else ende(); };
+        }
+        weiter.classList.remove("verborgen");
+      });
+      kn.push({ b, k }); return b;
+    }));
+    setze(buehne, zurueckZeile("← Spiele", "spiele"),
+      el("div", { class: "spielkopf" }, el("span", {}, `Stufe ${s + 1} von ${stufen.length} · ${st.punkte} Punkte`), el("span", {}, `Konto: ${punkte}`)),
+      el("div", { class: "showgitter" },
+        el("div", { class: "karte" }, el("h2", { class: "frage" }, txt(a.frage)), box, el("div", { class: "zeile" }, k5050, kTipp), rm, el("div", { class: "zeile" }, weiter)),
+        leiter()));
+  }
+  function ende() { spielEnde(sp, { wert: punkte, text: `${punkte} von ${max} Punkten`, besser: (n, a) => n > a }); }
+  zeige();
+};
+
+/* ========================================================================
+   7. DATENPRÜFUNG UND START
+   ======================================================================== */
+function datenPruefen() {
+  const fehler = [];
+  const pr = (a, wo) => {
+    if (!ITEM[a.typ]) { fehler.push(wo + ": unbekannter Typ " + a.typ); return; }
+    if (a.typ === "mc" && !(a.richtig >= 0 && a.richtig < a.antworten.length)) fehler.push(wo + ": richtig ausserhalb");
+    if (a.typ === "multi" && a.richtig.some(i => i >= a.antworten.length)) fehler.push(wo + ": richtig ausserhalb");
+    if (a.typ === "zuordnung") a.zeilen.forEach(z => { if (!a.optionen.includes(z[1])) fehler.push(wo + ": Option fehlt: " + z[1]); });
+    if (a.typ === "luecke") {
+      const n = (a.text.match(/\{\{\d+\}\}/g) || []).length;
+      if (n !== a.loesungen.length) fehler.push(wo + ": Lücken " + n + " ≠ Lösungen " + a.loesungen.length);
+      a.loesungen.forEach(l => { const ls = Array.isArray(l) ? l : [l]; if (!ls.some(x => a.wortbank.includes(x))) fehler.push(wo + ": Lösung nicht in Wortbank: " + ls[0]); });
+    }
+    if (a.typ === "zahl" && typeof a.loesung !== "number") fehler.push(wo + ": loesung keine Zahl");
+  };
+  DATEN.stationen.forEach((s, i) => {
+    if (!DATEN.lernziele.some(z => z.id === s.lz)) fehler.push("Station " + (i + 1) + ": LZ unbekannt");
+    s.uebungen.forEach((a, k) => pr(a, `Station ${i + 1} Übung ${k + 1}`));
+  });
+  pruefAufgaben().forEach(a => { pr(a, "Prüfung " + a.nr); if (!DATEN.lernziele.some(z => z.id === a.lz)) fehler.push("Prüfung " + a.nr + ": LZ unbekannt"); });
+  const summe = pruefAufgaben().reduce((s, a) => s + a.punkte, 0);
+  if (Math.abs(summe - DATEN.lk.punkte) > 1e-9) fehler.push(`Prüfung: ${summe} Punkte statt ${DATEN.lk.punkte}`);
+  DATEN.spiele.forEach(sp => {
+    if (!SPIELE[sp.typ]) fehler.push("Spiel " + sp.id + ": Typ fehlt");
+    if (sp.typ === "rechnen") sp.daten.aufgaben.forEach((a, k) => pr({ typ: "zahl", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "luecke") sp.daten.texte.forEach((a, k) => pr({ typ: "luecke", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "duell") sp.daten.fragen.forEach((a, k) => pr({ typ: "mc", ...a }, `Spiel ${sp.id} ${k + 1}`));
+    if (sp.typ === "quizshow") sp.daten.stufen.forEach((st, k) => st.fragen.forEach((a, m) => pr({ typ: "mc", ...a }, `Spiel ${sp.id} Stufe ${k + 1}.${m + 1}`)));
+    if (sp.typ === "escape") sp.daten.raeume.forEach((rm, k) => rm.fragen.forEach((f, m) => {
+      if (f.typ === "zahl") { if (!(Number.isInteger(f.loesung) && f.loesung >= 0 && f.loesung <= 9)) fehler.push(`Escape ${k + 1}.${m + 1}: Ziffer 0-9 nötig`); }
+      else pr({ typ: "mc", ...f }, `Escape ${k + 1}.${m + 1}`);
+    }));
+  });
+  fehler.forEach(f => console.error("Datenfehler: " + f));
+  return fehler.length === 0;
+}
+
+document.title = DATEN.titel;
+$("#titel").textContent = DATEN.kurztitel || DATEN.titel;
+if (istReal) document.body.classList.add("real");
+$("#heim").addEventListener("click", () => {
+  if (Zustand.inPruefung) frage("Probeprüfung abbrechen? Deine Antworten gehen verloren.", () => gehe("start"), "Abbrechen", "Weiterarbeiten");
+  else gehe("start");
+});
+if (DATEN.wortspeicher && DATEN.wortspeicher.length) {
+  const wb = $("#wortBtn");
+  wb.classList.remove("verborgen");
+  wb.addEventListener("click", () => {
+    const hg = el("div", { class: "dialog-hg nicht-drucken" });
+    hg.addEventListener("click", e => { if (e.target === hg) hg.remove(); });
+    hg.append(el("div", { class: "dialog" }, el("h2", {}, "📖 Wortspeicher"),
+      el("ul", { class: "wortliste" }, DATEN.wortspeicher.map(([w, e]) => el("li", {}, el("strong", {}, w + ": "), e))),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => hg.remove() }, "Schliessen"))));
+    document.body.append(hg);
+  });
+}
+datenPruefen();
+gehe("start");
+
+</script>
+</body>
+</html>

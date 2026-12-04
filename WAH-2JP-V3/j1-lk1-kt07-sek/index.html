@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 1 · Kochtag 7 · Sek</title>
+<style>
+:root{
+  --bg:#f3f6f2; --karte:#ffffff; --text:#1b2430; --gedaempft:#566270;
+  --akzent:#1f6b4f; --akzent-hell:#2e9b72; --akzent-zart:#e6f3ec; --rand:#d6dee3;
+  --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:12px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:180px;font-size:1rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.2rem;margin:.3em 0 .5em;line-height:1.3}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;
+       touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.primaer[disabled]{opacity:.45}
+.klein{min-height:40px;padding:6px 12px;font-size:.92rem}
+.zurueck{background:transparent;border:1px solid var(--rand);font-size:.95rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zeile.rechts{justify-content:flex-end}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.chip{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--akzent-zart);
+      color:var(--akzent);font-weight:700;vertical-align:middle;white-space:nowrap}
+.chip.al{background:#fbf1da;color:#7a5a07}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.menue button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px}
+.menue .gross{font-size:2rem;line-height:1}
+.menue strong{font-size:1.1rem}
+.izk{list-style:none;padding:0;margin:8px 0}
+.izk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #edf1ef}
+.izk li:last-child{border-bottom:none}
+.izk .lz{font-weight:700;color:var(--akzent);min-width:42px}
+.sterne{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.leiste{height:10px;background:#e3e9e6;border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+/* Lernpfad */
+.pfad{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.pfad li{position:relative;padding-left:66px;margin-bottom:12px}
+.pfad li::before{content:"";position:absolute;left:25px;top:52px;bottom:-14px;width:4px;background:#cfdcd5}
+.pfad li:last-child::before{display:none}
+.pfad .knoten{position:absolute;left:4px;top:6px;width:46px;height:46px;border-radius:50%;background:#fff;
+              border:3px solid var(--akzent);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--akzent)}
+.pfad .knoten.fertig{background:var(--akzent);color:#fff}
+.pfad button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;min-height:62px}
+.pfad .ico{font-size:1.6rem}
+.merke ul{margin:.3em 0;padding-left:1.2em}
+.merke li{margin:.25em 0}
+.wortspeicher{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wortspeicher span{background:#f3f0e4;border:1px solid #e2dcc2;border-radius:8px;padding:2px 9px;font-size:.92rem}
+/* Aufgaben */
+.frage{font-weight:600;margin:.2em 0 .6em}
+.antworten{display:grid;gap:10px;margin:10px 0}
+.antwort{text-align:left;width:100%;display:flex;gap:10px;align-items:center}
+.antwort .buchst{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;
+                 background:#eef2f0;font-weight:700;font-size:.9rem}
+.antwort.gewaehlt,.waehlbar.gewaehlt{border:2px solid var(--akzent);background:var(--akzent-zart)}
+.antwort.richtig,.waehlbar.richtig{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38;font-weight:600}
+.antwort.falsch,.waehlbar.falsch{background:#fbeceb;border:2px solid var(--falsch);color:#8c271f}
+.antwort.fehlt,.waehlbar.fehlt{border:2px dashed var(--richtig)}
+.antwort[disabled],.waehlbar[disabled]{opacity:1;color:inherit}
+.zwei-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei-spalten .spalte{display:grid;gap:8px;align-content:start}
+.waehlbar{text-align:left;width:100%;position:relative;padding-right:40px}
+.waehlbar .nr{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;border-radius:50%;
+              background:var(--akzent);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.waehlbar.aktiv{outline:3px solid var(--gold);outline-offset:1px}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reihe li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--rand);border-radius:12px;padding:6px 8px}
+.reihe li .pos{font-weight:700;color:var(--akzent);min-width:26px;text-align:center}
+.reihe li .inhalt{flex:1}
+.reihe li button{min-width:48px;padding:6px}
+.reihe li.richtig{border:2px solid var(--richtig);background:#eef8f2}
+.reihe li.falsch{border:2px solid var(--falsch);background:#fdf1f0}
+.lueckentext{line-height:2.4}
+select{font:inherit;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--rand);background:#fff;max-width:100%}
+select.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+select.falsch{border:2px solid var(--falsch);background:#fbeceb}
+input[type=text],textarea{font:inherit;min-height:var(--tap);padding:10px;border:1px solid var(--rand);border-radius:10px;width:100%;background:#fff}
+input.kurz{width:170px;max-width:100%}
+input.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+input.falsch{border:2px solid var(--falsch);background:#fbeceb}
+textarea{min-height:110px;resize:vertical}
+.einheit{font-weight:600;margin-left:6px}
+.korrektur{font-size:.95rem;margin-top:6px;color:#145c38}
+.tab-wahl{width:100%;border-collapse:collapse;margin:8px 0}
+.tab-wahl td,.tab-wahl th{border-bottom:1px solid var(--rand);padding:8px 6px;vertical-align:middle;text-align:left}
+.tab-wahl .optionen{display:flex;flex-wrap:wrap;gap:6px}
+.tab-wahl .optionen button{min-height:44px;padding:6px 10px;font-size:.92rem}
+.satz{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf1ef}
+.satz .nr{font-weight:700;color:var(--akzent);min-width:24px}
+.satz .inhalt{flex:1}
+.satz button{min-width:110px}
+.satz.markiert{background:#fff8e6}
+.material{margin:8px 0 12px}
+.material table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}
+.material th,.material td{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:middle}
+.material th{background:#eef3f0}
+.material .info{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:8px 12px;border-radius:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.halb{background:#fbf4e1;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8c271f}
+.muster{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:10px 12px;border-radius:8px;margin:8px 0}
+.kriterium{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.kriterium input{width:26px;height:26px;margin-top:2px;flex:none}
+.ico-svg{display:inline-block;vertical-align:middle;line-height:0}
+.ico-svg svg{width:2.4em;height:2.4em}
+.ico-svg.gross svg{width:4.2em;height:4.2em}
+table.auswertung{width:100%;border-collapse:collapse}
+table.auswertung td,table.auswertung th{border-bottom:1px solid var(--rand);padding:8px 6px;text-align:left;vertical-align:top}
+.lz-zeile{padding:10px 0;border-bottom:1px solid #edf1ef}
+.lz-zeile .status{font-weight:700}
+.lz-zeile .status.ok{color:var(--richtig)}
+.lz-zeile .status.ueben{color:#9a5b00}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border-radius:8px;background:#eef3f0}
+.uhr.knapp{background:#fbeceb;color:#8c271f}
+.navchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.navchips button{min-height:40px;min-width:44px;padding:4px 8px;font-size:.9rem}
+.navchips button.beantwortet{background:var(--akzent-zart);border-color:var(--akzent)}
+.navchips button.aktuell{outline:3px solid var(--gold)}
+/* Spiele */
+.spielkopf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.anzeige{display:flex;gap:8px;flex-wrap:wrap}
+.anzeige span{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.memory{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.memory button{min-height:108px;font-size:.95rem;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px}
+.memory button.zu{background:linear-gradient(135deg,var(--akzent),var(--akzent-hell));color:#fff;font-size:1.8rem;border-color:var(--akzent)}
+.memory button.offen{background:#fffdf3;border:2px solid var(--gold)}
+.memory button.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.karte-mitte{font-size:1.25rem;font-weight:600;text-align:center;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.kat-knoepfe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kat-knoepfe button{min-height:64px;font-weight:600}
+.blitz-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitz-knoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.btn-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c38}
+.btn-nein{background:#fbeceb;border-color:var(--falsch);color:#8c271f}
+.blinken-ok{animation:ok .45s}
+.blinken-nein{animation:nein .45s}
+@keyframes ok{0%{background:#c9ecd7}100%{background:#fff}}
+@keyframes nein{0%{background:#f6cdc9}100%{background:#fff}}
+.leiter{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:3px}
+.leiter li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;font-size:.9rem;background:#f4f6f5}
+.leiter li.sicher{font-weight:700;border:1px solid var(--gold)}
+.leiter li.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter li.erreicht{background:#e6f4ec}
+.show{display:grid;grid-template-columns:1fr 200px;gap:14px}
+.code-felder{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code-felder input{width:64px;text-align:center;font-size:1.5rem;font-weight:700}
+.schloss{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+.schloss .zu{font-size:1.6rem}
+.zeitstrahl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.zeitstrahl li{background:#e6f4ec;border:1px solid var(--richtig);border-radius:10px;padding:8px 10px}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+.fuss{margin-top:28px;color:var(--gedaempft);font-size:.85rem;text-align:center}
+@media (hover:hover){
+  button:not([disabled]):hover{border-color:var(--akzent-hell)}
+}
+@media (max-width:620px){
+  .zwei-spalten{grid-template-columns:1fr}
+  .show{grid-template-columns:1fr}
+  .satz{flex-wrap:wrap}
+  .satz button{min-width:0}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  button,.nicht-drucken,.kopfleiste{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+</style>
+</head>
+<body class="sek">
+<div class="huelle"><main id="buehne"></main></div>
+<script>
+/* ========================================================================
+   1. INHALT - nur dieser Block wird angepasst. Die Logik darunter kennt
+   keine konkreten Fragen.
+   Aufgabentypen: mc (eine Antwort), multi (mehrere), wf (stimmt/stimmt nicht),
+   zuordnung (Paare), reihenfolge, luecke (Lückentext mit Wortbank), zahl,
+   uhrzeit, text (Fachbegriff tippen), tabelle (pro Zeile eine Spalte),
+   fehlersuche, offen (Selbstkontrolle mit Musterlösung).
+   "richtig" zählt immer ab 1 (1 = erste Antwort bzw. erste Spalte).
+   **fett** und {{icon:name}} (Pflegesymbole, Schnittformen) sind erlaubt.
+   Quellen: specs/Sek/KT07 (LK 1, Lernziele-Blatt), Material KT01-KT06 V3.
+   ======================================================================== */
+const DATEN = {
+  app: {
+    titel: "WAH · Lernkontrolle 1 · Kochtag 7 · Sek",
+    kurztitel: "WAH · LK 1 · Sek",
+    untertitel: "Garmethoden, Küchenorganisation und Blätterteig: Übe für die Lernkontrolle 1 an Kochtag 7.",
+    anleitung: "1. Arbeite den Lernpfad durch: kurze Theorie, dann Übungen mit Rückmeldung. 2. Festige dein Wissen mit den Spielen. 3. Schreibe zum Schluss die Probeprüfung und vergleiche dein Ergebnis mit den Lernzielen.",
+    fuss: "Lernapp WAH · 2. Oberstufe Sek · KI-Jahresplanung V3 · ohne Login, deine Daten bleiben auf diesem Gerät.",
+    schluessel: "wah2jp-v3-j1-lk1-kt07-sek"
+  },
+
+  lernziele: [
+    { id: "LZ1", art: "gL", text: "Ich kann Sieden, Dämpfen, Dünsten und Kurzbraten unterscheiden und Fehler beim Garen und Binden erklären." },
+    { id: "LZ2", art: "gL", text: "Ich kann Küchengeräte und Schnittformen richtig benennen." },
+    { id: "LZ3", art: "gL", text: "Ich kann die Hygieneregeln in der Küche und bei der Küchenwäsche anwenden und Fehler verbessern." },
+    { id: "LZ4", art: "gL", text: "Ich kann mit einem Zeitplan die Arbeit in der Gruppe planen." },
+    { id: "LZ5", art: "gL", text: "Ich kann einen Quarkblätterteig herstellen und mit dem Wasserdampf erklären, warum er aufgeht." },
+    { id: "LZ6", art: "aL", text: "Ich kann begründen, welche Garmethode zu einem Gericht passt, und beurteilen, wie schonend eine Zubereitung ist." },
+    { id: "LZ7", art: "aL", text: "Ich kann beurteilen, ob sich selbst gemachter Blätterteig lohnt, und begründen, wie oft Blätterteiggebäck auf den Tisch passt." }
+  ],
+
+  stationen: [
+    { lz: "LZ1", titel: "Garmethoden und Fehler erklären", icon: "🍲",
+      wo: "AB 4 (Ordner KT02\\V3), AB 5 (KT03\\V3), AB 9 und AB 10 (KT05\\V3), AB 12 (KT06\\V3), TT S. 58-61",
+      merke: [
+        "**Sieden**: viel Wasser, 100 °C · Hauptziel Quellen · erst salzen, wenn das Wasser siedet · Biss-Probe (al dente)",
+        "**Dämpfen**: Wasserdampf über wenig Wasser, Deckel zu · Hauptziel Nährstoffe erhalten",
+        "**Dünsten**: wenig Fett, mittlere Temperatur, immer wieder rühren · Hauptziel Aroma bilden",
+        "**Kurzbraten**: sehr heisses Fett, wenige Stücke aufs Mal · Kruste mit Röstaromen (Maillard-Reaktion)",
+        "Fehler erklären heisst: **Was passiert?** und **Warum?** Beispiel: Die volle Pfanne kühlt ab, der Fleischsaft verdampft nicht, das Fleisch kocht im eigenen Saft und bleibt grau.",
+        "**Verkleistern**: Stärkekörner quellen beim Erhitzen in Flüssigkeit und binden das Wasser. Trockene Stärke in heisser Sauce verkleistert nur aussen: Klumpen. Darum Stärke kalt anrühren."
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Ordne jeder Garmethode ihr Hauptziel zu.", paare: [["Sieden", "Quellen"], ["Dämpfen", "Nährstoffe erhalten"], ["Dünsten", "Aroma bilden"], ["Kurzbraten", "Bräunen und Rösten"]], erklaerung: "Das Hauptziel entscheidet, welche Garmethode zu einem Gericht passt (AB 9)." },
+        { typ: "mc", frage: "Was passiert, und warum? «Die Zwiebeln dünsten auf der grössten Stufe, niemand rührt.»", antworten: ["Sie werden schwarz und bitter: Am Pfannenboden wird es zu heiss, ohne Rühren verteilt sich die Hitze nicht.", "Sie werden besonders glasig: Grosse Hitze bildet mehr Aroma.", "Sie werden weich und wässrig: Das Fett beginnt zu kochen.", "Nichts: Zwiebeln brennen nicht an."], richtig: 1, erklaerung: "Dünsten: mittlere oder grosse Stufe, nie die grösste, und immer wieder rühren (TT S. 60)." },
+        { typ: "luecke", frage: "Warum gibt es Klumpen? Ergänze.", text: "Stärkekörner {{0}} beim Erhitzen in Flüssigkeit und binden das Wasser: Sie {{1}}. Streust du Stärke trocken in die heisse Sauce, verkleistert sie nur {{2}}; innen bleibt trockenes Pulver. Es gibt {{3}}.", loesungen: ["quellen", "verkleistern", "aussen", "Klumpen"], wortbank: ["quellen", "verkleistern", "aussen", "Klumpen", "schmelzen", "innen", "Blasen"], erklaerung: "Stärke immer zuerst mit wenig kalter Flüssigkeit glatt rühren (AB 12)." },
+        { typ: "mc", frage: "Du salzt die Rindsplätzli und lässt sie 20 Minuten stehen, bevor du sie brätst. Was passiert?", antworten: ["Das Fleisch wird trockener: Das Salz zieht Saft aus dem Fleisch.", "Das Fleisch bekommt eine dickere Kruste: Salz bräunt.", "Das Fleisch wird zarter: Salz macht die Fasern weich.", "Nichts: Der Zeitpunkt spielt keine Rolle."], richtig: 1, erklaerung: "Fleisch erst am Schluss würzen, damit es saftig bleibt (AB 5)." },
+        { typ: "wf", aussage: "Teigwaren gibst du schon ins kalte Wasser, dann garen sie gleichmässiger.", richtig: false, erklaerung: "Im kalten Wasser kleben die Teigwaren zusammen. Erst ins sprudelnde Salzwasser geben und sofort umrühren (AB 4)." }
+      ] },
+
+    { lz: "LZ2", titel: "Küchengeräte und Schnittformen", icon: "🔪",
+      wo: "AB 1 Küchen-Rallye (Ordner KT01\\V3), AB 8 Schnittformen (KT04\\V3), TT S. 54-55, 64-65",
+      merke: [
+        "Geräte: **Sparschäler**, **Sieb** (Löcherbecken), **Messbecher**, **Küchenwaage**, **Schwingbesen**, **Stabmixer**, **Teigschaber**, **Bratschaufel**, **Schöpfkelle**, **Gemüsehobel**, **Wallholz**, **Zitronenpresse**",
+        "{{icon:scheiben}} **Scheiben** · {{icon:wuerfel}} **Würfel** · {{icon:staebchen}} **Stäbchen** · {{icon:julienne}} **Julienne** (ganz dünne, feine Stäbchen)",
+        "{{icon:streifen}} **Streifen** · {{icon:ringe}} **Ringe** · {{icon:schnitze}} **Schnitze** · {{icon:roeschen}} **Röschen**",
+        "Gleich grosse Stücke garen gleich schnell und sehen schön aus.",
+        "In der LK schreibst du den Fachbegriff selbst. Die Rechtschreibung zählt nicht, wenn der Begriff klar erkennbar ist."
+      ],
+      uebungen: [
+        { typ: "text", frage: "Wie heisst das Gerät? Damit wendest du Hamburger in der Bratpfanne.", loesungen: ["Bratschaufel", "Bratenschaufel"], erklaerung: "Bratschaufel (AB 1)." },
+        { typ: "text", frage: "Wie heisst das Gerät? Damit kratzt du Teig oder Creme ganz aus der Schüssel.", loesungen: ["Teigschaber", "Gummischaber"], erklaerung: "Teigschaber oder Gummischaber (AB 1)." },
+        { typ: "text", frage: "Wie heisst diese Schnittform?", bild: "roeschen", loesungen: ["Röschen", "Roeschen"], erklaerung: "Röschen: kleine Teile mit einem Stück Stiel, z.B. Broccoli und Blumenkohl." },
+        { typ: "zuordnung", frage: "Welche Bildkarte zeigt welche Schnittform?", paare: [["{{icon:scheiben}}", "Scheiben"], ["{{icon:staebchen}}", "Stäbchen"], ["{{icon:streifen}}", "Streifen"], ["{{icon:schnitze}}", "Schnitze"]], erklaerung: "Bildkarten wie auf AB 8." },
+        { typ: "mc", frage: "Was ist der Unterschied zwischen Stäbchen und Julienne?", antworten: ["Julienne sind viel dünner und feiner als Stäbchen.", "Julienne sind dicker als Stäbchen.", "Stäbchen sind rund, Julienne eckig.", "Es gibt keinen Unterschied."], richtig: 1, erklaerung: "Stäbchen sind etwa fingerdick (Rohkost), Julienne ganz dünne, feine Stäbchen (Garnitur)." }
+      ] },
+
+    { lz: "LZ3", titel: "Hygiene und Küchenwäsche", icon: "🧼",
+      wo: "Küchen- und Sicherheitsregeln (Ordner KT01\\V3), Pflegesymbol-Karten (KT06\\V3), TT S. 4-5",
+      merke: [
+        "Regeln: Hände 30 Sekunden mit Seife · Haare zusammenbinden · Schmuck ablegen · Wunden wasserdicht abdecken · sauberer Probierlöffel · eigenes Brett für rohes Fleisch",
+        "Begründen heisst: Woher kommen die **Keime**, und wie gelangen sie ins Essen? (rohes Fleisch, Mund, Schmuck, Wunden, feuchte Tücher)",
+        "**Küchenwäsche** bei mindestens 60 °C: In feuchten Tüchern vermehren sich Keime schnell, ab 60 °C wird ein Grossteil entfernt",
+        "{{icon:bottich30b1}} ein Balken: Schonwaschgang · {{icon:bottich30b2}} zwei Balken: Wollwaschgang, sehr schonend · {{icon:hand}} nur von Hand",
+        "Punkte zeigen die Temperatur: {{icon:tumbler2}} Tumbler normal · {{icon:buegeln1}} wenig heiss bügeln · Kreuz = verboten"
+      ],
+      uebungen: [
+        { typ: "fehlersuche", frage: "Deine Kollegin bereitet Poulet zu. Zwei Sätze enthalten einen Hygienefehler. Markiere sie und wähle die Verbesserung mit Begründung.", saetze: [
+          { text: "Sie bindet ihre Haare zusammen.", fehler: false },
+          { text: "Sie kocht mit einer offenen Schnittwunde am Finger weiter.", fehler: true, richtig_ist: "Wunde wasserdicht abdecken (Pflaster und Fingerling): Aus Wunden gelangen Keime ins Essen." },
+          { text: "Sie wäscht die Hände, nachdem sie rohe Eier aufgeschlagen hat.", fehler: false },
+          { text: "Sie tupft das rohe Poulet mit dem Geschirrtuch trocken und trocknet danach damit Teller ab.", fehler: true, richtig_ist: "Haushaltpapier nehmen und wegwerfen: Sonst gelangen Keime vom rohen Poulet über das Tuch auf die Teller." },
+          { text: "Sie probiert die Sauce mit einem sauberen Probierlöffel.", fehler: false }],
+          zusatz: ["Haare offen tragen: Das ist bequemer.", "Hände nur mit Wasser abspülen: Seife ist nicht nötig."], erklaerung: "Keime gelangen über Wunden und über Tücher, die rohes Fleisch berührt haben, ins Essen." },
+        { typ: "mc", frage: "Was bedeutet dieses Pflegesymbol?", bild: "bottich30b2", antworten: ["bis 30 °C im Wollwaschgang, sehr schonend", "genau 30 °C, zwei Waschgänge", "bis 30 °C, normal waschen", "nicht waschen"], richtig: 1, erklaerung: "Ein Balken: Schonwaschgang. Zwei Balken: sehr schonend (Wolle)." },
+        { typ: "mc", frage: "Warum gehören Geschirrtücher bei mindestens 60 °C in die Maschine, die farbige Schürze aber oft nicht?", antworten: ["Bei 60 °C wird ein Grossteil der Keime entfernt; die Schürze verträgt laut Etikette oft nur 40 °C.", "Geschirrtücher sind schmutziger, Schürzen nie.", "Heisses Wasser spart Waschmittel.", "Bei 60 °C trocknen die Tücher schneller."], richtig: 1, erklaerung: "Immer zuerst die Pflegeetikette lesen; in einem Haufen gilt die tiefste Temperatur." },
+        { typ: "zuordnung", frage: "Was bedeuten die Pflegesymbole?", paare: [["{{icon:tumbler2}}", "im Tumbler trocknen, normale Temperatur"], ["{{icon:buegeln1}}", "nicht heiss bügeln, ohne Dampf"], ["{{icon:dreieckx}}", "nicht bleichen"], ["{{icon:kreisP}}", "chemische Reinigung durch Fachleute möglich"]], erklaerung: "Fünf Grundsymbole: Bottich, Dreieck, Quadrat, Bügeleisen, Kreis (Pflegesymbol-Karten)." },
+        { typ: "mc", frage: "Warum legst du Ringe und Armbänder vor dem Kochen ab?", antworten: ["An und unter dem Schmuck haften Keime und Schmutz, und er kann ins Essen fallen.", "Damit er nicht nass wird.", "Damit er nicht gestohlen wird.", "Weil er beim Schneiden stört, sonst gibt es keinen Grund."], richtig: 1, erklaerung: "Hygiene: Keime und Fremdkörper gehören nicht ins Essen (Küchenregeln KT01)." }
+      ] },
+
+    { lz: "LZ4", titel: "Zeitplan mit Uhrzeiten", icon: "🕒",
+      wo: "AB 3 MEP-Vorlage und AB 4 (Ordner KT02\\V3), Zeitplan AB 11 (KT06\\V3), TT S. 46-49",
+      merke: [
+        "**Rückwärts rechnen**: Arbeitszeiten zusammenzählen, dann von der Essenszeit abziehen",
+        "Beispiel: Essen um 12.00 Uhr, 15 + 20 + 10 = 45 Min. → Start spätestens um **11.15 Uhr**",
+        "Was **gleichzeitig** läuft (Ofen vorheizen, Sauce dünsten, während das Wasser aufkocht), zählst du nicht dazu",
+        "Wartezeit sinnvoll nutzen und **begründen**: alles ist gleichzeitig fertig und kommt heiss auf den Tisch",
+        "Was kühlen oder lange garen muss, kommt zuerst"
+      ],
+      uebungen: [
+        { typ: "uhrzeit", frage: "Ihr wollt um 12.00 Uhr essen. Kartoffeln: Wasser aufkochen 10 Min., sieden 20 Min., anrichten 5 Min. Wann muss das Wasser spätestens auf den Herd?", loesung: "11.25", rechenweg: "10 + 20 + 5 = 35 Min.; 12.00 Uhr - 35 Min. = 11.25 Uhr", erklaerung: "Zuerst alle Zeiten zusammenzählen, dann rückwärts rechnen." },
+        { typ: "uhrzeit", frage: "Essen um 11.50 Uhr. Gratin vorbereiten 15 Min., backen 35 Min., ruhen lassen 5 Min. Der Ofen heizt während des Vorbereitens vor. Wann beginnst du spätestens mit dem Vorbereiten?", loesung: "10.55", rechenweg: "15 + 35 + 5 = 55 Min.; 11.50 Uhr - 55 Min. = 10.55 Uhr (das Vorheizen läuft gleichzeitig)", erklaerung: "Gleichzeitige Arbeiten zählen nicht dazu." },
+        { typ: "mc", frage: "Warum zählt das Vorheizen des Ofens im Gratin-Beispiel nicht zur Zeit?", antworten: ["Es läuft gleichzeitig mit dem Vorbereiten.", "Der Ofen braucht keine Zeit zum Vorheizen.", "Vorheizen ist beim Gratin nicht nötig.", "Es wird am Schluss gemacht."], richtig: 1, erklaerung: "Nur Arbeiten, die nacheinander kommen, werden zusammengezählt." },
+        { typ: "mc", frage: "Die Spaghetti sieden 9 Minuten. Welche Arbeit passt in diese Zeit, und warum?", antworten: ["Salat anrichten: So ist alles gleichzeitig fertig, und die Spaghetti kommen heiss auf den Tisch.", "Spaghetti abgiessen: Dann sind sie schneller fertig.", "Wasser aufsetzen: Es muss ja kochen.", "Tisch abräumen: Danach ist alles sauber."], richtig: 1, erklaerung: "Die Wartezeit nutzen für eine Arbeit, die nicht vorher fertig sein muss." },
+        { typ: "mc", frage: "Menü: Apfel-Jalousien aus Quarkblätterteig, Reis, Geschnetzeltes. Womit beginnt ihr, und warum?", antworten: ["mit dem Blätterteig: Er muss zweimal kühlen und danach noch backen.", "mit dem Reis: Er braucht am längsten.", "mit dem Geschnetzelten: Fleisch zuerst.", "mit dem Anrichten: Dann ist der Tisch bereit."], richtig: 1, erklaerung: "Der Teig kühlt mind. 25 Min., nach dem Tourieren nochmals 15 Min., dann backen die Jalousien 20-25 Min. (AB 11, Teil C)." }
+      ] },
+
+    { lz: "LZ5", titel: "Quarkblätterteig und Wasserdampf", icon: "🥐",
+      wo: "Rezept Quarkblätterteig, AB 11 Teil A und B (Ordner KT06\\V3)",
+      merke: [
+        "Mehl, Salz, **kalte Butterwürfel** und Quark hacken und rasch zusammenfügen, nicht kneten; Butterstückchen bleiben sichtbar · mind. 25 Min. kühlen",
+        "**Tourieren** (Rechenmodell): einfache Tour 3 Lagen, doppelte Tour 4 Lagen; nacheinander **multiplizieren**, z.B. einfach + doppelt = 3 × 4 = 12 Lagen",
+        "**Physikalische Lockerung**: Im heissen Ofen verdampft das Wasser im Teig; der Dampf drückt die Schichten auseinander. Die feste Butter hält die Schichten getrennt.",
+        "Fehlerbilder: Teig zu warm → Butter schmilzt, Schichten verkleben · Ofen zu kalt → zu wenig Dampf · Ei an der Kante oder stumpfes Messer → Rand bleibt flach · gedehnt → schrumpft"
+      ],
+      uebungen: [
+        { typ: "reihenfolge", frage: "Bringe die Arbeitsschritte in die richtige Reihenfolge.", schritte: ["Mehl und Salz in die Schüssel geben.", "Kalte Butterwürfel und Quark dazugeben und mit dem Teigschaber hacken.", "Den Teig flach drücken und mindestens 25 Min. kühl stellen.", "Auswallen und einfach falten (3 Lagen).", "Drehen, auswallen, doppelt falten (4 Lagen) und nochmals kühlen.", "Den Teig 3 mm dünn auswallen und die Ränder mit einem scharfen Messer gerade schneiden."], erklaerung: "Mischen, kühlen, tourieren, kühlen, auswallen (AB 11)." },
+        { typ: "zahl", frage: "Wie viele Lagen hat der Teig nach zwei doppelten und einer einfachen Tour (Rechenmodell)?", loesung: 48, rechenweg: "4 × 4 × 3 = 48 Lagen", erklaerung: "Bei jeder Tour werden die vorhandenen Lagen vervielfacht." },
+        { typ: "mc", frage: "Warum geht Blätterteig ohne Hefe und ohne Backpulver auf?", antworten: ["Das Wasser im Teig verdampft; der Dampf drückt die Schichten auseinander.", "Die Butter bildet beim Schmelzen Gasbläschen.", "Der Quark gärt im Ofen.", "Das Mehl quillt auf das Doppelte."], richtig: 1, erklaerung: "Blätterteig wird physikalisch durch Wasserdampf gelockert." },
+        { typ: "mc", frage: "Eure Käsestangen sind beim Backen geschrumpft und schief geworden. Was ist die wahrscheinlichste Ursache?", antworten: ["Der Teig wurde beim Formen gedehnt; er zieht sich beim Backen wieder zusammen.", "Der Ofen war zu heiss.", "Die Butter war zu kalt.", "Der Teig hat zu lange gekühlt."], richtig: 1, erklaerung: "Regel 2: nicht dehnen, nicht kneten (AB 11, Aufgabe 3)." },
+        { typ: "offen", frage: "Euer Teig klebt beim Tourieren am Tisch, und die Butter schmiert. Was ist passiert, welche Folge hat das im Ofen, und was macht ihr jetzt?", satzanfang: "Der Teig ist …, darum …", muster: "Der Teig ist **zu warm** geworden: Die Butter wird weich und verbindet sich mit dem Teig, die **Schichten verkleben**. Im Ofen hebt der Dampf die Schichten dann kaum, der Teig geht schlecht auf. Jetzt: den Teig sofort wieder **kühl stellen** (z.B. 15 Min.), dann weiterarbeiten.", kriterien: [{ text: "Ursache: Teig bzw. Butter zu warm" }, { text: "Folge: Schichten verkleben, der Dampf kann sie kaum trennen" }, { text: "Massnahme: Teig wieder kühl stellen" }] }
+      ] },
+
+    { lz: "LZ6", titel: "Garmethode begründen, schonend garen", icon: "🥦",
+      wo: "AB 9, AB 10 (Ordner KT05\\V3), AB SE 05 Nährstoffverluste (KT05\\V3), TT S. 51, 58-61",
+      merke: [
+        "Hauptziele: Sieden → Quellen · Dämpfen → Nährstoffe erhalten · Dünsten → Aroma bilden · Kurzbraten und Backen → Bräunen und Rösten",
+        "Begründen mit **Vergleich**: «… passt besser als …, weil …»",
+        "Vitamin C und B-Vitamine sind **wasserlöslich** und **hitzeempfindlich**",
+        "Richtwerte Vitaminverlust (DGE): Dämpfen und Dünsten 10-25 % · Sieden, Kochwasser weggegossen: bis 60 %",
+        "Je **länger** die Hitze wirkt (auch Warmhalten), desto mehr geht verloren → kurz garen, sofort servieren, Kochwasser weiterverwenden"
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Welche Garmethode passt zum Gericht?", paare: [["Reis als Beilage", "Sieden"], ["Spinat, vitaminschonend", "Dämpfen"], ["Lauch für eine Quiche, mit viel Aroma", "Dünsten"], ["Rindsfilet-Würfel mit Röstaromen", "Kurzbraten"], ["Ofenfrites", "Backen"]], erklaerung: "Zuerst das Hauptziel bestimmen, dann die Garmethode wählen." },
+        { typ: "mc", frage: "Warum passt Kurzbraten für Pouletgeschnetzeltes besser als Dämpfen?", antworten: ["Nur im sehr heissen Fett entsteht eine Kruste mit Röstaromen; beim Dämpfen bleibt es bei etwa 100 °C hell und ohne Röstaromen.", "Beim Dämpfen wird Fleisch nie gar.", "Kurzbraten erhält mehr Vitamine als Dämpfen.", "Dämpfen braucht mehr Fett."], richtig: 1, erklaerung: "Röstaromen (Maillard-Reaktion) entstehen erst bei hoher Temperatur." },
+        { typ: "multi", frage: "Welche Massnahmen schonen die Vitamine im Gemüse?", antworten: ["dämpfen statt in viel Wasser sieden", "erst kurz vor dem Essen garen und sofort servieren", "das Kochwasser für eine Suppe weiterverwenden", "das Gemüse lange warmhalten", "lange in viel Wasser sieden"], richtig: [1, 2, 3], erklaerung: "Wenig Wasser, kurze Zeit, kein langes Warmhalten." },
+        { typ: "mc", frage: "Gemüse A wird 6 Minuten gedämpft und sofort serviert. Gemüse B wird 20 Minuten gesiedet, das Wasser weggegossen, dann bleibt es 30 Minuten warm. Welche Aussage stimmt?", antworten: ["A ist schonender: kurze Zeit, kein Kochwasser, kein Warmhalten.", "B ist schonender: Langes Garen macht Vitamine besser verfügbar.", "Beide sind gleich schonend.", "Man kann es nicht beurteilen."], richtig: 1, erklaerung: "Wasser, Hitze und Zeit entscheiden über den Vitaminverlust." },
+        { typ: "offen", frage: "Dein Kollege siedet geschälte Kartoffelwürfel 30 Minuten in viel Wasser. Er sagt: «Länger ist sicherer, dann sind sie bestimmt gar.» Beurteile mit den Begriffen wasserlöslich, Hitze und Zeit, und schlage eine Verbesserung vor.", satzanfang: "Die Aussage stimmt nur teilweise: …", muster: "Gar sind die Würfel sicher, aber nicht schonend. Vitamin C ist **wasserlöslich**: Es geht ins Kochwasser über, und kleine Würfel haben viel Oberfläche. Die **Hitze** wirkt **30 Minuten**, viel länger als nötig; Vitamin C ist hitzeempfindlich. Verbesserung: grössere Stücke dämpfen und nur garen, bis sie weich sind (Messerprobe), dann sofort servieren.", kriterien: [{ text: "wasserlöslich: Vitamine gehen ins Kochwasser" }, { text: "Hitze und Zeit: 30 Minuten sind zu lange" }, { text: "Verbesserung: dämpfen, kürzer garen, sofort servieren" }] }
+      ] },
+
+    { lz: "LZ7", titel: "Blätterteig: Preis und Ernährung", icon: "💰",
+      wo: "AB 11b Blätterteig selbst gemacht oder gekauft (Ordner KT06\\V3), Lebensmittelpyramide",
+      merke: [
+        "Schweizer Esskultur: **Schinkengipfeli**, **Pastetli** (Luzerner Chügelipastete), **Cremeschnitten**, Käsestangen (nicht: Zopf, Chäschüechli)",
+        "**Preis pro 100 g** = Preis : Gramm × 100 (Rechenbeispiel AB 11b: CHF 1.73 : 310 g × 100 = CHF 0.56)",
+        "Gekaufter Teig ist je nach Produkt günstiger oder teurer: immer pro 100 g vergleichen",
+        "Selbst gemacht: 4 Zutaten, keine Zusatzstoffe, aber Arbeitszeit (ca. 20 Min. Arbeit, 40 Min. Kühlen)",
+        "Fettreich: 1 Jalousie ca. 15 g Butter, Empfehlung höchstens 10 g pro Tag · **Lebensmittelpyramide**: Spitze, 0 bis 1 Portion pro Tag"
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Die Zutaten für 500 g Quarkblätterteig kosten CHF 2.75. Wie viel kostet der Teig pro 100 g?", loesung: 0.55, toleranz: 0.005, vor: "CHF", rechenweg: "2.75 : 500 × 100 = CHF 0.55", erklaerung: "Preis : Gramm × 100." },
+        { typ: "zahl", frage: "Gekaufter Butterblätterteig: CHF 4.50 für 230 g. Wie viel kostet er pro 100 g? Runde auf Rappen.", loesung: 1.96, toleranz: 0.011, vor: "CHF", rechenweg: "4.50 : 230 × 100 = CHF 1.96 (gerundet)", erklaerung: "Erst teilen, dann mal 100, zum Schluss runden." },
+        { typ: "zahl", frage: "Eine Jalousie enthält 15 g Butter. Empfohlen sind höchstens 10 g pro Tag. Wie viel Prozent der Empfehlung sind das?", loesung: 150, einheit: "%", rechenweg: "15 : 10 × 100 = 150 %", erklaerung: "Eine einzige Jalousie liegt über der Tagesempfehlung für Butter (AB 11b)." },
+        { typ: "multi", frage: "Welche Gebäcke sind aus Blätterteig?", antworten: ["Schinkengipfeli", "Luzerner Chügelipastete", "Cremeschnitte", "Zopf", "Chäschüechli"], richtig: [1, 2, 3], erklaerung: "Zopf: Hefeteig · Chäschüechli: meist Kuchenteig." },
+        { typ: "offen", frage: "Beurteile: «Gekaufter Blätterteig spart Zeit. Darum lohnt es sich nie, ihn selbst zu machen.» Nimm Stellung mit dem Preis und einem weiteren Kriterium.", satzanfang: "Die Aussage stimmt nur teilweise: …", muster: "Zeit: stimmt, gekaufter Teig spart rund eine Stunde. **Preis**: Gegenüber Butterblätterteig (ca. CHF 2.11 pro 100 g) ist unser Teig (CHF 0.56) deutlich günstiger; gegenüber einer günstigen Eigenmarke ist der Unterschied klein. **Weiteres Kriterium**: Selbst gemacht hat nur 4 Zutaten und keine Zusatzstoffe. **Fazit**: «nie» stimmt nicht; wer Zeit hat, spart Geld und weiss, was drin ist.", kriterien: [{ text: "Preis mit Zahlen pro 100 g verglichen" }, { text: "weiteres Kriterium (Zutaten, Zusatzstoffe oder Esskultur)" }, { text: "begründetes Fazit («nie» stimmt nicht)" }] }
+      ] }
+  ],
+
+  spiele: [
+    { id: "quizshow", typ: "quizshow", titel: "Quizshow", icon: "🎯", kurz: "10 Fragen, Punkteleiter, 2 Joker",
+      regel: "Beantworte 10 Fragen, sie werden immer schwieriger. Bei Frage 5 und 8 sicherst du deine Punkte (🔒). Eine falsche Antwort: Du fällst auf die letzte Sicherheitsstufe zurück. Du kannst jederzeit aussteigen. Joker: 50:50 und Tipp.",
+      daten: { leiter: [50, 100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000], sicher: [4, 7], fragen: [
+        { stufe: 1, frage: "Welche Garmethode hat das Hauptziel «Quellen»?", antworten: ["Sieden", "Dämpfen", "Dünsten", "Kurzbraten"], richtig: 1, tipp: "Teigwaren und Reis nehmen Wasser auf.", erklaerung: "Sieden: viel Wasser, 100 °C, Hauptziel Quellen." },
+        { stufe: 1, frage: "Womit kratzt du die Schüssel ganz leer?", antworten: ["Teigschaber", "Schwingbesen", "Schöpfkelle", "Sparschäler"], richtig: 1, tipp: "Er ist aus Gummi.", erklaerung: "Teigschaber (Gummischaber)." },
+        { stufe: 1, frage: "Bei welcher Temperatur wäschst du Lappen aus der Küche mindestens?", antworten: ["60 °C", "30 °C", "40 °C", "20 °C"], richtig: 1, tipp: "Es geht um Keime.", erklaerung: "Ab 60 °C wird ein Grossteil der Keime entfernt." },
+        { stufe: 1, frage: "Was bedeutet «tourieren»?", antworten: ["Teig auswallen und falten", "Teig kneten", "Teig gehen lassen", "Teig mit Ei bestreichen"], richtig: 1, tipp: "So entstehen Lagen.", erklaerung: "Tourieren: auswallen und falten, damit Schichten entstehen." },
+        { stufe: 1, frage: "Wie heissen ganz dünne, feine Stäbchen?", antworten: ["Julienne", "Streifen", "Schnitze", "Röschen"], richtig: 1, tipp: "Ein französisches Wort.", erklaerung: "Julienne, z.B. Rüebli als Garnitur." },
+        { stufe: 1, frage: "Wo steht Blätterteiggebäck in der Lebensmittelpyramide?", antworten: ["an der Spitze", "ganz unten bei den Getränken", "bei Gemüse und Früchten", "bei den Getreideprodukten"], richtig: 1, tipp: "Davon nur wenig.", erklaerung: "Süsses und Salziges: 0 bis 1 Portion pro Tag." },
+        { stufe: 2, frage: "Warum dünstest du nie auf der grössten Stufe?", antworten: ["Das Gemüse brennt am Boden an und wird bitter.", "Das Gemüse wird zu weich.", "Das Fett verdampft.", "Die Vitamine werden mehr."], richtig: 1, tipp: "Was passiert am Pfannenboden?", erklaerung: "Mittlere oder grosse Stufe, nie die grösste, immer wieder rühren." },
+        { stufe: 2, frage: "Warum gibt es Klumpen, wenn du Stärke trocken in heisse Sauce streust?", antworten: ["Die Stärke verkleistert aussen sofort und schliesst Pulver ein.", "Die Stärke schmilzt zu Kugeln.", "Die Sauce ist zu salzig.", "Die Stärke gärt."], richtig: 1, tipp: "Verkleistern geschieht aussen zuerst.", erklaerung: "Stärke immer kalt anrühren." },
+        { stufe: 2, frage: "Wie viele Lagen ergibt eine einfache plus eine doppelte Tour (Rechenmodell)?", antworten: ["12", "7", "6", "9"], richtig: 1, tipp: "Multiplizieren, nicht addieren.", erklaerung: "3 × 4 = 12 Lagen." },
+        { stufe: 2, frage: "Essen um 12.10 Uhr; die Arbeiten dauern zusammen 45 Minuten. Wann beginnst du?", antworten: ["11.25 Uhr", "11.35 Uhr", "11.15 Uhr", "11.45 Uhr"], richtig: 1, tipp: "12.10 minus 45 Minuten.", erklaerung: "12.10 Uhr - 45 Min. = 11.25 Uhr." },
+        { stufe: 2, frage: "Was bedeutet ein Waschbottich mit «30» und zwei Balken?", antworten: ["bis 30 °C im Wollwaschgang, sehr schonend", "zweimal mit 30 °C waschen", "bis 30 °C, normal", "30 Minuten waschen"], richtig: 1, tipp: "Je mehr Balken, desto schonender.", erklaerung: "Zwei Balken: sehr schonend (Wolle)." },
+        { stufe: 3, frage: "Welcher Richtwert passt zum Vitaminverlust beim Dämpfen?", antworten: ["10-25 %", "bis 60 %", "70-90 %", "0 %"], richtig: 1, tipp: "Deutlich weniger als beim Sieden.", erklaerung: "Dämpfen und Dünsten 10-25 %, Sieden mit weggegossenem Wasser bis 60 % (DGE)." },
+        { stufe: 3, frage: "Warum entstehen beim Dämpfen keine Röstaromen?", antworten: ["Die Temperatur bleibt bei etwa 100 °C.", "Es fehlt das Salz.", "Der Deckel hält die Aromen zurück.", "Das Gemüse ist zu nass, um gar zu werden."], richtig: 1, tipp: "Röstaromen brauchen hohe Temperaturen.", erklaerung: "Die Maillard-Reaktion braucht deutlich mehr Hitze als 100 °C." },
+        { stufe: 3, frage: "Teig: CHF 3.30 für 275 g. Wie viel kostet er pro 100 g?", antworten: ["CHF 1.20", "CHF 0.83", "CHF 1.10", "CHF 0.91"], richtig: 1, tipp: "Preis : Gramm × 100", erklaerung: "3.30 : 275 × 100 = CHF 1.20." },
+        { stufe: 3, frage: "Warum bleibt der Rand einer Jalousie flach, wenn Ei über die Schnittkante läuft?", antworten: ["Das Ei klebt die Schichten zusammen; der Dampf kann sie nicht trennen.", "Das Ei macht den Teig schwerer.", "Das Ei kühlt den Teig ab.", "Das Ei bräunt zu stark."], richtig: 1, tipp: "Denk an die Schichten.", erklaerung: "Schnittkanten ohne Ei bestreichen (Regel 4)." },
+        { stufe: 3, frage: "Warum ist eine Jalousie täglich keine gute Idee, auch wenn sie selbst gemacht ist?", antworten: ["Sie enthält mit ca. 15 g mehr Butter als die Tagesempfehlung von 10 g.", "Selbst gemachter Teig ist ungesünder als gekaufter.", "Sie enthält zu wenig Zucker.", "Quark ist ungesund."], richtig: 1, tipp: "Rechne mit der Butter.", erklaerung: "Gebäck steht an der Spitze der Lebensmittelpyramide: ab und zu, mit Mass." }
+      ] } },
+    { id: "rechnen", typ: "rechnen", titel: "Rechenstation", icon: "🧮", kurz: "Preise, Zeitpläne, Lagen, Prozente",
+      regel: "Du bekommst 8 Rechnungen mit immer neuen Zahlen. Nach jeder Rechnung siehst du den Rechenweg. Ab 3 richtigen Rechnungen in Folge gibt es 2 Punkte pro Rechnung.",
+      daten: { anzahl: 8, aufgaben: [
+        { thema: "Preis pro 100 g", text: "Ein Blätterteig kostet CHF {p:chf} für {g} g. Wie viel kostet er pro 100 g?", kombis: [{ p: 2.40, g: 320 }, { p: 3.30, g: 275 }, { p: 1.60, g: 320 }, { p: 4.50, g: 250 }, { p: 2.20, g: 400 }, { p: 5.10, g: 300 }], formel: "p / g * 100", format: "chf", vor: "CHF", rechenweg: "{p:chf} : {g} × 100 = CHF {erg}" },
+        { thema: "Zeitplan mit Uhrzeit", text: "Ihr wollt um {essen:uhr} Uhr essen. Vorbereiten {a} Min., garen {b} Min., anrichten {c} Min. Wann beginnt ihr spätestens?", kombis: [{ essen: 720, a: 15, b: 20, c: 5, s: 40 }, { essen: 705, a: 10, b: 25, c: 5, s: 40 }, { essen: 730, a: 12, b: 18, c: 4, s: 34 }, { essen: 695, a: 20, b: 35, c: 10, s: 65 }, { essen: 740, a: 8, b: 30, c: 7, s: 45 }], formel: "essen - a - b - c", format: "uhr", einheit: "Uhr", rechenweg: "{a} + {b} + {c} = {s} Min.; {essen:uhr} Uhr - {s} Min. = {erg} Uhr" },
+        { thema: "Lagen beim Tourieren", text: "Einfache Tour: 3 Lagen, doppelte Tour: 4 Lagen. Wie viele Lagen hat der Teig nach {wie}?", kombis: [{ wie: "einer einfachen und einer doppelten Tour", n: 12, weg: "3 × 4" }, { wie: "zwei einfachen Touren", n: 9, weg: "3 × 3" }, { wie: "zwei doppelten Touren", n: 16, weg: "4 × 4" }, { wie: "zwei einfachen und einer doppelten Tour", n: 36, weg: "3 × 3 × 4" }, { wie: "drei einfachen Touren", n: 27, weg: "3 × 3 × 3" }], formel: "n", einheit: "Lagen", rechenweg: "{weg} = {erg} Lagen" },
+        { thema: "Butter und Empfehlung", text: "Ein Gebäck enthält {b} g Butter. Empfohlen sind höchstens 10 g Butter pro Tag. Wie viel Prozent der Empfehlung sind das?", vars: { b: [15, 12, 8, 20, 6, 25] }, formel: "b / 10 * 100", einheit: "%", rechenweg: "{b} : 10 × 100 = {erg} %" },
+        { thema: "Kosten pro Stück", text: "Der Teig kostet CHF {t:chf} und reicht für {n} Jalousien. Was kostet der Teig pro Jalousie? Runde auf Rappen.", kombis: [{ t: 1.73, n: 4 }, { t: 3.46, n: 8 }, { t: 2.20, n: 5 }, { t: 2.75, n: 6 }], formel: "t / n", format: "chf", vor: "CHF", rechenweg: "{t:chf} : {n} = CHF {erg}" },
+        { thema: "Zeitplan in Minuten", text: "Essen in {e} Minuten. Wasser aufkochen {a} Min., Teigwaren sieden {b} Min., abgiessen und anrichten {c} Min. In wie vielen Minuten muss das Wasser auf den Herd?", kombis: [{ e: 35, a: 12, b: 9, c: 4 }, { e: 40, a: 10, b: 11, c: 5 }, { e: 30, a: 8, b: 12, c: 3 }, { e: 45, a: 12, b: 18, c: 5 }], formel: "e - a - b - c", einheit: "Min.", rechenweg: "{e} - {a} - {b} - {c} = {erg} Min." }
+      ] } },
+    { id: "escape", typ: "escape", titel: "Escape-Rätsel", icon: "🔐", kurz: "3 Schlösser, 3 Codes",
+      regel: "Du bist in der Schulküche eingeschlossen. Drei Schlösser trennen dich vom Ausgang. Jede Antwort hat eine Ziffer; die Ziffern deiner drei Antworten ergeben den Code. Stimmt eine Antwort nicht, bleibt das Schloss zu. Gewertet werden Zeit und Fehlversuche.",
+      daten: {
+        einleitung: "Die Tür der Schulküche ist zu, der Schlüssel liegt im Tresor. Zuerst musst du den Kühlschrank, dann den Vorratsschrank öffnen. Wähle bei jeder Frage die richtige Antwort; die Ziffern ergeben den Code.",
+        schluss: "Du hast alle drei Codes geknackt und bist draussen!",
+        schloesser: [
+          { titel: "Schloss 1: der Kühlschrank", icon: "🧊", text: "Am Kühlschrank klebt ein Zettel mit drei Fragen zu Garmethoden.", offen: "Im Kühlschrank liegt ein Zettel: «Weiter zum Vorratsschrank».", fragen: [
+            { frage: "Welches Medium gehört zum Dämpfen?", antworten: ["Wasserdampf über wenig Wasser", "viel Wasser, 100 °C", "wenig Fett", "trockene Heissluft"], richtig: 1, erklaerung: "Dämpfen: Dampf über wenig Wasser, Deckel zu." },
+            { frage: "Die volle Pfanne kühlt ab. Was passiert mit dem Fleisch?", antworten: ["Es kocht im eigenen Saft und bleibt grau.", "Es bekommt eine dunkle Kruste.", "Es wird schneller gar.", "Es klebt nie an."], richtig: 1, erklaerung: "Wenige Stücke aufs Mal in die heisse Pfanne." },
+            { frage: "Wann salzt du beim Sieden?", antworten: ["wenn das Wasser siedet", "bevor die Pfanne auf den Herd kommt", "nach dem Abgiessen", "gar nie"], richtig: 1, erklaerung: "Erst salzen, wenn das Wasser siedet (AB 4)." }] },
+          { titel: "Schloss 2: der Vorratsschrank", icon: "🗄️", text: "Am Vorratsschrank: drei Fragen zu Hygiene und Geräten.", offen: "Im Vorratsschrank liegt die Kombination für den Tresor bereit, fast.", fragen: [
+            { frage: "Was bedeutet ein durchgestrichenes Quadrat mit Kreis?", antworten: ["nicht im Tumbler trocknen", "nicht bleichen", "nicht waschen", "nicht bügeln"], richtig: 1, erklaerung: "Quadrat mit Kreis = Tumbler; Kreuz = verboten." },
+            { frage: "Warum deckst du eine kleine Wunde am Finger wasserdicht ab?", antworten: ["Aus Wunden gelangen Keime ins Essen.", "Damit sie nicht weh tut.", "Damit das Pflaster hält.", "Damit niemand sie sieht."], richtig: 1, erklaerung: "Pflaster und Fingerling oder Handschuh (Küchenregeln)." },
+            { frage: "Womit schneidest du eine Gurke hauchdünn und gleichmässig?", antworten: ["Gemüsehobel", "Sparschäler", "Stabmixer", "Schwingbesen"], richtig: 1, erklaerung: "Gemüsehobel, mit Restehalter." }] },
+          { titel: "Schloss 3: der Tresor", icon: "🔐", text: "Der Tresor fragt nach Blätterteig und Preisen.", offen: "Der Tresor springt auf: Da ist der Schlüssel!", fragen: [
+            { frage: "Wie viele Lagen ergeben zwei einfache Touren (Rechenmodell)?", antworten: ["9", "6", "12", "8"], richtig: 1, erklaerung: "3 × 3 = 9 Lagen." },
+            { frage: "Was hält im Blätterteig die Schichten getrennt?", antworten: ["die feste Butter", "das Ei", "der Zucker", "die Hefe"], richtig: 1, erklaerung: "Feste Butter trennt die Schichten, der Dampf hebt sie." },
+            { frage: "Teig A: CHF 0.56 pro 100 g. Teig B: CHF 1.68 für 300 g. Welche Aussage stimmt?", antworten: ["Beide kosten pro 100 g gleich viel.", "Teig B ist dreimal so teuer.", "Teig A ist teurer.", "Teig B ist halb so teuer."], richtig: 1, erklaerung: "1.68 : 300 × 100 = CHF 0.56 pro 100 g." }] }
+        ] } },
+    { id: "fehler", typ: "fehler", titel: "Fehlerdetektiv", icon: "🕵️", kurz: "Finde die Fehler in 4 Fällen",
+      regel: "In jedem Fall stecken Fehler. Tippe die falschen Sätze an und löse den Fall. Jeder gefundene Fehler gibt 2 Punkte, jeder Fehlalarm kostet 1 Punkt.",
+      daten: { faelle: [
+        { titel: "Fall 1: die Gemüsepfanne", szene: "Eine Gruppe kocht Broccoli, Rüebli und Reis.", saetze: [
+          { text: "Der Broccoli liegt im Dämpfeinsatz, der Deckel ist zu.", fehler: false },
+          { text: "Die Rüebli dünsten auf der grössten Stufe, damit es schneller geht.", fehler: true, korrektur: "Dünsten auf mittlerer oder grosser Stufe, nie auf der grössten, und rühren." },
+          { text: "Der Reis kommt erst ins Wasser, wenn es siedet.", fehler: false },
+          { text: "Das Wasser vom Broccoli giessen sie weg und lassen den Broccoli 30 Minuten warm stehen.", fehler: true, korrektur: "Kurz vor dem Essen garen und sofort servieren; langes Warmhalten zerstört Vitamine." },
+          { text: "Sie probieren den Reis mit der Biss-Probe.", fehler: false }] },
+        { titel: "Fall 2: Hygiene am Kochtag", szene: "Kurz vor dem Kochen in Küche 2.", saetze: [
+          { text: "Eine Schülerin bindet ihre langen Haare zusammen.", fehler: false },
+          { text: "Ein Schüler kocht mit seinem Armband.", fehler: true, korrektur: "Schmuck ablegen: Keime und Schmutz haften daran, er kann ins Essen fallen." },
+          { text: "Der Spüllappen ist seit zwei Wochen in Gebrauch.", fehler: true, korrektur: "Lappen mindestens einmal pro Woche wechseln und bei 60 °C waschen." },
+          { text: "Für das rohe Hackfleisch nehmen sie ein eigenes Brett.", fehler: false },
+          { text: "Die Geschirrtücher kommen nach dem Kochtag in die 60-°C-Wäsche.", fehler: false }] },
+        { titel: "Fall 3: der Blätterteig-Krimi", szene: "Die Jalousien sind flach. Was ist passiert?", saetze: [
+          { text: "Die Gruppe hat die Butter direkt aus dem Kühlschrank genommen.", fehler: false },
+          { text: "Sie haben den Teig lange geknetet, bis er glatt war.", fehler: true, korrektur: "Nicht kneten, nur hacken und rasch zusammenfügen." },
+          { text: "Sie haben die Schnittkanten dick mit Ei bestrichen.", fehler: true, korrektur: "Schnittkanten ohne Ei: Ei klebt die Schichten am Rand zusammen." },
+          { text: "Der Ofen war nicht vorgeheizt.", fehler: true, korrektur: "In den heissen, vorgeheizten Ofen: Nur grosse Hitze gibt schnell viel Dampf." },
+          { text: "Sie haben mit einem scharfen Messer geschnitten.", fehler: false }] },
+        { titel: "Fall 4: die Zeitplanung", szene: "Essen um 12.00 Uhr: Spaghetti, Tomatensauce, Salat.", saetze: [
+          { text: "Wasser aufkochen 12 Min., sieden 9 Min., anrichten 4 Min.: Start um 11.35 Uhr.", fehler: false },
+          { text: "Die Sauce dünsten sie, während das Wasser aufkocht.", fehler: false },
+          { text: "Den Salat waschen sie erst, nachdem die Spaghetti angerichtet sind.", fehler: true, korrektur: "Den Salat in der Wartezeit vorbereiten, damit alles gleichzeitig fertig ist." },
+          { text: "Das Salz kommt ins kalte Wasser, bevor die Pfanne auf den Herd kommt.", fehler: true, korrektur: "Erst salzen, wenn das Wasser siedet." },
+          { text: "Sie stellen vor dem Kochen alle Zutaten und Geräte bereit.", fehler: false }] }
+      ] } }
+  ],
+
+  pruefung: {
+    zeit: 25,
+    einleitung: "Diese Probeprüfung ist aufgebaut wie die Lernkontrolle 1: gleiche Lernziele, gleiche Anforderungen, ähnliche Aufgaben, aber andere Beispiele. Löse sie allein und ohne Hilfsmittel.",
+    aufgaben: [
+      { nr: "1", lz: "LZ1", afb: "I", kurz: "Garmethoden zuordnen", auftrag: "Zu welcher Garmethode passt die Aussage? Wähle pro Zeile eine Garmethode.",
+        teile: [{ typ: "tabelle", punkte: 3, spalten: ["Sieden", "Dämpfen", "Dünsten", "Kurzbraten"], zeilen: [
+          { text: "Der Spinat fällt im Dampf zusammen; er berührt das Wasser nicht.", richtig: 2 },
+          { text: "Die Eier garen 10 Minuten in sprudelndem Wasser.", richtig: 1 },
+          { text: "Die Lauchstreifen werden in wenig Butter weich; du rührst immer wieder.", richtig: 3 },
+          { text: "Die Pouletstreifen kommen portionenweise ins sehr heisse Öl.", richtig: 4 },
+          { text: "Hauptziel: Nährstoffe erhalten", richtig: 2 },
+          { text: "Hauptziel: Quellen", richtig: 1 }],
+          erklaerung: "Medium und Hauptziel bestimmen die Garmethode (AB 9)." }] },
+      { nr: "2", lz: "LZ2", afb: "I", kurz: "Geräte und Schnittformen", auftrag: "Welches Gerät brauchst du, welche Schnittform ist gemeint? Schreibe den Fachbegriff.",
+        teile: [
+          { typ: "text", punkte: 0.5, frage: "Du schöpfst die Kürbissuppe in die Teller.", loesungen: ["Schöpfkelle", "Kelle", "Suppenkelle"] },
+          { typ: "text", punkte: 0.5, frage: "Du rührst eine Salatsauce glatt.", loesungen: ["Schwingbesen", "Schneebesen"] },
+          { typ: "text", punkte: 0.5, frage: "Du wendest die Rösti in der Bratpfanne.", loesungen: ["Bratschaufel", "Bratenschaufel"] },
+          { typ: "text", punkte: 0.5, frage: "Zwiebel für den Hamburger: runde Stücke mit Loch", loesungen: ["Ringe", "Zwiebelringe"] },
+          { typ: "text", punkte: 0.5, frage: "Peperoni für den Dip: lange, schmale Stücke", loesungen: ["Streifen", "Peperonistreifen"] },
+          { typ: "text", punkte: 0.5, frage: "Du schneidest eine Gurke hauchdünn und gleichmässig.", loesungen: ["Gemüsehobel", "Hobel", "Gurkenhobel"] }] },
+      { nr: "3", lz: "LZ3", afb: "I", kurz: "Pflegesymbole", auftrag: "Küchenwäsche: Was bedeuten die zwei Pflegesymbole?",
+        teile: [
+          { typ: "mc", punkte: 0.5, bild: "bottich40b1", antworten: ["bis 40 °C im Schonwaschgang waschen", "genau 40 °C, normal waschen", "bis 40 °C, nicht schleudern", "40 Minuten waschen"], richtig: 1, erklaerung: "Zahl = höchste Temperatur, ein Balken = schonend." },
+          { typ: "mc", punkte: 0.5, bild: "buegeln1", antworten: ["nicht heiss bügeln, ohne Dampf", "heiss bügeln", "nicht bügeln", "nur mit Dampf bügeln"], richtig: 1, erklaerung: "Ein Punkt: wenig heiss (Kunstfasern)." }] },
+      { nr: "4", lz: "LZ3", afb: "II", kurz: "Hygienefehler verbessern und begründen", auftrag: "Dein Kollege bereitet Hackfleischküchlein zu. Drei Sätze enthalten einen Hygienefehler. Markiere sie und wähle, wie es richtig ist, mit Begründung.",
+        teile: [{ typ: "fehlersuche", punkte: 3, saetze: [
+          { text: "Er zieht eine saubere Schürze an und bindet die Haare zusammen.", fehler: false },
+          { text: "Er formt das rohe Hackfleisch und schneidet danach mit ungewaschenen Händen die Gurke für den Salat.", fehler: true, richtig_ist: "Nach rohem Fleisch die Hände mit Seife waschen: Sonst gelangen Keime auf die Gurke, die roh gegessen wird." },
+          { text: "Er probiert die Sauce mit dem Kochlöffel und rührt dann mit ihm weiter.", fehler: true, richtig_ist: "Mit einem sauberen Probierlöffel probieren: Sonst gelangen Keime aus dem Mund in die Sauce." },
+          { text: "Er wäscht die Hände 30 Sekunden mit Seife.", fehler: false },
+          { text: "Den feuchten Lappen von letzter Woche wäscht er mit den farbigen Schürzen bei 30 °C.", fehler: true, richtig_ist: "Lappen wöchentlich wechseln und bei mindestens 60 °C waschen: Erst dann wird ein Grossteil der Keime entfernt." },
+          { text: "Er legt die gebratenen Küchlein auf einen sauberen Teller.", fehler: false }],
+          zusatz: ["Die Schürze bei 90 °C waschen: Sie ist am schmutzigsten.", "Die Haare offen lassen: Eine Haube genügt nach dem Kochen."],
+          erklaerung: "Keime vom rohen Fleisch, aus dem Mund und aus feuchten Tüchern dürfen nicht ins Essen gelangen." }] },
+      { nr: "5", lz: "LZ5", afb: "II", kurz: "Quarkblätterteig herstellen", auftrag: "Quarkblätterteig herstellen",
+        teile: [
+          { typ: "reihenfolge", punkte: 2, frage: "Bringe die Arbeitsschritte in die richtige Reihenfolge.", schritte: ["Mehl und Salz mischen, kalte Butterwürfel und Quark mit dem Teigschaber darunterhacken.", "Den Teig zwischen Backpapier flach drücken und kühl stellen.", "Auswallen, doppelt falten, drehen, auswallen, nochmals doppelt falten.", "Den Teig wieder kühlen, dann dünn auswallen und mit einem scharfen Messer zuschneiden."], erklaerung: "Mischen, kühlen, tourieren, kühlen, auswallen und schneiden." },
+          { typ: "zahl", punkte: 0.5, frage: "Wie viele Lagen hat der Teig nach zwei doppelten Touren (Rechenmodell)?", loesung: 16, einheit: "Lagen", rechenweg: "4 × 4 = 16 Lagen", erklaerung: "Doppelte Tour = 4 Lagen; nacheinander multiplizieren." }] },
+      { nr: "6", lz: "LZ5", afb: "III", kurz: "Fehlerbild mit Wasserdampf erklären", auftrag: "Eure Käsestangen sind kaum aufgegangen, und die Ränder kleben zusammen. Ihr habt den Teig direkt neben dem heissen Backofen ausgewallt und die Schnittkanten mit Ei bestrichen. Nenne zwei Ursachen. Erkläre mit Butter, Schichten und Wasserdampf, warum der Teig nicht aufgegangen ist.",
+        teile: [{ typ: "offen", punkte: 2, satzanfang: "Ursache 1: … Ursache 2: … Im Ofen …", muster: "**Ursache 1**: Der Teig war zu warm; die Butter wurde weich. **Ursache 2**: Ei an den Schnittkanten. **Erklärung**: Im heissen Ofen verdampft das Wasser im Teig; der **Dampf** drückt die Schichten auseinander. Feste **Butter** hält die **Schichten** getrennt. Ist die Butter weich, verkleben die Schichten; das Ei klebt sie am Rand zusätzlich zusammen. Der Dampf kann sie nicht trennen: Der Teig bleibt flach.",
+          kriterien: [{ text: "Ursache 1: Teig bzw. Butter zu warm", punkte: 0.5 }, { text: "Ursache 2: Ei an den Schnittkanten", punkte: 0.5 }, { text: "Dampf drückt die Schichten auseinander", punkte: 0.5 }, { text: "weiche Butter bzw. Ei verkleben die Schichten, der Dampf kann sie nicht trennen", punkte: 0.5 }] }] },
+      { nr: "7", lz: "LZ4", afb: "II", kurz: "Zeitplan mit Uhrzeit", auftrag: "Ihr wollt um 12.15 Uhr Salzkartoffeln mit Kräuterquark essen. Kartoffeln rüsten 10 Min. · dämpfen 25 Min. · anrichten 5 Min. Den Dämpfeinsatz stellst du während des Rüstens bereit.",
+        teile: [
+          { typ: "uhrzeit", punkte: 1, frage: "Wann musst du spätestens mit dem Rüsten beginnen?", loesung: "11.35", rechenweg: "10 + 25 + 5 = 40 Min.; 12.15 Uhr - 40 Min. = 11.35 Uhr (das Bereitstellen läuft gleichzeitig)", erklaerung: "Gleichzeitige Arbeiten zählen nicht dazu." },
+          { typ: "mc", punkte: 1, frage: "Welche Arbeit passt in die Dämpfzeit, und warum?", antworten: ["Kräuterquark anrühren: Die Wartezeit wird genutzt, und alles ist gleichzeitig fertig.", "Kartoffeln rüsten: Dann sind sie frisch.", "Kartoffeln anrichten: Dann sind sie früher auf dem Tisch.", "Dämpfeinsatz bereitstellen: Den braucht man später."], richtig: 1, erklaerung: "Rüsten und Bereitstellen kommen vor dem Dämpfen, Anrichten danach." }] },
+      { nr: "8", lz: "LZ1", afb: "II", kurz: "Fehler beim Garen erklären", auftrag: "Was passiert, und warum? Wähle bei jedem Fehler die Folge und den Grund.",
+        teile: [
+          { typ: "mc", punkte: 0.5, frage: "Die Zwiebeln dünsten auf der grössten Stufe; niemand rührt. Was passiert?", antworten: ["Sie werden braun und brennen an.", "Sie werden besonders glasig.", "Sie werden wässrig.", "Es gibt Klumpen."], richtig: 1, erklaerung: "Zu heiss und ohne Rühren brennt Gemüse an." },
+          { typ: "mc", punkte: 0.5, frage: "Warum?", antworten: ["Am Pfannenboden wird es zu heiss; ohne Rühren verteilt sich die Hitze nicht.", "Zwiebeln enthalten Stärke, die verkleistert.", "Das Fett verdampft vollständig.", "Der Deckel fehlt."], richtig: 1, erklaerung: "Dünsten: mittlere Temperatur und rühren (TT S. 60)." },
+          { typ: "mc", punkte: 0.5, frage: "Die Sauce kocht ohne Deckel zur Hälfte ein; gesalzen wurde schon am Anfang. Was passiert?", antworten: ["Die Sauce wird zu salzig.", "Die Sauce wird dünner.", "Die Sauce bekommt Klumpen.", "Die Sauce wird süss."], richtig: 1, erklaerung: "Darum erst am Schluss abschmecken (AB 12)." },
+          { typ: "mc", punkte: 0.5, frage: "Warum?", antworten: ["Beim Einkochen verdampft Wasser, das Salz bleibt in der Sauce.", "Salz entsteht beim Kochen neu.", "Der Bratensatz ist salzig.", "Die Stärke bindet das Salz."], richtig: 1, erklaerung: "Einkochen konzentriert den Geschmack, auch das Salz." }] },
+      { nr: "9", lz: "LZ6", afb: "III", kurz: "Garmethode begründen und vergleichen", auftrag: "Rüebli als Beilage sollen glänzen und viel Aroma haben. Wähle eine Garmethode und begründe sie mit dem Hauptziel. Erkläre, warum eine andere Garmethode weniger gut passt.",
+        teile: [{ typ: "offen", punkte: 1.5, satzanfang: "Ich wähle …, weil … Sieden passt weniger gut, weil …", muster: "**Dünsten**. Hauptziel **Aroma bilden**: In wenig Fett bei mittlerer Temperatur bilden sich Aromen; Fett ist ein Geschmacksträger, die Rüebli glänzen. **Vergleich**: Beim Sieden gehen Aroma und wasserlösliche Vitamine ins Kochwasser über, es gibt kein Fett als Geschmacksträger; die Rüebli schmecken fade.",
+          kriterien: [{ text: "Garmethode Dünsten", punkte: 0.5 }, { text: "Begründung mit dem Hauptziel Aroma bilden (Fett als Geschmacksträger)", punkte: 0.5 }, { text: "fachlich richtiger Vergleich mit einer anderen Garmethode", punkte: 0.5 }] }] },
+      { nr: "10", lz: "LZ6", afb: "III", kurz: "Wie schonend? Beurteilen", auftrag: "Dein Kollege dünstet Zucchettischeiben 5 Minuten in wenig Öl und serviert sie sofort. Er sagt: «Gegartes Gemüse hat sowieso keine Vitamine mehr. Nur roh ist gesund.» Lies die Richtwerte. Beurteile die Aussage mit den Begriffen wasserlöslich, Hitze und Zeit. Schlage eine sinnvolle Ergänzung vor.",
+        material: [{ typ: "tabelle", kopf: ["Garmethode", "Verlust an Vitaminen (Richtwert)"], zeilen: [["Dämpfen und Dünsten", "10-25 %"], ["Sieden, das Kochwasser wird weggegossen", "bis 60 %"]] }],
+        teile: [{ typ: "offen", punkte: 2, satzanfang: "Die Aussage stimmt nicht: …", muster: "Die Aussage stimmt nicht. Beim Dünsten ist kaum Wasser im Spiel; die **wasserlöslichen** Vitamine (Vitamin C, B-Vitamine) gehen nicht ins Kochwasser verloren. Die **Hitze** wirkt nur **5 Minuten**, und er serviert sofort. Laut Richtwert gehen beim Dünsten nur **10-25 %** verloren, ein grosser Teil bleibt. **Ergänzung**: So weitermachen; Rohkost (z.B. Salat) dazu servieren, dann stimmt die Mischung.",
+          kriterien: [{ text: "wasserlöslich: kaum Kochwasser, wenig Verlust", punkte: 0.5 }, { text: "Hitze und Zeit: nur 5 Minuten, sofort serviert", punkte: 0.5 }, { text: "Richtwert 10-25 % genannt", punkte: 0.5 }, { text: "sinnvolle Ergänzung oder begründetes Fazit", punkte: 0.5 }] }] },
+      { nr: "11a", lz: "LZ7", afb: "I", kurz: "Blätterteig in der Esskultur", auftrag: "Welche zwei Gebäcke sind aus Blätterteig?",
+        teile: [{ typ: "multi", punkte: 1, antworten: ["Schinkengipfeli", "Käsestangen", "Zopf", "Chäschüechli"], richtig: [1, 2], erklaerung: "Zopf ist Hefeteig, Chäschüechli meist Kuchenteig." }] },
+      { nr: "11b", lz: "LZ7", afb: "II", kurz: "Preis pro 100 g", auftrag: "Die Zutaten für 400 g Quarkblätterteig kosten CHF 2.20. 275 g gekaufter Butterblätterteig kosten CHF 3.30 (Rechenbeispiel). Berechne für beide Teige den Preis pro 100 g.",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "Selbst gemacht:", vor: "CHF", loesung: 0.55, toleranz: 0.005, rechenweg: "2.20 : 400 × 100 = CHF 0.55" },
+          { typ: "zahl", punkte: 0.5, frage: "Gekauft:", vor: "CHF", loesung: 1.2, toleranz: 0.005, rechenweg: "3.30 : 275 × 100 = CHF 1.20" }] },
+      { nr: "11c", lz: "LZ7", afb: "III", kurz: "Preis und Ernährung beurteilen", auftrag: "Beurteile die Aussage: «Weil selbst gemachter Blätterteig nicht einmal halb so viel kostet, ist er auch gesünder, und wir können jeden Tag Blätterteiggebäck essen.» Nimm zum Preis und zur Ernährung Stellung (Lebensmittelpyramide).",
+        teile: [{ typ: "offen", punkte: 1.5, satzanfang: "Die Aussage stimmt nur teilweise: …", muster: "**Preis**: stimmt, CHF 0.55 statt CHF 1.20 pro 100 g. **Gesünder**: stimmt kaum; auch selbst gemachter Blätterteig enthält viel Butter (eine Jalousie ca. 15 g, Empfehlung höchstens 10 g pro Tag). Ein tiefer Preis sagt nichts über die Ernährung. **Pyramide**: Gebäck steht an der Spitze, 0 bis 1 Portion pro Tag: ab und zu statt jeden Tag.",
+          kriterien: [{ text: "Preis: selbst gemacht ist günstiger (mit Zahlen)", punkte: 0.5 }, { text: "«gesünder» stimmt kaum: viel Butter, fettreich", punkte: 0.5 }, { text: "Lebensmittelpyramide: Spitze, nur ab und zu", punkte: 0.5 }] }] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER - nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher (wie im Grundgeruest). Jede App hat einen eigenen Schluessel.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+const S_STAND = DATEN.app.schluessel + ":stand";
+const S_PRUEF = DATEN.app.schluessel + ":pruefung";
+let STAND = Speicher.lies(S_STAND, null) || { stationen: {}, spiele: {}, pruefungen: [] };
+function standSpeichern() { Speicher.schreib(S_STAND, STAND); }
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (w === null || w === undefined || w === false) continue;
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "disabled") k.disabled = !!w;
+    else k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Text mit **fett**, {{icon:name}} und Zeilenumbruch \n darstellen */
+function txt(t) {
+  const f = document.createDocumentFragment();
+  String(t == null ? "" : t).split(/(\*\*[^*]+\*\*|\{\{icon:[a-z0-9_-]+\}\}|\n)/g).forEach(teil => {
+    if (!teil) return;
+    if (teil === "\n") f.append(el("br"));
+    else if (teil.startsWith("**")) f.append(el("strong", {}, teil.slice(2, -2)));
+    else if (teil.startsWith("{{icon:")) f.append(icon(teil.slice(7, -2)));
+    else f.append(document.createTextNode(teil));
+  });
+  return f;
+}
+function nurText(t) { return String(t == null ? "" : t).replace(/\*\*/g, "").replace(/\{\{icon:([a-z0-9_-]+)\}\}/g, (m, n) => (ICON_NAME[n] || "")); }
+
+function frage(textInhalt, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog", role: "dialog" },
+    el("p", {}, textInhalt),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function indizes(n) { return Array.from({ length: n }, (_, i) => i); }
+function runde05(x) { return Math.floor(x * 2 + 1e-9) / 2; }
+function pkt(x) { return (Math.round(x * 10) / 10).toString(); }
+function zahlLesen(s) {
+  const r = String(s == null ? "" : s).trim().replace(/^chf\s*/i, "").replace(/[’'\s]/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(r)) return NaN;
+  return parseFloat(r);
+}
+function uhrLesen(s) {
+  const m = String(s == null ? "" : s).trim().match(/^(\d{1,2})[.:h ](\d{2})(\s*uhr)?$/i);
+  if (!m || parseInt(m[2], 10) > 59 || parseInt(m[1], 10) > 23) return NaN;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+function uhrText(min) { const h = Math.floor(min / 60), m = min % 60; return h + "." + String(m).padStart(2, "0") + " Uhr"; }
+function normal(s) {
+  return String(s == null ? "" : s).toLowerCase().trim()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/é|è/g, "e").replace(/[^a-z0-9]/g, "");
+}
+function distanz(a, b) {
+  const d = indizes(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    let vor = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, vor + (a[i - 1] === b[j - 1] ? 0 : 1));
+      vor = t;
+    }
+  }
+  return d[b.length];
+}
+function textPasst(eingabe, loesungen) {
+  const e = normal(eingabe);
+  if (!e) return false;
+  return loesungen.some(l => {
+    const n = normal(l);
+    if (n === e) return true;
+    const erlaubt = n.length >= 9 ? 2 : (n.length >= 5 ? 1 : 0);
+    return distanz(e, n) <= erlaubt;
+  });
+}
+function sterne(anteil) { return anteil >= 0.8 ? "★★★" : anteil >= 0.6 ? "★★☆" : "★☆☆"; }
+function station(lz) { return DATEN.stationen.find(s => s.lz === lz); }
+function stationNr(lz) { return DATEN.stationen.findIndex(s => s.lz === lz) + 1; }
+function lernziel(lz) { return DATEN.lernziele.find(z => z.id === lz); }
+
+/* Aufraeumen beim Bildschirmwechsel (Timer der Spiele und der Pruefung) */
+let AUFRAEUMEN = [];
+function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
+
+/* ========================================================================
+   ICONS - Pflegesymbole und Schnittformen als eingebettetes SVG
+   (eigene Darstellung nach den Bildkarten AB 8 und den Pflegesymbol-Karten)
+   ======================================================================== */
+const ICON_NAME = {};
+const ICONS = (() => {
+  const S = 'stroke="#2b2b2b" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const kreuz = '<path d="M7 9 L57 59 M57 9 L7 59" stroke="#2b2b2b" stroke-width="3.2" stroke-linecap="round"/>';
+  const bottich = (inhalt, balken = 0) =>
+    '<path d="M6 18 q6.5 -6 13 0 t13 0 t13 0 t13 0" ' + S + '/><path d="M8 20 L14 48 H50 L56 20" ' + S + '/>' + inhalt +
+    (balken >= 1 ? '<path d="M12 54 H52" ' + S + '/>' : '') + (balken >= 2 ? '<path d="M12 60 H52" ' + S + '/>' : '');
+  const zahl = z => '<text x="32" y="42" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#2b2b2b">' + z + '</text>';
+  const hand = '<path d="M24 44 V33 M24 33 V26 M29 31 V24 M34 31 V24 M39 33 V27 M24 44 C26 47 37 47 40 43 L44 36" ' + S + '/>';
+  const punkt = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#2b2b2b"/>';
+  const tumbler = inhalt => '<rect x="8" y="8" width="48" height="48" rx="3" ' + S + '/><circle cx="32" cy="32" r="17" ' + S + '/>' + inhalt;
+  const buegel = inhalt => '<path d="M8 48 H56 L52 32 C50 24 43 21 34 21 H22 C18 28 13 37 8 48 Z" ' + S + '/><path d="M22 21 C24 14 42 14 44 22" ' + S + '/>' + inhalt;
+  const svg = (inhalt, titel) => '<svg viewBox="0 0 64 64" role="img" aria-label="' + titel + '"><title>' + titel + '</title>' + inhalt + '</svg>';
+  const o = "#c4571e", ol = "#e8a073", gr = "#5b8f3a";
+  const formen = {
+    wuerfel: '<g stroke="#333" stroke-width="1.6">' + [[14, 30], [34, 30], [24, 12], [24, 44], [44, 44]].map(([x, y]) =>
+      '<path d="M' + x + ' ' + y + ' h12 v12 h-12 z" fill="' + o + '"/><path d="M' + x + ' ' + y + ' l4 -4 h12 l-4 4 z" fill="' + ol + '"/><path d="M' + (x + 12) + ' ' + y + ' l4 -4 v12 l-4 4 z" fill="#9c4416"/>').join("") + '</g>',
+    ringe: '<g fill="none" stroke="#333" stroke-width="3"><circle cx="32" cy="22" r="13"/><circle cx="22" cy="42" r="12"/><circle cx="44" cy="42" r="11"/></g><g fill="none" stroke="#999" stroke-width="2"><circle cx="32" cy="22" r="9"/><circle cx="22" cy="42" r="8"/><circle cx="44" cy="42" r="7"/></g>',
+    staebchen: '<g fill="' + o + '" stroke="#333" stroke-width="1.5">' + [10, 19, 28, 37, 46].map((x, i) => '<rect x="' + x + '" y="' + (i % 2 ? 10 : 6) + '" width="6" height="50"/>').join("") + '</g>',
+    roeschen: '<g stroke="#333" stroke-width="1.5">' + [[32, 18], [18, 38], [46, 38]].map(([x, y]) =>
+      '<rect x="' + (x - 3) + '" y="' + (y + 6) + '" width="6" height="12" fill="#8d8d8d"/><circle cx="' + (x - 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + (x + 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y - 5) + '" r="6.5" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y + 2) + '" r="6" fill="' + gr + '"/>').join("") + '</g>',
+    scheiben: '<g stroke="#333" stroke-width="1.6">' + [[20, 20], [44, 20], [14, 44], [32, 46], [50, 42]].map(([x, y]) =>
+      '<circle cx="' + x + '" cy="' + y + '" r="9.5" fill="' + o + '"/><circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + ol + '" stroke="none"/>').join("") + '</g>',
+    julienne: '<g stroke="' + o + '" stroke-width="1.8">' + indizes(14).map(i => '<path d="M' + (9 + i * 3.5) + ' 58 L' + (12 + i * 3.5) + ' 6"/>').join("") + '</g>',
+    schnitze: '<g fill="#e6d6a3" stroke="#333" stroke-width="2">' + [14, 30, 46].map(y => '<path d="M12 ' + (y + 6) + ' Q32 ' + (y - 12) + ' 52 ' + (y + 6) + ' Z"/>').join("") + '</g>',
+    streifen: '<g fill="none" stroke="#b22222" stroke-width="5" stroke-linecap="round">' + [12, 24, 36, 48].map(y => '<path d="M8 ' + y + ' q12 -5 24 0 t24 0"/>').join("") + '</g>'
+  };
+  const liste = {
+    bottich60: [bottich(zahl(60)), "Waschbottich mit 60"],
+    bottich40: [bottich(zahl(40)), "Waschbottich mit 40"],
+    bottich30: [bottich(zahl(30)), "Waschbottich mit 30"],
+    bottich30b1: [bottich(zahl(30), 1), "Waschbottich mit 30, ein Balken"],
+    bottich40b1: [bottich(zahl(40), 1), "Waschbottich mit 40, ein Balken"],
+    bottich30b2: [bottich(zahl(30), 2), "Waschbottich mit 30, zwei Balken"],
+    hand: [bottich(hand), "Waschbottich mit Hand"],
+    bottichx: [bottich("") + kreuz, "Waschbottich, durchgestrichen"],
+    dreieckx: ['<path d="M32 8 L58 54 H6 Z" ' + S + '/>' + kreuz, "Dreieck, durchgestrichen"],
+    tumbler1: [tumbler(punkt(32, 32)), "Quadrat mit Kreis, ein Punkt"],
+    tumbler2: [tumbler(punkt(26, 32) + punkt(38, 32)), "Quadrat mit Kreis, zwei Punkte"],
+    tumblerx: [tumbler("") + kreuz, "Quadrat mit Kreis, durchgestrichen"],
+    buegeln1: [buegel(punkt(32, 38)), "Buegeleisen mit einem Punkt"],
+    buegeln2: [buegel(punkt(26, 38) + punkt(38, 38)), "Buegeleisen mit zwei Punkten"],
+    buegeln3: [buegel(punkt(21, 38) + punkt(32, 38) + punkt(43, 38)), "Buegeleisen mit drei Punkten"],
+    buegelnx: [buegel("") + kreuz, "Buegeleisen, durchgestrichen"],
+    kreisP: ['<circle cx="32" cy="32" r="22" ' + S + '/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2b2b2b">P</text>', "Kreis mit P"],
+    wuerfel: [formen.wuerfel, "Bildkarte Wuerfel"], ringe: [formen.ringe, "Bildkarte Ringe"],
+    staebchen: [formen.staebchen, "Bildkarte Staebchen"], roeschen: [formen.roeschen, "Bildkarte Roeschen"],
+    scheiben: [formen.scheiben, "Bildkarte Scheiben"], julienne: [formen.julienne, "Bildkarte Julienne"],
+    schnitze: [formen.schnitze, "Bildkarte Schnitze"], streifen: [formen.streifen, "Bildkarte Streifen"]
+  };
+  const r = {};
+  for (const [n, [inhalt, titel]] of Object.entries(liste)) {
+    const t = titel.replace("Buegeleisen", "Bügeleisen").replace("Wuerfel", "Würfel").replace("Staebchen", "Stäbchen").replace("Roeschen", "Röschen");
+    r[n] = svg(inhalt, t); ICON_NAME[n] = "[" + t + "]";
+  }
+  return r;
+})();
+function icon(name, gross) {
+  const s = el("span", { class: "ico-svg" + (gross ? " gross" : "") });
+  s.innerHTML = ICONS[name] || "";
+  return s;
+}
+
+/* ========================================================================
+   AUFGABENTYPEN
+   Jeder Typ: neu(a) -> leere Antwort, fertig(a,x), anteil(a,x) -> 0..1,
+   zeichne(a, x, modus, neuZeichnen) mit modus "ueben" oder "korrektur".
+   "richtig" ist in DATEN immer ab 1 gezaehlt (1 = erste Antwort).
+   ======================================================================== */
+const BUCHST = "ABCDEFGH";
+const TYPEN = {};
+
+TYPEN.mc = {
+  neu: a => ({ ordnung: a.mischen === false ? indizes(a.antworten.length) : mischen(indizes(a.antworten.length)), wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig - 1 ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    x.ordnung.forEach((i, pos) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (i === a.richtig - 1) k += " richtig"; else if (i === x.wahl) k += " falsch"; }
+      else if (i === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-i": i,
+        onclick: () => { x.wahl = i; neu(); } }, el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.multi = {
+  neu: a => ({ ordnung: mischen(indizes(a.antworten.length)), wahl: [] }),
+  fertig: (a, x) => x.wahl.length > 0,
+  anteil(a, x) {
+    const r = a.richtig.map(n => n - 1);
+    const treffer = x.wahl.filter(i => r.includes(i)).length, fehl = x.wahl.filter(i => !r.includes(i)).length;
+    return Math.max(0, (treffer - fehl) / r.length);
+  },
+  zeichne(a, x, modus, neu) {
+    const r = a.richtig.map(n => n - 1);
+    const box = el("div", { class: "antworten" });
+    box.append(el("p", { class: "gedaempft" }, "Mehrere Antworten sind richtig (" + r.length + "). Tippe alle an, die stimmen."));
+    x.ordnung.forEach((i, pos) => {
+      const gew = x.wahl.includes(i);
+      let k = "antwort";
+      if (modus === "korrektur") { if (r.includes(i)) k += gew ? " richtig" : " fehlt"; else if (gew) k += " falsch"; }
+      else if (gew) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "aria-pressed": gew ? "true" : "false", "data-i": i,
+        onclick: () => { x.wahl = gew ? x.wahl.filter(j => j !== i) : x.wahl.concat(i); neu(); } },
+        el("span", { class: "buchst" }, gew ? "✓" : BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.wf = {
+  neu: () => ({ wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    box.append(el("div", { class: "karte-mitte" }, txt("«" + a.aussage + "»")));
+    [[true, "✓ stimmt"], [false, "✗ stimmt nicht"]].forEach(([w, t]) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (w === a.richtig) k += " richtig"; else if (w === x.wahl) k += " falsch"; }
+      else if (w === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-w": w ? "1" : "0", onclick: () => { x.wahl = w; neu(); } }, t));
+    });
+    return box;
+  }
+};
+
+TYPEN.zuordnung = {
+  neu: a => ({ links: mischen(indizes(a.paare.length)), rechts: mischen(indizes(a.paare.length)), paar: {}, aktiv: null }),
+  fertig: (a, x) => Object.keys(x.paar).length === a.paare.length,
+  anteil: (a, x) => Object.entries(x.paar).filter(([l, r]) => +l === r).length / a.paare.length,
+  zeichne(a, x, modus, neu) {
+    if (modus === "korrektur") {
+      const t = el("div", { class: "antworten" });
+      x.links.forEach(l => {
+        const r = x.paar[l];
+        const ok = r === l;
+        t.append(el("div", { class: "antwort " + (ok ? "richtig" : "falsch") },
+          el("span", {}, txt(a.paare[l][0]), " → ", r === undefined ? "?" : txt(a.paare[r][1]),
+            ok ? null : el("span", { class: "korrektur" }, el("br"), "richtig: ", txt(a.paare[l][1])))));
+      });
+      return t;
+    }
+    const nummer = {}; x.links.forEach((l, i) => { nummer[l] = i + 1; });
+    const rechtsVon = {}; Object.entries(x.paar).forEach(([l, r]) => { rechtsVon[r] = +l; });
+    const li = el("div", { class: "spalte" }), re = el("div", { class: "spalte" });
+    x.links.forEach(l => {
+      const hat = x.paar[l] !== undefined;
+      li.append(el("button", { class: "waehlbar" + (x.aktiv === l ? " aktiv" : "") + (hat ? " gewaehlt" : ""), type: "button", "data-l": l,
+        onclick: () => { if (hat) { delete x.paar[l]; x.aktiv = l; } else x.aktiv = (x.aktiv === l ? null : l); neu(); } },
+        txt(a.paare[l][0]), hat ? el("span", { class: "nr" }, nummer[l]) : null));
+    });
+    x.rechts.forEach(r => {
+      const von = rechtsVon[r];
+      re.append(el("button", { class: "waehlbar" + (von !== undefined ? " gewaehlt" : ""), type: "button", "data-r": r,
+        onclick: () => {
+          if (x.aktiv === null) { if (von !== undefined) { delete x.paar[von]; neu(); } return; }
+          if (von !== undefined) delete x.paar[von];
+          x.paar[x.aktiv] = r; x.aktiv = null; neu();
+        } }, txt(a.paare[r][1]), von !== undefined ? el("span", { class: "nr" }, nummer[von]) : null));
+    });
+    return el("div", {},
+      el("p", { class: "gedaempft" }, "Tippe links an, dann rechts. Antippen eines Paars löst es wieder."),
+      el("div", { class: "zwei-spalten" }, li, re));
+  }
+};
+
+TYPEN.reihenfolge = {
+  neu(a) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let rest = indizes(n).slice(fix), m;
+    do { m = mischen(rest); } while (n - fix > 1 && m.every((v, i) => v === rest[i]));
+    return { ordnung: indizes(fix).concat(m) };
+  },
+  fertig: () => true,
+  anteil(a, x) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let r = 0; for (let i = fix; i < n; i++) if (x.ordnung[i] === i) r++;
+    return r / (n - fix);
+  },
+  zeichne(a, x, modus, neu) {
+    const fix = a.fix || 0;
+    const ul = el("ol", { class: "reihe" });
+    x.ordnung.forEach((s, pos) => {
+      const fest = pos < fix;
+      let k = "";
+      if (modus === "korrektur" && !fest) k = s === pos ? "richtig" : "falsch";
+      const hoch = el("button", { type: "button", "aria-label": "nach oben", disabled: modus === "korrektur" || fest || pos <= fix,
+        onclick: () => { [x.ordnung[pos - 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos - 1]]; x.beruehrt = true; neu(); } }, "▲");
+      const runter = el("button", { type: "button", "aria-label": "nach unten", disabled: modus === "korrektur" || fest || pos >= x.ordnung.length - 1,
+        onclick: () => { [x.ordnung[pos + 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos + 1]]; x.beruehrt = true; neu(); } }, "▼");
+      ul.append(el("li", { class: k, "data-s": s }, el("span", { class: "pos" }, pos + 1),
+        el("span", { class: "inhalt" }, txt(a.schritte[s]), fest ? el("span", { class: "gedaempft" }, " (vorgegeben)") : null,
+          modus === "korrektur" && s !== pos ? el("span", { class: "korrektur" }, el("br"), "gehört auf Platz " + (s + 1)) : null),
+        modus === "korrektur" ? null : hoch, modus === "korrektur" ? null : runter));
+    });
+    return el("div", {}, modus === "korrektur" ? null : el("p", { class: "gedaempft" }, "Verschiebe die Schritte mit ▲ und ▼."), ul);
+  }
+};
+
+TYPEN.luecke = {
+  neu: a => ({ wahl: a.loesungen.map(() => ""), bank: mischen(a.wortbank) }),
+  fertig: (a, x) => x.wahl.every(w => w !== ""),
+  anteil: (a, x) => x.wahl.filter((w, i) => w === a.loesungen[i]).length / a.loesungen.length,
+  zeichne(a, x, modus) {
+    const p = el("div", { class: "lueckentext" });
+    a.text.split(/(\{\{\d+\}\})/).forEach(teil => {
+      const m = teil.match(/^\{\{(\d+)\}\}$/);
+      if (!m) { p.append(txt(teil)); return; }
+      const i = +m[1];
+      const ok = x.wahl[i] === a.loesungen[i];
+      const s = el("select", { "aria-label": "Lücke " + (i + 1), disabled: modus === "korrektur",
+        class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "",
+        onchange: e => { x.wahl[i] = e.target.value; } },
+        el("option", { value: "" }, "…"), x.bank.map(w => el("option", { value: w }, w)));
+      s.value = x.wahl[i];
+      p.append(s);
+      if (modus === "korrektur" && !ok) p.append(el("span", { class: "korrektur" }, " (" + a.loesungen[i] + ") "));
+    });
+    return p;
+  }
+};
+
+TYPEN.zahl = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => { const z = zahlLesen(x.eingabe); return !isNaN(z) && Math.abs(z - a.loesung) <= (a.toleranz || 0) + 1e-9 ? 1 : 0; },
+  zeichne(a, x, modus) {
+    const ok = TYPEN.zahl.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      autocomplete: "off", "aria-label": "Ergebnis", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {},
+      el("div", { class: "zeile" }, a.vor ? el("span", { class: "einheit" }, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || String(a.loesung) + (a.einheit ? " " + a.einheit : ""))) : null);
+  }
+};
+
+TYPEN.uhrzeit = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (uhrLesen(x.eingabe) === uhrLesen(a.loesung) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.uhrzeit.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      placeholder: "z.B. 10.35", autocomplete: "off", "aria-label": "Uhrzeit", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, el("div", { class: "zeile" }, inp, el("span", { class: "einheit" }, "Uhr")),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || a.loesung + " Uhr")) : null);
+  }
+};
+
+TYPEN.text = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (textPasst(x.eingabe, a.loesungen) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.text.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Antwort",
+      class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, inp, modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: " + a.loesungen[0]) : null);
+  }
+};
+
+TYPEN.tabelle = {
+  neu: a => ({ wahl: a.zeilen.map(() => null), ordnung: a.mischen === false ? indizes(a.zeilen.length) : mischen(indizes(a.zeilen.length)) }),
+  fertig: (a, x) => x.wahl.every(w => w !== null),
+  anteil: (a, x) => a.zeilen.filter((z, i) => x.wahl[i] === z.richtig - 1).length / a.zeilen.length,
+  zeichne(a, x, modus, neu) {
+    const t = el("table", { class: "tab-wahl" });
+    x.ordnung.forEach(i => {
+      const z = a.zeilen[i];
+      const opt = el("div", { class: "optionen" });
+      a.spalten.forEach((s, j) => {
+        let k = "waehlbar";
+        if (modus === "korrektur") { if (j === z.richtig - 1) k += x.wahl[i] === j ? " richtig" : " fehlt"; else if (x.wahl[i] === j) k += " falsch"; }
+        else if (x.wahl[i] === j) k += " gewaehlt";
+        opt.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", style: "width:auto;padding-right:12px", "data-z": i, "data-s": j,
+          onclick: () => { x.wahl[i] = j; neu(); } }, s));
+      });
+      t.append(el("tr", {}, el("td", {}, txt(z.text)), el("td", {}, opt)));
+    });
+    return t;
+  }
+};
+
+TYPEN.fehlersuche = {
+  neu(a) {
+    const pool = a.saetze.filter(s => s.fehler).map(s => s.richtig_ist).concat(a.zusatz || []);
+    return { markiert: a.saetze.map(() => false), verb: a.saetze.map(() => ""), pool: mischen(pool) };
+  },
+  fertig: (a, x) => x.markiert.some(m => m) && x.markiert.every((m, i) => !m || x.verb[i] !== ""),
+  anteil(a, x) {
+    let p = 0; const n = a.saetze.filter(s => s.fehler).length;
+    a.saetze.forEach((s, i) => {
+      if (x.markiert[i] && s.fehler) { p += 0.5; if (x.verb[i] === s.richtig_ist) p += 0.5; }
+      else if (x.markiert[i] && !s.fehler) p -= 0.5;
+    });
+    return Math.max(0, p / n);
+  },
+  zeichne(a, x, modus, neu) {
+    const box = el("div", {});
+    if (modus !== "korrektur") box.append(el("p", { class: "gedaempft" }, "Tippe bei jedem falschen Satz auf «Fehler». Wähle dann, wie es richtig ist."));
+    a.saetze.forEach((s, i) => {
+      const m = x.markiert[i];
+      const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+      const inhalt = el("div", { class: "inhalt" }, txt(s.text));
+      if (modus === "korrektur") {
+        let urteil;
+        if (s.fehler && m) urteil = el("div", { class: "korrektur" }, x.verb[i] === s.richtig_ist ? "✓ Fehler gefunden und richtig verbessert." : "✓ Fehler gefunden. Richtig ist: " + s.richtig_ist);
+        else if (s.fehler) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Hier ist ein Fehler. Richtig ist: " + s.richtig_ist);
+        else if (m) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Dieser Satz stimmt.");
+        if (m && x.verb[i]) inhalt.append(el("div", { class: "gedaempft" }, "Deine Verbesserung: " + x.verb[i]));
+        if (urteil) inhalt.append(urteil);
+      } else if (m) {
+        const sel = el("select", { "aria-label": "So ist es richtig", onchange: e => { x.verb[i] = e.target.value; } },
+          el("option", { value: "" }, "So ist es richtig: …"), x.pool.map(v => el("option", { value: v }, v)));
+        sel.value = x.verb[i];
+        inhalt.append(el("div", { style: "margin-top:6px" }, sel));
+      }
+      zeile.append(inhalt);
+      if (modus !== "korrektur") zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-satz": i,
+        onclick: () => { x.markiert[i] = !m; if (m) x.verb[i] = ""; neu(); } }, m ? "Fehler ✓" : "Fehler?"));
+      box.append(zeile);
+    });
+    return box;
+  }
+};
+
+TYPEN.offen = {
+  neu: a => ({ text: "", haken: a.kriterien.map(() => false) }),
+  fertig: () => true,
+  anteil(a, x) {
+    const tot = a.kriterien.reduce((s, k) => s + (k.punkte || 1), 0);
+    return a.kriterien.reduce((s, k, i) => s + (x.haken[i] ? (k.punkte || 1) : 0), 0) / tot;
+  },
+  zeichne(a, x, modus, neu, nurLesen) {
+    if (modus !== "korrektur") {
+      const ta = el("textarea", { "aria-label": "Deine Antwort", placeholder: a.satzanfang || "Schreibe deine Antwort in ganzen Sätzen.",
+        oninput: e => { x.text = e.target.value; } });
+      ta.value = x.text;
+      return el("div", {}, a.satzanfang ? el("p", { class: "gedaempft" }, "Satzanfang: " + a.satzanfang) : null, ta);
+    }
+    const box = el("div", {});
+    box.append(el("p", { class: "gedaempft" }, "Deine Antwort:"), el("div", { class: "muster", style: "border-left-color:#999;background:#fafafa" }, x.text.trim() ? x.text : "(keine Antwort)"));
+    box.append(el("p", { class: "gedaempft" }, "Musterlösung:"), el("div", { class: "muster" }, txt(a.muster)));
+    box.append(el("p", { style: "font-weight:600" }, "Hake ab, was in deiner Antwort steht:"));
+    a.kriterien.forEach((k, i) => {
+      const cb = el("input", { type: "checkbox", disabled: !!nurLesen, onchange: e => { x.haken[i] = e.target.checked; if (neu) neu(true); } });
+      cb.checked = x.haken[i];
+      box.append(el("label", { class: "kriterium" }, cb, el("span", {}, txt(k.text), k.punkte ? el("span", { class: "gedaempft" }, " (" + pkt(k.punkte) + " P.)") : null)));
+    });
+    return box;
+  }
+};
+
+function materialZeichnen(material) {
+  if (!material) return null;
+  const box = el("div", { class: "material" });
+  material.forEach(m => {
+    if (m.typ === "tabelle") {
+      const t = el("table", {});
+      if (m.kopf) t.append(el("tr", {}, m.kopf.map(k => el("th", {}, txt(k)))));
+      m.zeilen.forEach(z => t.append(el("tr", {}, z.map(c => el("td", {}, txt(c))))));
+      box.append(m.titel ? el("p", { class: "gedaempft" }, m.titel) : null, t);
+    } else if (m.typ === "info") box.append(el("div", { class: "info" }, txt(m.text)));
+    else if (m.typ === "icon") box.append(el("div", { style: "text-align:center" }, icon(m.name, true)));
+    else box.append(el("p", {}, txt(m.text)));
+  });
+  return box;
+}
+
+/* Eine Aufgabe (oder ein Teil einer Pruefungsaufgabe) zeichnen */
+function aufgabeKarte(a, x, modus, neu, nurLesen) {
+  const T = TYPEN[a.typ];
+  return el("div", {},
+    a.frage ? el("p", { class: "frage" }, txt(a.frage)) : null,
+    a.bild ? el("div", { style: "text-align:center" }, icon(a.bild, true)) : null,
+    materialZeichnen(a.material),
+    T.zeichne(a, x, modus, neu, nurLesen));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const Zustand = { bildschirm: "start", station: 0, uebung: 0, antwort: null, geprueft: false, ergebnisse: [], spiel: null, pruefung: null, pruefAnsicht: 0 };
+
+/* ========================================================================
+   5. BILDSCHIRME
+   ======================================================================== */
+function gehe(bildschirm, werte = {}) {
+  Object.assign(Zustand, werte, { bildschirm });
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+function zeichnen() {
+  AUFRAEUMEN.forEach(fn => { try { fn(); } catch (e) {} });
+  AUFRAEUMEN = [];
+  buehne.replaceChildren();
+  ({ start: startBild, pfad: pfadBild, station: stationBild, uebung: uebungBild, stationEnde: stationEndeBild,
+     spiele: spieleBild, spiel: spielBild, pruefStart: pruefStartBild, pruefung: pruefungBild,
+     selbstkorrektur: selbstkorrekturBild, auswertung: auswertungBild, durchsicht: durchsichtBild }[Zustand.bildschirm])();
+}
+function kopfleiste(...rechts) {
+  return el("div", { class: "kopfleiste nicht-drucken" },
+    Zustand.bildschirm !== "start" ? el("button", { class: "zurueck klein", type: "button", onclick: () => gehe("start") }, "⌂ Start") : null,
+    el("div", { class: "titel" }, DATEN.app.kurztitel), ...rechts);
+}
+function stationAnteil(lz) {
+  const s = STAND.stationen[lz];
+  return s ? s.richtig / s.total : null;
+}
+
+function startBild() {
+  let lauf = Speicher.lies(S_PRUEF, null);
+  if (lauf && (!Array.isArray(lauf.antworten) || lauf.antworten.length !== DATEN.pruefung.aufgaben.length)) { Speicher.loesche(S_PRUEF); lauf = null; }
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte akzent" },
+      el("h1", {}, DATEN.app.titel),
+      el("p", {}, DATEN.app.untertitel),
+      el("h2", {}, "Das kannst du nach dem Üben"),
+      el("ul", { class: "izk" }, DATEN.lernziele.map(z => {
+        const an = stationAnteil(z.id);
+        return el("li", {}, el("span", { class: "lz" }, z.id), el("span", { style: "flex:1" }, z.text, " ",
+          el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)), an !== null ? el("span", { class: "sterne", title: "Lernpfad" }, sterne(an)) : null);
+      })),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6)")),
+    el("div", { class: "menue" },
+      el("button", { type: "button", id: "menue-pfad", onclick: () => gehe("pfad") }, el("span", { class: "gross" }, "🧭"), el("strong", {}, "Lernpfad"),
+        el("span", { class: "gedaempft" }, DATEN.stationen.length + " Stationen · erledigt: " + fertig)),
+      el("button", { type: "button", id: "menue-spiele", onclick: () => gehe("spiele") }, el("span", { class: "gross" }, "🎮"), el("strong", {}, "Spiele"),
+        el("span", { class: "gedaempft" }, DATEN.spiele.map(s => s.titel).join(" · "))),
+      el("button", { type: "button", id: "menue-pruefung", onclick: () => gehe(lauf ? "pruefung" : "pruefStart", lauf ? { pruefung: lauf } : {}) },
+        el("span", { class: "gross" }, "📝"), el("strong", {}, lauf ? "Prüfung üben (weiter)" : "Prüfung üben"),
+        el("span", { class: "gedaempft" }, letzte ? "zuletzt: " + pkt(letzte.punkte) + " von " + pkt(letzte.max) + " Punkten" : "Probeprüfung mit Auswertung"))),
+    el("div", { class: "karte" },
+      el("h3", {}, "So übst du"),
+      el("p", {}, DATEN.app.anleitung),
+      el("div", { class: "zeile" },
+        el("button", { type: "button", class: "klein", onclick: () => frage("Willst du deinen ganzen Fortschritt auf diesem Gerät löschen?", () => {
+          STAND = { stationen: {}, spiele: {}, pruefungen: [] }; standSpeichern(); Speicher.loesche(S_PRUEF); gehe("start");
+        }, "Löschen") }, "Fortschritt löschen"),
+        el("span", { class: "gedaempft" }, Speicher.dauerhaft ? "Dein Fortschritt bleibt auf diesem Gerät gespeichert." : "In dieser Ansicht wird nichts dauerhaft gespeichert."))),
+    el("p", { class: "fuss" }, DATEN.app.fuss));
+}
+
+function pfadBild() {
+  buehne.append(kopfleiste(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Die Stationen folgen den Lernzielen. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("ol", { class: "pfad" }, DATEN.stationen.map((s, i) => {
+      const an = stationAnteil(s.lz), z = lernziel(s.lz);
+      return el("li", {}, el("span", { class: "knoten" + (an !== null ? " fertig" : "") }, an !== null ? "✓" : i + 1),
+        el("button", { type: "button", "data-station": i, onclick: () => gehe("station", { station: i }) },
+          el("span", { class: "ico" }, s.icon),
+          el("span", { style: "flex:1" }, el("strong", {}, s.titel), el("br"),
+            el("span", { class: "gedaempft" }, s.lz + " · " + s.uebungen.length + " Übungen "), el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          an !== null ? el("span", { class: "sterne" }, sterne(an)) : null));
+    })));
+}
+
+function stationBild() {
+  const s = DATEN.stationen[Zustand.station], z = lernziel(s.lz);
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("pfad") }, "Lernpfad")),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, "Station " + (Zustand.station + 1) + " von " + DATEN.stationen.length + " · " + s.lz + " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+      el("h1", {}, s.icon + " " + s.titel),
+      el("p", {}, el("strong", {}, z.text)),
+      el("div", { class: "merke" }, el("h3", {}, "Das musst du wissen"), el("ul", {}, s.merke.map(m => el("li", {}, txt(m))))),
+      s.wortspeicher ? el("div", {}, el("h3", {}, "Wortspeicher"), el("div", { class: "wortspeicher" }, s.wortspeicher.map(w => el("span", {}, w)))) : null,
+      el("p", { class: "gedaempft" }, "Wo üben: " + s.wo),
+      el("div", { class: "zeile" },
+        el("button", { class: "primaer", type: "button", id: "uebungen-starten", onclick: () => uebungenStarten() }, "Übungen starten (" + s.uebungen.length + ")"))));
+}
+function uebungenStarten() {
+  const s = DATEN.stationen[Zustand.station];
+  gehe("uebung", { uebung: 0, ergebnisse: [], geprueft: false, antwort: TYPEN[s.uebungen[0].typ].neu(s.uebungen[0]) });
+}
+
+function uebungBild() {
+  const s = DATEN.stationen[Zustand.station], a = s.uebungen[Zustand.uebung], T = TYPEN[a.typ];
+  const x = Zustand.antwort;
+  const n = s.uebungen.length;
+  const karte = el("div", { class: "karte" });
+  const hinweis = el("p", { class: "gedaempft verborgen" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKarte(a, x, Zustand.geprueft ? "korrektur" : "ueben", zeichneKarte));
+    if (a.tipp && !Zustand.geprueft) karte.append(el("details", {}, el("summary", {}, "Tipp anzeigen"), el("p", {}, txt(a.tipp))));
+    if (Zustand.geprueft) {
+      const an = T.anteil(a, x);
+      const kl = a.typ === "offen" ? "" : (an === 1 ? "ok" : an >= 0.5 ? "halb" : "nein");
+      const kopf = a.typ === "offen" ? "Vergleiche mit der Musterlösung. " : (an === 1 ? "Richtig. " : an >= 0.5 ? "Teilweise richtig. " : "Noch nicht. ");
+      karte.append(el("div", { class: "rueckmeldung " + kl }, el("strong", {}, kopf), a.erklaerung ? txt(a.erklaerung) : null));
+      karte.append(el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "weiter", onclick: weiter },
+        Zustand.uebung + 1 < n ? "Weiter" : "Station abschliessen")));
+    } else {
+      karte.append(hinweis, el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "pruefen",
+        onclick: () => {
+          if (!T.fertig(a, x)) { hinweis.textContent = "Beantworte zuerst alles."; hinweis.classList.remove("verborgen"); return; }
+          Zustand.geprueft = true; zeichneKarte();
+        } }, a.typ === "offen" ? "Lösung zeigen" : "Antwort prüfen")));
+    }
+  };
+  const weiter = () => {
+    Zustand.ergebnisse.push(T.anteil(a, x));
+    if (Zustand.uebung + 1 < n) {
+      const naechste = s.uebungen[Zustand.uebung + 1];
+      gehe("uebung", { uebung: Zustand.uebung + 1, geprueft: false, antwort: TYPEN[naechste.typ].neu(naechste) });
+    } else {
+      const richtig = Zustand.ergebnisse.reduce((p, q) => p + q, 0);
+      const alt = STAND.stationen[s.lz];
+      if (!alt || richtig / n >= alt.richtig / alt.total) STAND.stationen[s.lz] = { richtig, total: n };
+      standSpeichern();
+      gehe("stationEnde");
+    }
+  };
+  zeichneKarte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("station") }, "Erklärung")),
+    el("p", { class: "gedaempft" }, s.icon + " " + s.titel + " · Übung " + (Zustand.uebung + 1) + " von " + n),
+    el("div", { class: "leiste" }, el("i", { style: "width:" + (Zustand.uebung / n * 100) + "%" })),
+    karte);
+}
+
+function stationEndeBild() {
+  const s = DATEN.stationen[Zustand.station], n = s.uebungen.length;
+  const r = Zustand.ergebnisse.reduce((p, q) => p + q, 0), an = r / n;
+  const naechste = Zustand.station + 1 < DATEN.stationen.length;
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h1", {}, an >= 0.8 ? "Super gemacht!" : an >= 0.6 ? "Gut gemacht!" : "Station geschafft"),
+      el("p", { class: "sterne", style: "font-size:2rem" }, sterne(an)),
+      el("p", {}, pkt(r) + " von " + n + " Übungen richtig."),
+      el("p", { class: "gedaempft" }, an >= 0.8 ? "Du bist bereit für dieses Lernziel." : "Übe die Station nochmals oder schau dir die Erklärung und «" + s.wo + "» an."),
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { type: "button", onclick: uebungenStarten }, "Nochmals üben"),
+        naechste ? el("button", { class: "primaer", type: "button", id: "naechste-station", onclick: () => gehe("station", { station: Zustand.station + 1 }) }, "Nächste Station") : null,
+        el("button", { type: "button", id: "zum-pfad", class: naechste ? "" : "primaer", onclick: () => gehe("pfad") }, "Zum Lernpfad"))));
+}
+
+/* ---------- Spiele ---------- */
+const SPIELE = {};
+/* Uhren der Spiele: werden beim Neustart und beim Verlassen gestoppt */
+const SpielUhr = {
+  ids: [],
+  intervall(fn, ms) { const i = setInterval(fn, ms); this.ids.push(i); return i; },
+  spaeter(fn, ms) { const i = setTimeout(fn, ms); this.ids.push(i); return i; },
+  stop() { this.ids.forEach(i => { clearInterval(i); clearTimeout(i); }); this.ids = []; }
+};
+function anzeigeFeld(text) { return el("span", {}, text); }
+function sekText(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function spieleBild() {
+  buehne.append(kopfleiste(), el("h1", {}, "🎮 Spiele"),
+    el("p", { class: "gedaempft" }, "Wiederhole spielerisch. Deine Bestwerte bleiben auf diesem Gerät."),
+    el("div", { class: "menue" }, DATEN.spiele.map((sp, i) => {
+      const best = STAND.spiele[sp.id];
+      return el("button", { type: "button", "data-spiel": sp.id, onclick: () => gehe("spiel", { spiel: i }) },
+        el("span", { class: "gross" }, sp.icon), el("strong", {}, sp.titel), el("span", { class: "gedaempft" }, sp.kurz),
+        best ? el("span", { class: "chip" }, "Bestwert: " + best.text) : null);
+    })));
+}
+function spielBild() {
+  const sp = DATEN.spiele[Zustand.spiel];
+  const flaeche = el("div", {});
+  beimVerlassen(() => SpielUhr.stop());
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("spiele") }, "Spiele")),
+    el("h1", {}, sp.icon + " " + sp.titel), flaeche);
+  const regel = () => {
+    SpielUhr.stop();
+    flaeche.replaceChildren(el("div", { class: "karte" }, el("h3", {}, "So geht es"), el("p", {}, txt(sp.regel)),
+      sp.daten.runden ? el("div", {}, el("p", { class: "gedaempft" }, "Wähle eine Runde:"),
+        el("div", { class: "zeile" }, sp.daten.runden.map((r, i) => el("button", { type: "button", class: i === 0 ? "primaer" : "", "data-runde": i,
+          onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende, i) }, r.titel))))
+        : el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "spiel-start", onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende) }, "Los geht's"))));
+  };
+  /* ende(wert, text, besserAls, details): besserAls(neu, alt) entscheidet ueber den Bestwert */
+  const ende = (wert, textErgebnis, besserAls, details) => {
+    SpielUhr.stop();
+    const alt = STAND.spiele[sp.id];
+    const neu = !alt || besserAls(wert, alt.wert);
+    if (neu) { STAND.spiele[sp.id] = { wert, text: textErgebnis }; standSpeichern(); }
+    flaeche.replaceChildren(el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h2", {}, "Ergebnis: " + textErgebnis),
+      neu ? el("p", {}, "🏆 Neuer Bestwert!") : el("p", { class: "gedaempft" }, "Bestwert: " + alt.text),
+      details || null,
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { class: "primaer", type: "button", id: "nochmals", onclick: regel }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+  };
+  regel();
+}
+
+/* ---------- Pruefung ueben ---------- */
+const P = DATEN.pruefung;
+const P_MAX = P.aufgaben.reduce((s, a) => s + a.teile.reduce((t, x) => t + x.punkte, 0), 0);
+function pruefStartBild() {
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, P.einleitung),
+      el("ul", {}, el("li", {}, P.aufgaben.length + " Aufgaben, " + pkt(P_MAX) + " Punkte"), el("li", {}, "Zeit: " + P.zeit + " Minuten (die Uhr läuft mit, du darfst aber fertig machen)"),
+        el("li", {}, "Hilfsmittel: keine"), el("li", {}, "Am Schluss korrigierst du offene Antworten selbst mit der Musterlösung.")),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "pruefung-starten", onclick: () => {
+        const pr = { start: Date.now(), index: 0, antworten: P.aufgaben.map(a => a.teile.map(t => TYPEN[t.typ].neu(t))) };
+        Speicher.schreib(S_PRUEF, pr);
+        gehe("pruefung", { pruefung: pr });
+      } }, "Probeprüfung starten"))));
+}
+function pruefSichern() { Speicher.schreib(S_PRUEF, Zustand.pruefung); }
+function aufgabeKopf(a) {
+  const p = a.teile.reduce((t, x) => t + x.punkte, 0);
+  const lz = Array.isArray(a.lz) ? a.lz.join(", ") : a.lz;
+  return el("div", {}, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr + " · " + lz + " · " + pkt(p) + (p === 1 ? " Punkt" : " Punkte")),
+    el("h2", {}, txt(a.auftrag)), materialZeichnen(a.material));
+}
+function pruefungBild() {
+  const pr = Zustand.pruefung, a = P.aufgaben[pr.index];
+  const uhr = el("span", { class: "uhr", id: "uhr" });
+  const tick = () => {
+    const rest = P.zeit * 60 - Math.floor((Date.now() - pr.start) / 1000);
+    if (rest > 0) { uhr.textContent = "⏱ " + Math.floor(rest / 60) + ":" + String(rest % 60).padStart(2, "0"); uhr.classList.toggle("knapp", rest < 180); }
+    else { uhr.textContent = "⏱ Zeit um: mach fertig"; uhr.classList.add("knapp"); }
+  };
+  tick(); const t = setInterval(tick, 1000); beimVerlassen(() => clearInterval(t));
+  const karte = el("div", { class: "karte" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKopf(a), ...a.teile.map((teil, i) => el("div", { style: "margin-top:12px", "data-teil": i },
+      a.teile.length > 1 ? el("p", { class: "gedaempft" }, BUCHST[i].toLowerCase() + ") " + pkt(teil.punkte) + " P.") : null,
+      aufgabeKarte(teil, pr.antworten[pr.index][i], "ueben", () => { pruefSichern(); zeichneKarte(); }))));
+  };
+  karte.addEventListener("input", pruefSichern);
+  karte.addEventListener("change", pruefSichern);
+  zeichneKarte();
+  const letzte = pr.index === P.aufgaben.length - 1;
+  const beantwortet = i => pr.antworten[i].some((x, j) => { const t = P.aufgaben[i].teile[j];
+    if (t.typ === "offen") return x.text.trim() !== ""; if (t.typ === "reihenfolge") return !!x.beruehrt; return TYPEN[t.typ].fertig(t, x); });
+  buehne.append(kopfleiste(uhr),
+    el("div", { class: "navchips nicht-drucken" }, P.aufgaben.map((b, i) => el("button", { type: "button",
+      class: (beantwortet(i) ? "beantwortet" : "") + (i === pr.index ? " aktuell" : ""), onclick: () => { pr.index = i; pruefSichern(); gehe("pruefung"); } }, b.nr))),
+    karte,
+    el("div", { class: "zeile" },
+      pr.index > 0 ? el("button", { type: "button", onclick: () => { pr.index--; pruefSichern(); gehe("pruefung"); } }, "← Zurück") : null,
+      el("span", { style: "flex:1" }),
+      letzte ? el("button", { class: "primaer", type: "button", id: "abgeben", onclick: () => frage("Willst du die Probeprüfung abgeben? Danach siehst du die Auswertung.", abgeben, "Abgeben") }, "Abgeben")
+        : el("button", { class: "primaer", type: "button", id: "p-weiter", onclick: () => { pr.index++; pruefSichern(); gehe("pruefung"); } }, "Weiter →")));
+}
+function abgeben() {
+  Zustand.pruefung.abgegeben = Date.now();
+  Speicher.loesche(S_PRUEF);
+  const offen = P.aufgaben.some(a => a.teile.some(t => t.typ === "offen"));
+  gehe(offen ? "selbstkorrektur" : "auswertung", { pruefAnsicht: 0 });
+  if (!offen) ergebnisSpeichern();
+}
+function selbstkorrekturBild() {
+  const pr = Zustand.pruefung;
+  const liste = [];
+  P.aufgaben.forEach((a, i) => a.teile.forEach((t, j) => { if (t.typ === "offen") liste.push([a, t, pr.antworten[i][j]]); }));
+  buehne.append(kopfleiste(),
+    el("h1", {}, "Selbst korrigieren"),
+    el("p", {}, "Vergleiche deine Antworten mit der Musterlösung. Hake nur ab, was wirklich in deiner Antwort steht. Jeder Haken gibt die angegebenen Punkte."),
+    liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
+      t.frage ? el("p", {}, txt(t.frage)) : null, TYPEN.offen.zeichne(t, x, "korrektur"))),
+    el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "zur-auswertung", onclick: () => { ergebnisSpeichern(); gehe("auswertung"); } }, "Zur Auswertung")));
+}
+function pruefPunkte() {
+  const pr = Zustand.pruefung;
+  return P.aufgaben.map((a, i) => a.teile.map((t, j) => {
+    const an = TYPEN[t.typ].anteil(t, pr.antworten[i][j]);
+    return t.typ === "offen" ? Math.round(an * t.punkte * 2) / 2 : runde05(an * t.punkte);
+  }));
+}
+function proLernziel(punkte) {
+  const r = {};
+  DATEN.lernziele.forEach(z => { r[z.id] = { erreicht: 0, max: 0 }; });
+  P.aufgaben.forEach((a, i) => {
+    const lzs = Array.isArray(a.lz) ? a.lz : [a.lz];
+    const max = a.teile.reduce((s, t) => s + t.punkte, 0), err = punkte[i].reduce((s, p) => s + p, 0);
+    lzs.forEach(lz => { r[lz].erreicht += err / lzs.length; r[lz].max += max / lzs.length; });
+  });
+  return r;
+}
+function ergebnisSpeichern() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0);
+  const lz = proLernziel(p);
+  STAND.pruefungen.push({ zeit: Date.now(), punkte: tot, max: P_MAX, lz: Object.fromEntries(Object.entries(lz).map(([k, v]) => [k, Math.round(v.erreicht / v.max * 100)])) });
+  STAND.pruefungen = STAND.pruefungen.slice(-20);
+  standSpeichern();
+}
+function auswertungBild() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0), lz = proLernziel(p);
+  const prozent = Math.round(tot / P_MAX * 100);
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "Auswertung Probeprüfung"),
+      el("p", { style: "font-size:1.3rem;font-weight:700" }, pkt(tot) + " von " + pkt(P_MAX) + " Punkten (" + prozent + " %)"),
+      el("div", { class: "leiste" }, el("i", { style: "width:" + prozent + "%" })),
+      el("p", { class: "gedaempft" }, "Zum Vergleich: In der Lernkontrolle ist sie ab 60 % genügend (Note 4). Wichtiger als die Punkte ist, was du bei jedem Lernziel schon kannst.")),
+    el("div", { class: "karte" }, el("h2", {}, "Deine Lernziele"),
+      DATEN.lernziele.map(z => {
+        const w = lz[z.id]; if (!w.max) return null;
+        const an = w.erreicht / w.max, ok = an >= 0.67, st = station(z.id);
+        return el("div", { class: "lz-zeile" },
+          el("p", {}, el("strong", {}, z.id + " "), z.text, " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          el("div", { class: "leiste" }, el("i", { style: "width:" + Math.round(an * 100) + "%" })),
+          el("p", {}, el("span", { class: "status " + (ok ? "ok" : "ueben") }, ok ? "✓ Das kannst du schon. " : "↻ Das übst du noch. "),
+            el("span", { class: "gedaempft" }, pkt(w.erreicht) + " von " + pkt(w.max) + " P.")),
+          ok ? null : el("p", { class: "gedaempft" }, "Übe mit: Station " + stationNr(z.id) + " «" + st.titel + "» im Lernpfad · " + st.wo),
+          ok ? null : el("button", { type: "button", class: "klein nicht-drucken", onclick: () => gehe("station", { station: stationNr(z.id) - 1 }) }, "Zur Station " + stationNr(z.id)));
+      })),
+    el("div", { class: "karte" }, el("h2", {}, "Punkte pro Aufgabe"),
+      el("table", { class: "auswertung" }, el("tr", {}, el("th", {}, "Aufgabe"), el("th", {}, "Lernziel"), el("th", {}, "Punkte")),
+        P.aufgaben.map((a, i) => el("tr", {}, el("td", {}, a.nr + " " + nurText(a.kurz || "")), el("td", {}, Array.isArray(a.lz) ? a.lz.join(", ") : a.lz),
+          el("td", {}, pkt(p[i].reduce((s, x) => s + x, 0)) + " / " + pkt(a.teile.reduce((s, t) => s + t.punkte, 0))))))),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", type: "button", id: "durchsicht", onclick: () => gehe("durchsicht", { pruefAnsicht: 0 }) }, "Aufgaben mit Lösungen anschauen"),
+      el("button", { type: "button", onclick: () => window.print() }, "Auswertung drucken"),
+      el("button", { type: "button", onclick: () => gehe("pruefStart") }, "Neue Probeprüfung")));
+}
+function durchsichtBild() {
+  const pr = Zustand.pruefung, p = pruefPunkte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("auswertung") }, "Auswertung")),
+    el("h1", {}, "Aufgaben mit Lösungen"),
+    P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
+      a.teile.map((t, j) => el("div", { style: "margin-top:10px" },
+        el("p", { class: "gedaempft" }, (a.teile.length > 1 ? BUCHST[j].toLowerCase() + ") " : "") + pkt(p[i][j]) + " von " + pkt(t.punkte) + " P."),
+        aufgabeKarte(t, pr.antworten[i][j], "korrektur", null, true),
+        t.erklaerung ? el("div", { class: "rueckmeldung" }, txt(t.erklaerung)) : null)))),
+    el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => gehe("auswertung") }, "Zurück zur Auswertung")));
+}
+
+/* SPIEL Quizshow mit Punkteleiter: 10 Fragen, immer schwieriger, zwei Joker, zwei Sicherheitsstufen */
+SPIELE.quizshow = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const leiter = d.leiter || [50, 100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000];
+    const sicher = d.sicher || [4, 7];          /* Index der Sicherheitsstufen */
+    const pools = { 1: mischen(d.fragen.filter(f => f.stufe === 1)), 2: mischen(d.fragen.filter(f => f.stufe === 2)), 3: mischen(d.fragen.filter(f => f.stufe === 3)) };
+    const stufeVon = n => (n < 4 ? 1 : n < 7 ? 2 : 3);
+    let n = 0, joker5050 = true, jokerTipp = true, gesichert = 0;
+    const leiterListe = el("ol", { class: "leiter" });
+    const links = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "show" }, links, el("div", { class: "karte" }, el("h3", {}, "Punkteleiter"), leiterListe)));
+    const leiterZeichnen = () => leiterListe.replaceChildren(...leiter.map((w, i) =>
+      el("li", { class: (sicher.includes(i) ? "sicher " : "") + (i === n ? "jetzt" : i < n ? "erreicht" : "") }, el("span", {}, (i + 1) + "."), el("span", {}, w + (sicher.includes(i) ? " 🔒" : "")))));
+    const frageZeigen = () => {
+      leiterZeichnen();
+      const pool = pools[stufeVon(n)];
+      const f = pool.length ? pool.pop() : mischen(d.fragen)[0];
+      const ordnung = mischen(indizes(f.antworten.length));
+      const knoepfe = ordnung.map((i, pos) => el("button", { type: "button", class: "antwort", "data-i": i, "data-richtig": i === f.richtig - 1 ? "1" : "0",
+        onclick: () => antworten(i) }, el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(f.antworten[i]))));
+      const rueck = el("div", {});
+      const j50 = el("button", { type: "button", class: "klein", disabled: !joker5050, onclick: () => {
+        joker5050 = false; j50.disabled = true;
+        mischen(knoepfe.filter(b => b.dataset.richtig === "0")).slice(0, 2).forEach(b => { b.disabled = true; b.style.visibility = "hidden"; });
+      } }, "50:50");
+      const jt = el("button", { type: "button", class: "klein", disabled: !jokerTipp || !f.tipp, onclick: () => {
+        jokerTipp = false; jt.disabled = true; rueck.replaceChildren(el("div", { class: "rueckmeldung" }, "💡 " , txt(f.tipp)));
+      } }, "Tipp-Joker");
+      const aus = el("button", { type: "button", class: "klein", onclick: () => frage("Aussteigen und " + (n > 0 ? leiter[n - 1] : 0) + " Punkte behalten?", () => schluss(n > 0 ? leiter[n - 1] : 0, "ausgestiegen"), "Aussteigen") }, "Aussteigen");
+      links.replaceChildren(el("div", { class: "karte" },
+        el("p", { class: "gedaempft" }, "Frage " + (n + 1) + " von 10 · um " + leiter[n] + " Punkte"),
+        el("p", { class: "frage" }, txt(f.frage)), el("div", { class: "antworten" }, knoepfe),
+        el("div", { class: "zeile" }, j50, jt, aus), rueck));
+      function antworten(i) {
+        knoepfe.forEach(b => { b.disabled = true; if (+b.dataset.i === f.richtig - 1) b.classList.add("richtig"); else if (+b.dataset.i === i) b.classList.add("falsch"); });
+        const ok = i === f.richtig - 1;
+        if (ok && sicher.includes(n)) gesichert = leiter[n];
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "ok" : "nein") }, el("strong", {}, ok ? "Richtig! " : "Leider falsch. "), txt(f.erklaerung || "")));
+        if (ok && n === leiter.length - 1) { rueck.append(el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "qs-weiter", onclick: () => schluss(leiter[n], "alle 10 Fragen") }, "Zum Ergebnis"))); return; }
+        if (ok) rueck.append(el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "qs-weiter", onclick: () => { n++; frageZeigen(); } }, "Nächste Frage")));
+        else rueck.append(el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "qs-weiter", onclick: () => schluss(gesichert, "bis Frage " + (n + 1)) }, "Zum Ergebnis")));
+      }
+    };
+    const schluss = (punkte, wie) => ende(punkte, punkte + " Punkte (" + wie + ")", (a, b) => a > b);
+    frageZeigen();
+  }
+};
+
+/* SPIEL Rechenstation: Rechnungen mit wechselnden Zahlen, Rechenweg nach jeder Aufgabe.
+   Platzhalter im Text: {a} Zahl, {a:chf} mit 2 Stellen, {a:uhr} Minuten als Uhrzeit, {erg} Ergebnis. */
+SPIELE.rechnen = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const anzahl = d.anzahl || 8;
+    let vorlagen = [];
+    while (vorlagen.length < anzahl) vorlagen = vorlagen.concat(mischen(d.aufgaben));
+    vorlagen = vorlagen.slice(0, anzahl);
+    let n = 0, punkte = 0, serie = 0;
+    const fehler = [];
+    const stand = anzeigeFeld("⭐ 0"), ser = anzeigeFeld("🔥 0"), nr = anzeigeFeld("1 / " + anzahl);
+    const karte = el("div", { class: "karte" });
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, nr, stand, ser)), karte);
+    const fmt = (w, art) => {
+      if (typeof w === "string") return w;
+      if (art === "chf") return w.toFixed(2);
+      if (art === "uhr") return uhrText(Math.round(w)).replace(" Uhr", "");
+      if (art === "prozent") return (Math.round(w * 10) / 10).toFixed(1);
+      return String(Math.round(w * 1000) / 1000).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    };
+    const fuellen = (t, werte, erg, art) => t.replace(/\{(\w+)(?::(\w+))?\}/g, (m, k, f) => k === "erg" ? fmt(erg, f || art) : fmt(werte[k], f));
+    const zeigen = () => {
+      const v = vorlagen[n];
+      const werte = {};
+      if (v.kombis) Object.assign(werte, mischen(v.kombis)[0]);
+      else Object.entries(v.vars).forEach(([k, liste]) => { werte[k] = mischen(liste)[0]; });
+      const namen = Object.keys(werte).filter(k => typeof werte[k] === "number");
+      const erg = new Function(...namen, "return (" + v.formel + ");")(...namen.map(k => werte[k]));
+      const art = v.format || "zahl";
+      const tol = v.toleranz !== undefined ? v.toleranz : (art === "chf" ? 0.011 : art === "prozent" ? 0.15 : 0.001);
+      const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz", autocomplete: "off", id: "rechnen-eingabe", "aria-label": "Ergebnis",
+        placeholder: art === "uhr" ? "z.B. 10.35" : "" });
+      const rueck = el("div", {});
+      const pruef = el("button", { class: "primaer", type: "button", id: "rechnen-pruefen", onclick: () => {
+        const ein = art === "uhr" ? uhrLesen(inp.value) : zahlLesen(inp.value);
+        if (isNaN(ein)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, art === "uhr" ? "Schreibe die Uhrzeit so: 10.35" : "Schreibe eine Zahl, z.B. 0.45")); return; }
+        const ok = Math.abs(ein - erg) <= tol;
+        pruef.disabled = true; inp.disabled = true; inp.classList.add(ok ? "richtig" : "falsch");
+        if (ok) { serie++; punkte += serie >= 3 ? 2 : 1; } else { serie = 0; fehler.push(fuellen(v.text, werte, erg, art)); }
+        stand.textContent = "⭐ " + punkte; ser.textContent = "🔥 " + serie;
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "ok" : "nein") }, el("strong", {}, ok ? (serie >= 3 ? "Richtig, Serienbonus! " : "Richtig! ") : "Noch nicht. "),
+          "Rechenweg: ", txt(fuellen(v.rechenweg, werte, erg, art))),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "rechnen-weiter", onclick: () => { n++; if (n >= anzahl) schluss(); else zeigen(); } },
+            n + 1 < anzahl ? "Nächste Rechnung" : "Zum Ergebnis")));
+      } }, "Prüfen");
+      nr.textContent = (n + 1) + " / " + anzahl;
+      karte.replaceChildren(el("p", { class: "gedaempft" }, v.thema || "Rechnung"), el("p", { class: "frage" }, txt(fuellen(v.text, werte, erg, art))),
+        el("div", { class: "zeile" }, v.vor ? el("span", { class: "einheit" }, v.vor) : null, inp, v.einheit ? el("span", { class: "einheit" }, v.einheit) : null, pruef), rueck);
+      inp.focus();
+    };
+    const schluss = () => ende(punkte, punkte + " Punkte", (a, b) => a > b,
+      fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Rechnungen übst du noch:"), el("ul", {}, fehler.map(f => el("li", {}, txt(f))))) : el("p", {}, "Alle Rechnungen richtig!"));
+    zeigen();
+  }
+};
+
+/* SPIEL Escape-Raetsel: drei Schloesser, je drei Fragen. Jede Antwort hat eine Ziffer;
+   die Ziffern der richtigen Antworten ergeben den Code des Schlosses. */
+SPIELE.escape = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const start = Date.now();
+    let s = 0, fehlversuche = 0;
+    const uhr = anzeigeFeld("⏱ 0:00"), fv = anzeigeFeld("Fehlversuche: 0");
+    const schlossAnz = anzeigeFeld("🔒 1 / " + d.schloesser.length);
+    const flaecheInnen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, schlossAnz, uhr, fv)), flaecheInnen);
+    SpielUhr.intervall(() => { uhr.textContent = "⏱ " + sekText(Math.floor((Date.now() - start) / 1000)); }, 1000);
+    const einleitung = () => flaecheInnen.replaceChildren(el("div", { class: "karte" }, el("p", {}, txt(d.einleitung)),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "escape-los", onclick: schloss }, "Zum ersten Schloss"))));
+    function schloss() {
+      const S = d.schloesser[s];
+      schlossAnz.textContent = "🔒 " + (s + 1) + " / " + d.schloesser.length;
+      let versucheHier = 0;
+      const fragen = S.fragen.map(f => {
+        const ziffern = mischen(indizes(10)).slice(0, f.antworten.length);
+        return { f, ordnung: mischen(indizes(f.antworten.length)), ziffern, wahl: null };
+      });
+      const codeAnz = el("span", { class: "uhr", style: "font-size:1.3rem" });
+      const rueck = el("div", {});
+      const fragenBox = el("div", {});
+      const codeZeigen = () => { codeAnz.textContent = "Code: " + fragen.map(q => q.wahl === null ? "_" : q.ziffern[q.wahl]).join(" "); };
+      const zeichneFragen = () => fragenBox.replaceChildren(...fragen.map((q, k) => el("div", { class: "karte" },
+        el("p", { class: "frage" }, (k + 1) + ". ", txt(q.f.frage)),
+        el("div", { class: "antworten" }, q.ordnung.map(i => el("button", { type: "button", class: "antwort" + (q.wahl === i ? " gewaehlt" : ""), "data-richtig": i === q.f.richtig - 1 ? "1" : "0",
+          onclick: () => { q.wahl = i; zeichneFragen(); codeZeigen(); } }, el("span", { class: "buchst" }, q.ziffern[i]), el("span", {}, txt(q.f.antworten[i]))))))));
+      const oeffnen = el("button", { class: "primaer", type: "button", id: "escape-oeffnen", onclick: () => {
+        if (fragen.some(q => q.wahl === null)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, "Beantworte zuerst alle drei Fragen.")); return; }
+        const falsch = fragen.map((q, k) => (q.wahl === q.f.richtig - 1 ? null : k + 1)).filter(Boolean);
+        if (!falsch.length) {
+          rueck.replaceChildren(el("div", { class: "rueckmeldung ok" }, el("strong", {}, "🔓 Das Schloss ist offen! "), txt(S.offen || "")),
+            el("ul", {}, fragen.map(q => q.f.erklaerung ? el("li", {}, txt(q.f.erklaerung)) : null)),
+            el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "escape-weiter", onclick: () => { s++; if (s >= d.schloesser.length) fertig(); else schloss(); } },
+              s + 1 < d.schloesser.length ? "Zum nächsten Schloss" : "Hinaus!")));
+          oeffnen.disabled = true;
+        } else {
+          fehlversuche++; versucheHier++; fv.textContent = "Fehlversuche: " + fehlversuche;
+          flaecheInnen.classList.remove("wackeln"); void flaecheInnen.offsetWidth; flaecheInnen.classList.add("wackeln");
+          rueck.replaceChildren(el("div", { class: "rueckmeldung nein" }, el("strong", {}, "Das Schloss bleibt zu. "),
+            versucheHier >= 2 ? "Tipp: Prüfe Frage " + falsch.join(" und ") + "." : "Mindestens eine Antwort stimmt nicht."));
+        }
+      } }, "Schloss öffnen");
+      zeichneFragen(); codeZeigen();
+      flaecheInnen.replaceChildren(el("div", { class: "karte akzent" }, el("div", { class: "schloss" }, el("span", { class: "zu" }, S.icon || "🔒"), el("strong", {}, S.titel)),
+        el("p", {}, txt(S.text || ""))), fragenBox, el("div", { class: "karte" }, el("div", { class: "zeile" }, codeAnz, oeffnen), rueck));
+      window.scrollTo(0, 0);
+    }
+    function fertig() {
+      const sek = Math.floor((Date.now() - start) / 1000);
+      ende(sek + 30 * fehlversuche, sekText(sek) + " Min., " + fehlversuche + " Fehlversuche", (a, b) => a < b, el("p", {}, txt(d.schluss || "")));
+    }
+    einleitung();
+  }
+};
+
+/* SPIEL Fehlerdetektiv: In jedem Fall die falschen Saetze finden. Gefundener Fehler +2, Fehlalarm -1. */
+SPIELE.fehler = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const faelle = sp.daten.faelle;
+    let f = 0, punkte = 0, gefundenTotal = 0, fehlerTotal = 0;
+    const stand = anzeigeFeld("⭐ 0"), fallAnz = anzeigeFeld("Fall 1 / " + faelle.length);
+    const innen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, fallAnz, stand)), innen);
+    function fall() {
+      const F = faelle[f];
+      fallAnz.textContent = "Fall " + (f + 1) + " / " + faelle.length;
+      const markiert = F.saetze.map(() => false);
+      const anzahl = F.saetze.filter(x => x.fehler).length;
+      fehlerTotal += anzahl;
+      const liste = el("div", {});
+      const zeichne = (geloest) => liste.replaceChildren(...F.saetze.map((x, i) => {
+        const m = markiert[i];
+        const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+        const inhalt = el("div", { class: "inhalt" }, txt(x.text));
+        if (geloest) {
+          if (x.fehler) inhalt.append(el("div", { class: "korrektur", style: m ? "" : "color:#8c271f" }, (m ? "✓ gefunden: " : "✗ übersehen: ") + nurText(x.korrektur)));
+          else if (m) inhalt.append(el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Fehlalarm: Dieser Satz stimmt."));
+        }
+        zeile.append(inhalt);
+        if (!geloest) zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-fehler": x.fehler ? "1" : "0",
+          onclick: () => { markiert[i] = !m; zeichne(false); } }, m ? "🔍 Fehler!" : "🔍 prüfen"));
+        return zeile;
+      }));
+      const rueck = el("div", {});
+      const loesen = el("button", { class: "primaer", type: "button", id: "fall-loesen", onclick: () => {
+        let p = 0, gef = 0;
+        F.saetze.forEach((x, i) => { if (markiert[i] && x.fehler) { p += 2; gef++; } else if (markiert[i]) p -= 1; });
+        p = Math.max(0, p); punkte += p; gefundenTotal += gef; stand.textContent = "⭐ " + punkte;
+        zeichne(true); loesen.remove();
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (gef === anzahl && p === 2 * anzahl ? "ok" : "halb") },
+          el("strong", {}, gef + " von " + anzahl + " Fehlern gefunden, +" + p + " Punkte. ")),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "fall-weiter", onclick: () => { f++; if (f >= faelle.length) schluss(); else fall(); } },
+            f + 1 < faelle.length ? "Nächster Fall" : "Zum Ergebnis")));
+      } }, "Fall lösen");
+      zeichne(false);
+      innen.replaceChildren(el("div", { class: "karte akzent" }, el("h2", {}, "🕵️ " + F.titel), el("p", {}, txt(F.szene)),
+        el("p", { class: "gedaempft" }, "In diesem Fall stecken " + anzahl + " Fehler. Tippe sie an.")), el("div", { class: "karte" }, liste, el("div", { class: "zeile rechts" }, loesen), rueck));
+      window.scrollTo(0, 0);
+    }
+    const schluss = () => ende(punkte, punkte + " Punkte (" + gefundenTotal + " von " + fehlerTotal + " Fehlern)", (a, b) => a > b);
+    fall();
+  }
+};
+
+/* ========================================================================
+   6. START
+   ======================================================================== */
+document.title = DATEN.app.titel;
+zeichnen();
+</script>
+</body>
+</html>
