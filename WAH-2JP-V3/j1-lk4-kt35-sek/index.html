@@ -1175,7 +1175,8 @@ function materialZeichnen(material) {
       const t = el("table", {});
       if (m.kopf) t.append(el("tr", {}, m.kopf.map(k => el("th", {}, txt(k)))));
       m.zeilen.forEach(z => t.append(el("tr", {}, z.map(c => el("td", {}, txt(c))))));
-      box.append(m.titel ? el("p", { class: "gedaempft" }, m.titel) : null, t);
+      if (m.titel) box.append(el("p", { class: "gedaempft" }, m.titel));
+      box.append(t);
     } else if (m.typ === "info") box.append(el("div", { class: "info" }, txt(m.text)));
     else if (m.typ === "icon") box.append(el("div", { style: "text-align:center" }, icon(m.name, true)));
     else box.append(el("p", {}, txt(m.text)));

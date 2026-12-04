@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 5 · Block 35 · Sek</title>
+<style>
+:root{
+  --bg:#f3f6f2; --karte:#ffffff; --text:#1b2430; --gedaempft:#566270;
+  --akzent:#1f6b4f; --akzent-hell:#2e9b72; --akzent-zart:#e6f3ec; --rand:#d6dee3;
+  --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:12px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:180px;font-size:1rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.2rem;margin:.3em 0 .5em;line-height:1.3}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;
+       touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.primaer[disabled]{opacity:.45}
+.klein{min-height:40px;padding:6px 12px;font-size:.92rem}
+.zurueck{background:transparent;border:1px solid var(--rand);font-size:.95rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zeile.rechts{justify-content:flex-end}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.chip{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--akzent-zart);
+      color:var(--akzent);font-weight:700;vertical-align:middle;white-space:nowrap}
+.chip.al{background:#fbf1da;color:#7a5a07}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.menue button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px}
+.menue .gross{font-size:2rem;line-height:1}
+.menue strong{font-size:1.1rem}
+.izk{list-style:none;padding:0;margin:8px 0}
+.izk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #edf1ef}
+.izk li:last-child{border-bottom:none}
+.izk .lz{font-weight:700;color:var(--akzent);min-width:42px}
+.sterne{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.leiste{height:10px;background:#e3e9e6;border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+/* Lernpfad */
+.pfad{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.pfad li{position:relative;padding-left:66px;margin-bottom:12px}
+.pfad li::before{content:"";position:absolute;left:25px;top:52px;bottom:-14px;width:4px;background:#cfdcd5}
+.pfad li:last-child::before{display:none}
+.pfad .knoten{position:absolute;left:4px;top:6px;width:46px;height:46px;border-radius:50%;background:#fff;
+              border:3px solid var(--akzent);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--akzent)}
+.pfad .knoten.fertig{background:var(--akzent);color:#fff}
+.pfad button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;min-height:62px}
+.pfad .ico{font-size:1.6rem}
+.merke ul{margin:.3em 0;padding-left:1.2em}
+.merke li{margin:.25em 0}
+.wortspeicher{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wortspeicher span{background:#f3f0e4;border:1px solid #e2dcc2;border-radius:8px;padding:2px 9px;font-size:.92rem}
+/* Aufgaben */
+.frage{font-weight:600;margin:.2em 0 .6em}
+.antworten{display:grid;gap:10px;margin:10px 0}
+.antwort{text-align:left;width:100%;display:flex;gap:10px;align-items:center}
+.antwort .buchst{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;
+                 background:#eef2f0;font-weight:700;font-size:.9rem}
+.antwort.gewaehlt,.waehlbar.gewaehlt{border:2px solid var(--akzent);background:var(--akzent-zart)}
+.antwort.richtig,.waehlbar.richtig{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38;font-weight:600}
+.antwort.falsch,.waehlbar.falsch{background:#fbeceb;border:2px solid var(--falsch);color:#8c271f}
+.antwort.fehlt,.waehlbar.fehlt{border:2px dashed var(--richtig)}
+.antwort[disabled],.waehlbar[disabled]{opacity:1;color:inherit}
+.zwei-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei-spalten .spalte{display:grid;gap:8px;align-content:start}
+.waehlbar{text-align:left;width:100%;position:relative;padding-right:40px}
+.waehlbar .nr{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;border-radius:50%;
+              background:var(--akzent);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.waehlbar.aktiv{outline:3px solid var(--gold);outline-offset:1px}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reihe li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--rand);border-radius:12px;padding:6px 8px}
+.reihe li .pos{font-weight:700;color:var(--akzent);min-width:26px;text-align:center}
+.reihe li .inhalt{flex:1}
+.reihe li button{min-width:48px;padding:6px}
+.reihe li.richtig{border:2px solid var(--richtig);background:#eef8f2}
+.reihe li.falsch{border:2px solid var(--falsch);background:#fdf1f0}
+.lueckentext{line-height:2.4}
+select{font:inherit;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--rand);background:#fff;max-width:100%}
+select.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+select.falsch{border:2px solid var(--falsch);background:#fbeceb}
+input[type=text],textarea{font:inherit;min-height:var(--tap);padding:10px;border:1px solid var(--rand);border-radius:10px;width:100%;background:#fff}
+input.kurz{width:170px;max-width:100%}
+input.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+input.falsch{border:2px solid var(--falsch);background:#fbeceb}
+textarea{min-height:110px;resize:vertical}
+.einheit{font-weight:600;margin-left:6px}
+.korrektur{font-size:.95rem;margin-top:6px;color:#145c38}
+.tab-wahl{width:100%;border-collapse:collapse;margin:8px 0}
+.tab-wahl td,.tab-wahl th{border-bottom:1px solid var(--rand);padding:8px 6px;vertical-align:middle;text-align:left}
+.tab-wahl .optionen{display:flex;flex-wrap:wrap;gap:6px}
+.tab-wahl .optionen button{min-height:44px;padding:6px 10px;font-size:.92rem}
+.satz{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf1ef}
+.satz .nr{font-weight:700;color:var(--akzent);min-width:24px}
+.satz .inhalt{flex:1}
+.satz button{min-width:110px}
+.satz.markiert{background:#fff8e6}
+.material{margin:8px 0 12px}
+.material table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}
+.material th,.material td{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:middle}
+.material th{background:#eef3f0}
+.material .info{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:8px 12px;border-radius:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.halb{background:#fbf4e1;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8c271f}
+.muster{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:10px 12px;border-radius:8px;margin:8px 0}
+.kriterium{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.kriterium input{width:26px;height:26px;margin-top:2px;flex:none}
+.ico-svg{display:inline-block;vertical-align:middle;line-height:0}
+.ico-svg svg{width:2.4em;height:2.4em}
+.ico-svg.gross svg{width:4.2em;height:4.2em}
+table.auswertung{width:100%;border-collapse:collapse}
+table.auswertung td,table.auswertung th{border-bottom:1px solid var(--rand);padding:8px 6px;text-align:left;vertical-align:top}
+.lz-zeile{padding:10px 0;border-bottom:1px solid #edf1ef}
+.lz-zeile .status{font-weight:700}
+.lz-zeile .status.ok{color:var(--richtig)}
+.lz-zeile .status.ueben{color:#9a5b00}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border-radius:8px;background:#eef3f0}
+.uhr.knapp{background:#fbeceb;color:#8c271f}
+.navchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.navchips button{min-height:40px;min-width:44px;padding:4px 8px;font-size:.9rem}
+.navchips button.beantwortet{background:var(--akzent-zart);border-color:var(--akzent)}
+.navchips button.aktuell{outline:3px solid var(--gold)}
+/* Spiele */
+.spielkopf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.anzeige{display:flex;gap:8px;flex-wrap:wrap}
+.anzeige span{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.memory{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.memory button{min-height:108px;font-size:.95rem;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px}
+.memory button.zu{background:linear-gradient(135deg,var(--akzent),var(--akzent-hell));color:#fff;font-size:1.8rem;border-color:var(--akzent)}
+.memory button.offen{background:#fffdf3;border:2px solid var(--gold)}
+.memory button.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.karte-mitte{font-size:1.25rem;font-weight:600;text-align:center;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.kat-knoepfe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kat-knoepfe button{min-height:64px;font-weight:600}
+.blitz-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitz-knoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.btn-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c38}
+.btn-nein{background:#fbeceb;border-color:var(--falsch);color:#8c271f}
+.blinken-ok{animation:ok .45s}
+.blinken-nein{animation:nein .45s}
+@keyframes ok{0%{background:#c9ecd7}100%{background:#fff}}
+@keyframes nein{0%{background:#f6cdc9}100%{background:#fff}}
+.leiter{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:3px}
+.leiter li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;font-size:.9rem;background:#f4f6f5}
+.leiter li.sicher{font-weight:700;border:1px solid var(--gold)}
+.leiter li.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter li.erreicht{background:#e6f4ec}
+.show{display:grid;grid-template-columns:1fr 200px;gap:14px}
+.code-felder{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code-felder input{width:64px;text-align:center;font-size:1.5rem;font-weight:700}
+.schloss{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+.schloss .zu{font-size:1.6rem}
+.zeitstrahl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.zeitstrahl li{background:#e6f4ec;border:1px solid var(--richtig);border-radius:10px;padding:8px 10px}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+.fuss{margin-top:28px;color:var(--gedaempft);font-size:.85rem;text-align:center}
+/* Spiele V3 Jahr 2: Bild-/Begriff-Paare, Duell, Lueckentext, Budget-Sortieren */
+.bp-feld{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bp-spalte{display:grid;gap:8px;align-content:start}
+.bp-bild{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:96px;padding:8px;font-size:.95rem;width:100%}
+.bp-emoji{font-size:2rem;line-height:1.1}
+.bp-begriff{min-height:96px;font-weight:700;width:100%;padding:8px;font-size:.98rem}
+.bp-bild.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.bp-bild.paar,.bp-begriff.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.duell-leiste{height:14px}
+.duell-leiste > i{transition:width .4s linear}
+.lt-text{line-height:2.7;font-size:1.05rem}
+.lt-luecke{min-height:40px;min-width:92px;padding:2px 10px;margin:0 3px;border:2px dashed var(--akzent);border-radius:8px;background:#fff;font-weight:700;vertical-align:middle}
+.lt-luecke.leer{color:transparent}
+.lt-luecke.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.lt-luecke.richtig{border:2px solid var(--richtig);background:#e6f4ec;color:#145c38}
+.lt-luecke.falsch{border:2px solid var(--falsch);background:#fbeceb;color:#8c271f}
+.lt-bank{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lt-wort{min-height:46px;padding:6px 14px;background:#f3f0e4;border-color:#e2dcc2;font-weight:600}
+.lt-wort[disabled]{opacity:.3}
+.kb-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
+.kb-item{min-height:50px;padding:8px 12px;background:#fff;font-weight:600}
+.kb-item.aktiv{outline:3px solid var(--gold);outline-offset:1px;background:#fffdf3}
+.kb-koerbe{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.kb-korb{background:var(--karte);border:2px solid var(--rand);border-radius:var(--radius);padding:8px;display:flex;flex-direction:column;gap:8px}
+.kb-kopf{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--akzent-zart);border-color:var(--akzent)}
+.kb-icon{font-size:1.6rem}
+.kb-inhalt{display:flex;flex-wrap:wrap;gap:6px;min-height:44px}
+.kb-chip{min-height:42px;padding:4px 10px;font-size:.92rem;background:#fff}
+.kb-chip.richtig{border:2px solid var(--richtig);background:#e6f4ec;color:#145c38}
+.kb-chip.falsch{border:2px solid var(--falsch);background:#fbeceb;color:#8c271f}
+@media (max-width:420px){
+  .bp-bild,.bp-begriff{min-height:84px;font-size:.88rem}
+  .bp-emoji{font-size:1.6rem}
+}
+@media (hover:hover){
+  button:not([disabled]):hover{border-color:var(--akzent-hell)}
+}
+@media (max-width:620px){
+  body{overflow-wrap:break-word}
+  .pfad button,.tab-wahl,.kat-knoepfe button,.bp-feld button,.kb-koerbe,.material table{-webkit-hyphens:auto;hyphens:auto}
+  .pfad button > span{min-width:0}
+  .tab-wahl tr{display:block;border-bottom:1px solid var(--rand);padding:6px 0}
+  .tab-wahl td{display:block;border-bottom:none;padding:4px 2px}
+  .zwei-spalten{grid-template-columns:1fr}
+  .show{grid-template-columns:1fr}
+  .satz{flex-wrap:wrap}
+  .satz button{min-width:0}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  button,.nicht-drucken,.kopfleiste{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+/* ---- Ergänzungen LK 5 Block 35 (Konsum und Lagerplanung) ---- */
+.ico-svg.breit{display:block;line-height:0;margin:4px 0 6px}
+.ico-svg.breit svg{width:100%;max-width:360px;height:auto}
+.merke li:has(.ico-svg.breit){list-style:none;margin-left:-1.2em}
+/* Lager-Einkaufswagen */
+.ew-wagen{background:var(--karte);border:2px dashed var(--akzent);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px}
+.ew-wagen-kopf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ew-wagen-kopf .ico-svg svg{width:2em;height:2em}
+.ew-liste{margin:.3em 0 0;padding-left:1.2em;font-size:.95rem}
+.ew-ware{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.ew-emoji{font-size:2.6rem;line-height:1;flex:none}
+.ew-ware > div{min-width:0;overflow-wrap:break-word}
+.ew-schritt{border-top:1px solid var(--rand);padding-top:8px;margin-top:10px}
+.ew-zaehler{align-items:center}
+.ew-knopf{min-width:56px;font-size:1.5rem;font-weight:700;padding:4px 12px}
+.ew-zahl{min-width:2.2em;text-align:center;font-size:1.5rem;font-weight:700}
+.ew-packungen{font-size:1.6rem;letter-spacing:2px;min-height:2rem;overflow-wrap:anywhere;margin:6px 0}
+.ew-hilfe{margin:6px 0}
+.ew-hilfe summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--akzent);font-weight:600}
+/* Duell gegen die Zeit (Bahnen) */
+.bahn{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:.95rem}
+.bahn .spur{height:16px;background:#e3e9e6;border-radius:99px;overflow:hidden}
+.bahn .spur i{display:block;height:100%;width:0;background:var(--akzent-hell);transition:width .3s}
+.bahn.geist .spur i{background:#9aa5b1}
+/* allgemein: lange Wörter und Tabellen auf schmalen Geräten */
+.pfad button > span{min-width:0}
+.pfad button strong{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.pfad .sterne{flex:none}
+.karte h1,.karte h2,.frage,.izk li span{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.material{overflow-x:auto}
+.kb-item,.kb-chip{text-align:left;overflow-wrap:break-word}
+@media (max-width:480px){
+  .tab-wahl td{display:block;border-bottom:none;padding:4px 2px}.tab-wahl tr{display:block;border-bottom:1px solid var(--rand);padding:6px 0}
+  .bahn{grid-template-columns:120px 1fr}
+  .ew-emoji{font-size:2.1rem}
+  .material table{font-size:.85rem}
+  .material th,.material td{padding:4px 5px}
+}
+:root{--bg:#f1f5f8;--akzent:#1d5a80;--akzent-hell:#2f7fae;--akzent-zart:#e2eef6;--rand:#d3dee6}
+</style>
+</head>
+<body class="sek">
+<div class="huelle"><main id="buehne"></main></div>
+<script>
+/* ========================================================================
+   1. INHALT - nur dieser Block wird angepasst. Die Logik darunter kennt
+   keine konkreten Fragen.
+   Aufgabentypen: mc (eine Antwort), multi (mehrere), wf (stimmt/stimmt nicht),
+   zuordnung (Paare), reihenfolge (Schritte in richtiger Reihenfolge),
+   luecke (Lückentext mit Wortbank), zahl, text (Fachbegriff tippen),
+   tabelle (pro Zeile eine Spalte wählen), fehlersuche (Fehler finden und verbessern),
+   offen (Selbstkontrolle). "richtig" zählt immer ab 1 (1 = erste Antwort bzw. erste Spalte).
+   **fett** ist erlaubt, \n macht einen Zeilenumbruch, {{icon:thermo}} zeigt das Thermometer.
+   In der Probeprüfung darf ein Teil ein eigenes "afb" haben (sonst gilt das afb der Aufgabe).
+   Quellen: specs/Sek/B35 (LK 5, Lernziele-Blatt, Prüfungsplan), Material V3:
+   AB 72 Konsum-Logbuch (B21-B25), AB 66 Mengen mit Restanteil und Zuschlag (B29),
+   AB 67 Lagerbudget und SE 30 fixe und variable Kosten (B30), AB 68 Lieferanten mit
+   Sensitivitätsprüfung (B31), AB 70 Hygiene-Check (B32); J+S-Merkblatt «Kochen im Lager»;
+   Preisüberwachung 2024 (CHF 8.00 pro Person und Verpflegungstag); Fairphone 2024 (32.7 kg CO2e Herstellung).
+   Alle Angebote, Preise und Werbungen sind erfunden (Beispielzahlen, Stand Dezember 2026).
+   ======================================================================== */
+const DATEN = {
+  app: {
+    titel: "WAH · Lernkontrolle 5 · Block 35 · Sek",
+    kurztitel: "WAH · LK 5 · Sek",
+    untertitel: "Konsum und Lagerplanung: Übe für die Lernkontrolle 5 in Block 35 (Konsum-Kurzinputs Blöcke 21-25, Projekt Sommerlager Blöcke 27-34).",
+    anleitung: "1. Geh den Lernpfad Station für Station durch. Lies zuerst «Das musst du wissen». 2. Trainiere mit den Spielen, vor allem in der Rechenstation. 3. Mach zum Schluss «Prüfung üben» ohne Taschenrechner und mit Rechenweg auf Papier: Du siehst, was du schon kannst und was du noch übst.",
+    fuss: "Lernapp WAH · 3. Oberstufe Sek · KI-Jahresplanung V3 · ohne Login, deine Daten bleiben auf diesem Gerät. Angebote, Preise und Werbungen sind erfunden.",
+    schluessel: "wah2jp-v3-j2-lk5-b35-sek"
+  },
+
+  lernziele: [
+    { id: "LZ1", art: "gL", text: "Ich kann Einflüsse auf den Konsum benennen und eine Werbung untersuchen." },
+    { id: "LZ2", art: "gL", text: "Ich kann am Produktlebenszyklus zeigen, wo ein Produkt die Umwelt am meisten belastet, und Alternativen zum Neukauf nennen." },
+    { id: "LZ3", art: "gL", text: "Ich kann für eine Lagergruppe Mengen berechnen." },
+    { id: "LZ4", art: "gL", text: "Ich kann ein Lagerbudget pro Person und Tag berechnen und prüfen." },
+    { id: "LZ5", art: "gL", text: "Ich kann Hygieneregeln der Lagerküche anwenden." },
+    { id: "LZ6", art: "aL", text: "Ich kann einen Einkaufsentscheid für das Lager mit Kriterien begründen." }
+  ],
+
+  stationen: [
+    { lz: "LZ1", titel: "Einflüsse, Verkaufstricks und ihre Wirkung", icon: "🛍️",
+      wo: "AB 72, Aufträge 2 und 3 mit Merksätzen (Ordner B21\\V3); AS S. 158-167",
+      merke: [
+        "**Einflüsse** auf den Konsum: Geld · Medien und Werbung · Freunde · Familie · Angebot · Produkteigenschaften (Preis, Marke, Design, Qualität)",
+        "**Verkaufstricks** und ihre **Wirkung**: Streichpreis («statt CHF 179.00») → Schnäppchen-Gefühl · Countdown → Zeitdruck, man vergleicht nicht · Verknappung («Nur noch 2») → Angst, etwas zu verpassen",
+        "Sozialer Druck («23 Personen sehen sich das an») → andere wollen es auch, es muss gut sein · Influencer-Code → Vertrauen wie bei einer Freundin, wirkt wie eine Empfehlung (Testimonial) · später in Raten zahlen → der Preis wirkt kleiner",
+        "Beim Untersuchen einer Werbung nennst du den **Trick** und zitierst das **Signal** im Text.",
+        "**Gegenstrategien**: prüfen, ob es Werbung ist (Kennzeichnung, Code) · Preis in zwei Shops vergleichen · Warenkorb stehen lassen und eine Nacht darüber schlafen"
+      ],
+      uebungen: [
+        { typ: "tabelle", frage: "Welcher Einfluss ist am stärksten? Wähle pro Situation.", spalten: ["Geld", "Medien und Werbung", "Freunde", "Familie", "Angebot", "Produkteigenschaften"], zeilen: [
+          { text: "Alle in deiner Klasse tragen dieselbe Cap. Du kaufst sie auch.", richtig: 3 },
+          { text: "Deine Eltern kaufen nur Freilandeier. Als Lernende in der eigenen Wohnung machst du es gleich.", richtig: 4 },
+          { text: "Im Zug gibt es nur drei Snacks am Automaten. Du nimmst einen davon.", richtig: 5 },
+          { text: "Die Kopfhörer laufen 30 Stunden mit einer Akkuladung. Darum entscheidest du dich für sie.", richtig: 6 },
+          { text: "Ende Monat ist dein Lehrlingslohn fast weg. Du verschiebst den Kauf.", richtig: 1 },
+          { text: "Ein Streamer packt in seinem Video einen Gaming-Stuhl aus. Du suchst ihn sofort online.", richtig: 2 }],
+          erklaerung: "Klasse: Freunde. Eltern: Familie. Nur drei Snacks: Angebot. Akkulaufzeit: Produkteigenschaften. Lohn fast weg: Geld. Video: Medien und Werbung." },
+        { typ: "zuordnung", frage: "Verbinde das Signal mit dem Trick.", paare: [
+          ["«CHF 39.90 statt CHF 69.90»", "Streichpreis"], ["«Angebot endet in 00:09:58»", "Countdown (Zeitdruck)"], ["«Nur noch 1 Stück!»", "Verknappung"],
+          ["«31 Personen haben das heute gekauft»", "sozialer Druck"], ["«Jetzt kaufen, später in 3 Raten zahlen»", "Ratenzahlung"]],
+          erklaerung: "Jeder Trick hat ein typisches Signal im Text. Wer das Signal erkennt, kann den Trick benennen." },
+        { typ: "multi", frage: "Untersuche die Werbung. Welche drei Verkaufstricks stecken darin?",
+          material: [{ typ: "info", text: "**Onlineshop (erfundenes Beispiel)**: Trinkflasche «Aqua Trek 1 l» · CHF 19.90 statt CHF 34.90 · «Diese Woche schon 120-mal verkauft» · «Bezahle bequem in 4 Raten» · Material: Edelstahl" }],
+          antworten: ["Streichpreis", "sozialer Druck", "Ratenzahlung", "Countdown (Zeitdruck)", "Verknappung", "Influencer-Code"], richtig: [1, 2, 3],
+          erklaerung: "«statt CHF 34.90»: Streichpreis. «120-mal verkauft»: sozialer Druck. «in 4 Raten»: Ratenzahlung. «Edelstahl» ist eine Produktinformation." },
+        { typ: "zuordnung", frage: "Was soll der Trick bei dir auslösen? Verbinde Trick und Wirkung.", paare: [
+          ["Streichpreis", "Schnäppchen-Gefühl: jetzt zugreifen"], ["Verknappung", "Angst, etwas zu verpassen"],
+          ["sozialer Druck", "Andere wollen es auch, also muss es gut sein."], ["Influencer-Code", "Vertrauen in eine Person, der man folgt"]],
+          erklaerung: "Alle Tricks wollen, dass du sofort kaufst und nicht vergleichst (Merksatz AB 72)." },
+        { typ: "mc", frage: "Warum führt «Jetzt kaufen, später in 3 Raten zahlen» oft zu mehr Käufen?", antworten: ["Der Preis wirkt kleiner, und man spürt die Ausgabe erst später.", "Ratenzahlung ist immer günstiger als sofort zahlen.", "Weil es dann keinen Vertrag braucht.", "Weil der Shop dann keinen Gewinn macht."], richtig: 1,
+          erklaerung: "Drei kleine Beträge wirken harmloser als ein grosser. Wer später zahlt, verliert leicht den Überblick (Block 23)." },
+        { typ: "offen", frage: "Erkläre, warum ein Countdown («Angebot endet in 00:14:59») oft zum Kauf führt, und nenne einen Gegentrick.", satzanfang: "Der Countdown wirkt, weil … Gegentrick: …",
+          muster: "Der Countdown erzeugt **Zeitdruck**: Man hat Angst, das günstige Angebot zu verpassen, und entscheidet schnell, **ohne zu vergleichen**. **Gegentrick**: Warenkorb stehen lassen, eine Nacht darüber schlafen und den Preis in einem zweiten Shop prüfen; oft gibt es das Angebot wieder.",
+          kriterien: [{ text: "Wirkung erklärt: Zeitdruck, man vergleicht nicht" }, { text: "passender Gegentrick genannt" }] }
+      ] },
+
+    { lz: "LZ2", titel: "Lebenszyklus und graue Energie", icon: "♻️",
+      wo: "AB 72, Aufträge 4 und 5 (Ordner B21\\V3); AS S. 176, 186-188",
+      merke: [
+        "**Lebenszyklus**: Rohstoffe gewinnen → herstellen → transportieren und verkaufen → gebrauchen → entsorgen oder recyceln",
+        "**Graue Energie** = Energie für Rohstoffe, Herstellung, Transport und Entsorgung, also alles ausser dem Gebrauch.",
+        "Beim **Handy** steckt am meisten Energie in der **Herstellung**: 5- bis 10-mal mehr als alles Laden (AS S. 176). Fairphone 5: 42.1 kg CO2e in drei Jahren, davon 32.7 kg bei der Herstellung (Fairphone 2024).",
+        "Wer länger nutzt, verteilt die Herstellung auf mehr Jahre: 32.7 kg : 3 Jahre = 10.9 kg pro Jahr, 32.7 kg : 5 Jahre = rund 6.5 kg pro Jahr.",
+        "**Alternativen zum Neukauf** verlängern das Gebrauchen: reparieren (lassen), ausleihen oder teilen, secondhand kaufen, Mehrweg statt Einweg. So muss kein neues Produkt hergestellt werden; Recycling gewinnt nur einen Teil der Rohstoffe zurück."
+      ],
+      uebungen: [
+        { typ: "reihenfolge", frage: "Bring die fünf Phasen in die richtige Reihenfolge.", schritte: ["Rohstoffe gewinnen", "Herstellen", "Transportieren und Verkaufen", "Gebrauchen", "Entsorgen oder Recycling"],
+          erklaerung: "Rohstoffe → Herstellung → Transport und Verkauf → Gebrauch → Entsorgung oder Recycling." },
+        { typ: "mc", frage: "Was gehört **nicht** zur grauen Energie eines Handys?", antworten: ["der Strom zum Laden während der Nutzung", "die Energie für den Abbau der Metalle", "die Energie in der Fabrik", "die Energie für das Recycling"], richtig: 1,
+          erklaerung: "Graue Energie steckt im Produkt: Rohstoffe, Herstellung, Transport, Entsorgung. Der Gebrauch zählt nicht dazu." },
+        { typ: "zahl", frage: "Fairphone 5: 32.7 kg CO2e entstehen bei der Herstellung. Wie viele kg CO2e aus der Herstellung sind das pro Jahr, wenn du es 3 Jahre nutzt? (eine Stelle nach dem Komma)", loesung: 10.9, toleranz: 0.05, einheit: "kg pro Jahr",
+          rechenweg: "32.7 kg : 3 Jahre = 10.9 kg pro Jahr", erklaerung: "Die Belastung der Herstellung verteilt sich auf die Nutzungsjahre." },
+        { typ: "zahl", frage: "Gleiches Handy: Um wie viele kg CO2e pro Jahr sinkt die Belastung aus der Herstellung, wenn du es 5 statt 3 Jahre nutzt? (eine Stelle nach dem Komma)", loesung: 4.4, toleranz: 0.1, einheit: "kg pro Jahr",
+          rechenweg: "3 Jahre: 32.7 : 3 = 10.9 kg; 5 Jahre: 32.7 : 5 = 6.54 kg, rund 6.5 kg; 10.9 kg − 6.5 kg = 4.4 kg pro Jahr weniger", erklaerung: "Länger nutzen senkt die Belastung pro Jahr deutlich." },
+        { typ: "tabelle", frage: "Welche Alternative zum Neukauf passt am besten? Wähle pro Situation.", spalten: ["reparieren lassen", "ausleihen oder teilen", "secondhand kaufen", "Mehrweg statt Einweg"], zeilen: [
+          { text: "Für eine Velotour brauchst du einmal Velotaschen.", richtig: 2 },
+          { text: "Der Akku deines Handys hält nur noch einen halben Tag.", richtig: 1 },
+          { text: "Für den Sporttag braucht die Klasse 30 Becher.", richtig: 4 },
+          { text: "Du brauchst für die Lehre eine Arbeitshose, neue sind dir zu teuer.", richtig: 3 }],
+          erklaerung: "Einmal gebraucht: ausleihen. Defekt: reparieren lassen (Akku ersetzen). Viele Becher: Mehrweg. Länger gebraucht, aber nicht neu: secondhand." },
+        { typ: "offen", frage: "Begründe, warum Reparieren der Umwelt meist mehr hilft als Recycling.", satzanfang: "Beim Reparieren … Beim Recycling …",
+          muster: "Beim **Reparieren** wird die Phase **Gebrauchen** verlängert: Es muss **kein neues Produkt hergestellt** werden, die graue Energie für Rohstoffe, Herstellung und Transport fällt weg. Beim **Recycling** wird nur ein Teil der Rohstoffe zurückgewonnen; trotzdem braucht es ein neues Produkt mit neuer Herstellung.",
+          kriterien: [{ text: "Reparieren: längere Nutzung, keine neue Herstellung (graue Energie gespart)" }, { text: "Recycling: nur ein Teil der Rohstoffe zurück, neues Produkt nötig" }] }
+      ] },
+
+    { lz: "LZ3", titel: "Mengen, Restanteil und Zuschlag", icon: "🧮",
+      wo: "AB 66, Teile C bis F (Ordner B29\\V3)",
+      merke: [
+        "**Bedarf** = Menge pro Person × 25 · Rezept für 4 Personen × **Faktor 6.25** (25 : 4). Ohne Rechner: × 6 und einen Viertel dazu.",
+        "**Packungen** = Bedarf : Packungsgrösse, **immer aufrunden** · **Rest** = Packungen × Packungsgrösse − Bedarf",
+        "**Restanteil** = Rest : gekaufte Menge × 100. Beispiel: Rest 500 g, gekauft 2000 g → 25 %. Ein grosser Restanteil ist nur ein Problem, wenn der Rest verdirbt (Verwertung: Reserve, Notfallmenü, Resteessen).",
+        "**Wandertag**: rund 30 % mehr Energie → **Zuschlag** 30 %: neue Menge = Menge pro Person × 1.3. Nur an aktiven Tagen, sonst entsteht Food Waste.",
+        "J+S-Regel: bei einem Bereich den **unteren Wert** nehmen, denn in einer grossen Gruppe gleichen sich Viel- und Wenigesser aus. Getränke nie knapp rechnen.",
+        "Mengen pro Person (J+S): Teigwaren 120 g · Reis als Hauptgericht 80 g · Reis als Beilage 60 g · Kartoffeln 150 g · Gemüse 120 g · Hackfleisch 100 g · Brot 150 g"
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Ein Rezept für 4 Personen braucht 360 g Teigwaren. Wie viel braucht ihr für 25 Personen?", loesung: 2250, einheit: "g",
+          rechenweg: "360 g × 6.25 = 2250 g (360 × 6 = 2160, 360 : 4 = 90, 2160 + 90 = 2250)", erklaerung: "Faktor 6.25 = 25 : 4." },
+        { typ: "zahl", frage: "Die Teigwaren gibt es in Packungen à 500 g. Wie viele Packungen kauft ihr für 2250 g?", loesung: 5, einheit: "Packungen",
+          rechenweg: "2250 g : 500 g = 4.5 → aufrunden: 5 Packungen (2500 g)", erklaerung: "Immer aufrunden." },
+        { typ: "zahl", frage: "Ihr kauft 2500 g und braucht 2250 g. Wie gross ist der Restanteil?", loesung: 10, toleranz: 0.05, einheit: "%",
+          rechenweg: "Rest 2500 g − 2250 g = 250 g; 250 g : 2500 g × 100 = 10 %", erklaerung: "Teigwaren sind haltbar: Der Rest kommt ins Notfallmenü." },
+        { typ: "zahl", frage: "Kartoffeln: 150 g pro Person. Am Wandertag rechnet ihr mit 30 % Zuschlag. Wie viel pro Person?", loesung: 195, einheit: "g",
+          rechenweg: "150 g × 1.3 = 195 g (30 % von 150 g = 45 g; 150 g + 45 g = 195 g)", erklaerung: "Zuschlag 30 %: × 1.3." },
+        { typ: "zahl", frage: "195 g Kartoffeln pro Person für 25 Personen. Wie viele Säcke à 2.5 kg kauft ihr?", loesung: 2, einheit: "Säcke",
+          rechenweg: "195 g × 25 = 4875 g; 4875 g : 2500 g = 1.95 → aufrunden: 2 Säcke (Rest 125 g)", erklaerung: "Erst den Bedarf berechnen, dann aufrunden." },
+        { typ: "mc", frage: "Warum rechnet ihr nicht alle Mahlzeiten der Lagerwoche mit 30 % Zuschlag?", antworten: ["Der Zuschlag gilt nur für aktive Tage; an ruhigen Tagen bliebe zu viel übrig (Food Waste).", "Weil 30 % Zuschlag das Budget nie verändert.", "Weil die J+S-Tabelle schon 30 % zu viel rechnet.", "Weil nur die Leitenden mehr essen."], richtig: 1,
+          erklaerung: "An Anreise- und Abreisetag braucht der Körper keinen Zuschlag. Zu viel gekochtes Essen wird zu Food Waste (AB 66, Teil E)." }
+      ] },
+
+    { lz: "LZ4", titel: "Budget, Aktionen, fixe und variable Kosten", icon: "💰",
+      wo: "AB 67 (Ordner B30\\V3); SE 30 Gesamtkosten des Lagers (Ordner B30\\V3)",
+      merke: [
+        "**Budget**: CHF 8.00 pro Person und Verpflegungstag (Preisüberwachung 2024; Kanton St. Gallen höchstens CHF 16) · 25 Personen: CHF 200.00 pro Tag · 4 Verpflegungstage: CHF 800.00",
+        "**Kosten pro Person** = Tageskosten : 25 → Vergleich mit CHF 8.00: Differenz pro Person und für alle",
+        "**Sparhebel**: Saisonprodukte · Eigenmarke · Grosspackung bei haltbaren Lebensmitteln · vegetarische Tage · Mengen nach J+S · Hahnenwasser",
+        "**Grundpreis** = Preis pro kg oder Liter · **Aktion** −30 %: Preis × 0.7. Lohnt sich nur, wenn der Grundpreis tiefer ist, ihr die ganze Menge braucht und sie richtig lagern könnt (sonst Food Waste).",
+        "**Fixe Kosten** bleiben gleich, egal wie viele mitkommen (Haus, Car) · **variable Kosten** steigen mit jeder Person (Verpflegung, Eintritte)",
+        "Kosten pro Person = fixe Kosten : Personen + variable Kosten pro Person. Je weniger Personen, desto teurer pro Person (SE 30)."
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Ein Lagertag kostet CHF 195.00 für 25 Personen. Berechne die Kosten pro Person.", loesung: 7.8, toleranz: 0.01, vor: "CHF",
+          rechenweg: "CHF 195.00 : 25 = CHF 7.80 (CHF 200.00 : 25 = CHF 8.00; CHF 5.00 : 25 = CHF 0.20 weniger)", erklaerung: "Kosten pro Person = Tageskosten : 25." },
+        { typ: "mc", frage: "CHF 7.80 pro Person: Wie steht der Tag im Vergleich zum Budget?", antworten: ["Im Budget: CHF 0.20 übrig pro Person, CHF 5.00 für alle", "Zu teuer: CHF 0.20 zu viel pro Person", "Im Budget: CHF 2.00 übrig pro Person", "Zu teuer: CHF 5.00 zu viel pro Person"], richtig: 1,
+          erklaerung: "CHF 8.00 − CHF 7.80 = CHF 0.20 pro Person; × 25 = CHF 5.00. Ein teurer Tag (Grillabend) kann so ausgeglichen werden." },
+        { typ: "zahl", frage: "Rindshackfleisch kostet CHF 21.00 pro kg, in der Aktion 20 % günstiger. Berechne den Aktionspreis pro kg.", loesung: 16.8, toleranz: 0.01, vor: "CHF", einheit: "pro kg",
+          rechenweg: "CHF 21.00 × 0.8 = CHF 16.80 (20 % von CHF 21.00 = CHF 4.20)", erklaerung: "−20 % heisst: 80 % des Preises bezahlen." },
+        { typ: "mc", frage: "Das Hackfleisch aus der Aktion ist nur bis morgen haltbar. Ihr kocht es erst am Freitag. Was stimmt?", antworten: ["Die Aktion lohnt sich nur, wenn ihr es sofort einfriert und im Kühlschrank auftaut oder das Menü früher einplant.", "Die Aktion lohnt sich immer, weil der Grundpreis tiefer ist.", "Ihr lagert es bis dann im Vorratsschrank.", "Die Aktion lohnt sich nie."], richtig: 1,
+          erklaerung: "Verdirbt das Fleisch, ist die Ersparnis weg und es entsteht Food Waste (AB 67, Teil D)." },
+        { typ: "zahl", frage: "Lagerhaus CHF 2'400.00 und Car CHF 600.00 (fix). Variable Kosten: CHF 37.00 pro Person (Verpflegung und Badi). Berechne die Kosten pro Person bei 25 Personen.", loesung: 157, toleranz: 0.01, vor: "CHF",
+          rechenweg: "Fixe Kosten CHF 3'000.00 : 25 = CHF 120.00; + CHF 37.00 = CHF 157.00", erklaerung: "Fixe Kosten pro Person + variable Kosten pro Person." },
+        { typ: "zahl", frage: "Gleiche Zahlen, aber 5 Personen sagen ab (20 Personen). Kosten pro Person?", loesung: 187, toleranz: 0.01, vor: "CHF",
+          rechenweg: "CHF 3'000.00 : 20 = CHF 150.00; + CHF 37.00 = CHF 187.00 (CHF 30.00 mehr pro Person)", erklaerung: "Die fixen Kosten verteilen sich auf weniger Personen; die variablen Kosten pro Person bleiben gleich." }
+      ] },
+
+    { lz: "LZ5", titel: "Hygiene in der Lagerküche", icon: "🧼",
+      wo: "AB 69 und AB 70 Hygiene-Check (Ordner B32\\V3); J+S-Merkblatt S. 1-2",
+      merke: [
+        "{{icon:thermo}}",
+        "Keime vermehren sich am schnellsten in der **Gefahrenzone zwischen 5 °C und 75 °C**: kalt bleibt kalt, heiss bleibt heiss.",
+        "Fünf Lagerregeln: 1 **sofort kühlen** (Kühlkette nicht unterbrechen) · 2 **heiss halten** über 75 °C · 3 **Reste rasch kühlen** in flachen Dosen unter 5 °C, vor dem Essen gut durcherhitzen · 4 **durchgaren** (Hackfleisch, Geflügel: kein roter Saft) · 5 **roh und gekocht trennen** (eigene Bretter, Lappen oft wechseln, bei 60 °C waschen)",
+        "Ausserdem: Rohmilch abkochen · keine Speisen mit rohen Eiern · Hände waschen · wer Durchfall oder Fieber hat, arbeitet nicht in der Küche.",
+        "Fallanalyse in drei Schritten: **Fehler** (was ist passiert?) · **warum gefährlich** (Keime, Gefahrenzone) · **richtig** (Regel und konkrete Handlung)."
+      ],
+      uebungen: [
+        { typ: "luecke", frage: "Ergänze die Regeln.", text: "Verderbliches kommt nach dem Einkauf sofort in den Kühlschrank, damit die {{0}} nicht unterbrochen wird. Gekochtes hältst du bis zum Servieren über {{1}} °C warm. Lappen und Tücher wäschst du bei mindestens {{2}} °C. Rohmilch musst du vor dem Trinken {{3}}.",
+          loesungen: ["Kühlkette", "75", "60", "abkochen"], wortbank: ["Kühlkette", "75", "60", "abkochen", "Lieferkette", "40", "einfrieren"],
+          erklaerung: "Kühlkette, 75 °C, 60 °C, Rohmilch abkochen (J+S-Merkblatt S. 1-2)." },
+        { typ: "tabelle", frage: "Welche Lagerregel wurde verletzt? Wähle pro Fall.", spalten: ["1 sofort kühlen", "2 heiss halten", "3 Reste rasch kühlen", "4 durchgaren", "5 roh und gekocht trennen"], zeilen: [
+          { text: "Die Taschen mit Grillgut stehen zwei Stunden im warmen Bus.", richtig: 1 },
+          { text: "Das Risotto steht eine Stunde auf der ausgeschalteten Platte, bis gegessen wird.", richtig: 2 },
+          { text: "Die Curry-Reste bleiben bis 23 Uhr auf dem Herd.", richtig: 3 },
+          { text: "Die Burger sind innen noch rosa.", richtig: 4 },
+          { text: "Gurken werden auf dem Brett vom rohen Poulet geschnitten.", richtig: 5 }],
+          erklaerung: "Die Fallkarten von AB 70: Jede Regel verhindert, dass Keime ins Essen kommen oder sich in der Gefahrenzone vermehren." },
+        { typ: "fehlersuche", frage: "Prüfe den Hygieneplan einer Gruppe. Finde die drei Fehler und verbessere sie.", saetze: [
+          { text: "Einkäufe kommen nach jedem Einkauf sofort in Kühlschrank und Tiefkühler.", fehler: false },
+          { text: "Der Kühlschrank ist richtig eingestellt, wenn das Thermometer 8 °C zeigt.", fehler: true, richtig_ist: "Der Kühlschrank muss kälter als 5 °C sein." },
+          { text: "Gekochtes halten wir bis zum Servieren über 60 °C warm.", fehler: true, richtig_ist: "Gekochtes über 75 °C warmhalten." },
+          { text: "Für rohes Fleisch und für Gemüse nehmen wir getrennte Bretter.", fehler: false },
+          { text: "Lappen und Tücher wechseln wir einmal pro Woche.", fehler: true, richtig_ist: "Lappen und Tücher täglich wechseln und bei 60 °C waschen." }],
+          zusatz: ["Der Kühlschrank muss kälter als 10 °C sein.", "Gekochtes über 100 °C warmhalten."],
+          erklaerung: "Richtig: unter 5 °C, über 75 °C, Lappen täglich wechseln und bei 60 °C waschen (AB 70, Teil B)." },
+        { typ: "mc", frage: "Die Poulet-Curry-Reste standen eine Nacht lauwarm auf dem Herd. Warum werft ihr sie weg, statt sie gut aufzuwärmen?", antworten: ["Die Keime haben sich in der Gefahrenzone stark vermehrt; Aufwärmen macht die Reste nicht mehr sicher.", "Weil aufgewärmtes Curry nicht mehr schmeckt.", "Weil man Reste im Lager nie essen darf.", "Weil Poulet beim Aufwärmen zäh wird."], richtig: 1,
+          erklaerung: "AB 70, Fallkarte 1: Dieses Curry wegwerfen. Künftig Reste sofort in flachen Dosen kühlen und vor dem Essen gut durcherhitzen." },
+        { typ: "offen", frage: "Fall: Für das Abschlussfest will das Küchenteam ein Tiramisu mit rohen Eiern machen. Nenne den Fehler, erkläre, warum er gefährlich ist, und sage, wie es richtig geht.", satzanfang: "Fehler: … Gefährlich, weil … Richtig: …",
+          muster: "**Fehler**: Ein Dessert mit rohen Eiern. **Gefährlich**, weil rohe Eier Salmonellen enthalten können; das Dessert wird nicht erhitzt, und viele Personen essen davon. **Richtig**: Ein Dessert ohne rohe Eier, z.B. Beerenquark oder Fruchtsalat mit Sommerfrüchten (J+S-Merkblatt S. 2).",
+          kriterien: [{ text: "Fehler: rohe Eier im Dessert" }, { text: "Begründung: Salmonellen, wird nicht erhitzt" }, { text: "richtige Lösung: Dessert ohne rohe Eier" }] },
+        { typ: "wf", aussage: "Wer Fieber hat, darf in der Lagerküche helfen, wenn er Handschuhe trägt.", richtig: false,
+          erklaerung: "Wer Durchfall oder Fieber hat, arbeitet nicht in der Küche (SGE-Merkblatt Hygiene, S. 2)." }
+      ] },
+
+    { lz: "LZ6", titel: "Einkaufsentscheid, Zielkonflikt und Sensitivität", icon: "⚖️",
+      wo: "AB 68, Teile D bis G (Ordner B31\\V3); AB 71 (Ordner B33\\V3)",
+      merke: [
+        "**Nutzwertanalyse**: Kriterien festlegen → **Gewicht** 1-3 (wie wichtig?) → **Bewertung** 0-3 (wie gut erfüllt?) → **Punkte = Gewicht × Bewertung** → Summe pro Angebot",
+        "Begriffe: regional (nah, kurze Wege) · saisonal (natürliche Erntezeit) · Bio (ohne chemisch-synthetische Pflanzenschutzmittel, kontrolliert) · Fairtrade (faire Mindestpreise im Süden). Regional ist nicht automatisch Bio.",
+        "**Zielkonflikt**: Zwei Kriterien lassen sich nicht gleichzeitig erfüllen, z.B. tiefer Preis gegen Regionalität und Frische.",
+        "**Abwägen**: Den Unterschied gewichten und mit Zahlen zeigen, z.B. CHF 5.00 Mehrpreis : 25 Personen = CHF 0.20 pro Person.",
+        "**Sensitivitätsprüfung**: Ein Gewicht ändern und neu rechnen. Bleibt der Sieger vorne, ist der Entscheid stabil; wechselt er oder gibt es Gleichstand, ist er unsicher → Gewichte in der Gruppe begründen oder Lieferanten kombinieren."
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Verbinde den Begriff mit der Erklärung.", paare: [
+          ["regional", "in der Nähe produziert, kurze Transportwege"], ["saisonal", "zur natürlichen Erntezeit im Freiland gewachsen oder gut gelagert"],
+          ["Bio", "ohne chemisch-synthetische Pflanzenschutzmittel und Kunstdünger, kontrolliert"], ["Fairtrade", "faire Mindestpreise und Prämien für Produzierende im Süden"]],
+          erklaerung: "AB 68, Teil D. Regional ist nicht automatisch Bio, Bio nicht automatisch regional." },
+        { typ: "zahl", frage: "10 kg Kartoffeln: Berechne die Summe des Hofladens.",
+          material: [{ typ: "tabelle", kopf: ["Kriterium", "Gewicht", "Hofladen", "Grossverteiler", "Lieferdienst"], zeilen: [["Preis", "3", "2", "3", "1"], ["Qualität", "2", "3", "2", "1"], ["Regionalität", "2", "3", "2", "2"], ["Weg und Lieferung", "2", "0", "1", "3"]] },
+            { typ: "text", text: "Bewertungen 0-3. Preise (AB 68): Hofladen CHF 18.00, Grossverteiler CHF 15.80, Lieferdienst CHF 30.70 mit Liefergebühr." }],
+          loesung: 18, einheit: "Punkte",
+          rechenweg: "3 × 2 + 2 × 3 + 2 × 3 + 2 × 0 = 6 + 6 + 6 + 0 = 18 Punkte (Grossverteiler 9 + 4 + 4 + 2 = 19, Lieferdienst 3 + 2 + 4 + 6 = 15)", erklaerung: "Pro Zeile Gewicht × Bewertung, dann addieren." },
+        { typ: "mc", frage: "Gleiche Tabelle: Hofladen 18, Grossverteiler 19, Lieferdienst 15 Punkte. Was folgt daraus?", antworten: ["Der Grossverteiler liegt knapp vorne; der Vorsprung ist klein, eine Kombination kann sinnvoll sein.", "Der Grossverteiler ist klar das beste Angebot in allen Kriterien.", "Der Lieferdienst gewinnt, weil er liefert.", "Die Nutzwertanalyse sagt nichts aus."], richtig: 1,
+          erklaerung: "1 Punkt Unterschied ist knapp. Prüfe mit einer Sensitivitätsprüfung, ob der Entscheid hält." },
+        { typ: "zahl", frage: "Sensitivitätsprüfung: Regionalität bekommt das Gewicht 3 statt 2. Wie gross ist die neue Summe des Hofladens? (vorher 18 Punkte, Bewertung Regionalität 3)", loesung: 21, einheit: "Punkte",
+          rechenweg: "18 + 1 × 3 = 21 Punkte (Grossverteiler 19 + 1 × 2 = 21, Lieferdienst 15 + 1 × 2 = 17)", erklaerung: "Nur die Zeile mit dem geänderten Gewicht rechnest du neu." },
+        { typ: "mc", frage: "Mit Gewicht 3 für Regionalität haben Hofladen und Grossverteiler je 21 Punkte. Wie beurteilst du den Entscheid?", antworten: ["Unsicher: Er hängt am Gewicht. Gewichte in der Gruppe begründen oder kombinieren (z.B. Gemüse im Hofladen, Vorrat beim Grossverteiler).", "Stabil: Der Grossverteiler bleibt sicher vorne.", "Stabil: Der Hofladen gewinnt immer.", "Die Rechnung muss falsch sein, weil es keinen Sieger gibt."], richtig: 1,
+          erklaerung: "Wechselt der Sieger oder gibt es Gleichstand, ist der Entscheid nicht robust (AB 68, Teil F)." },
+        { typ: "offen", frage: "Benenne beim Kartoffel-Einkauf einen Zielkonflikt zwischen zwei Kriterien und zeige mit einer Rechnung, wie du ihn abwägst.", satzanfang: "Zielkonflikt: … gegen … Abwägung: …",
+          muster: "**Zielkonflikt**: **Preis** gegen **Regionalität und Qualität**: Der Grossverteiler ist CHF 2.20 günstiger (CHF 15.80 statt CHF 18.00), der Hofladen hat frische Kartoffeln vom Hof. **Abwägung**: CHF 2.20 : 25 Personen = rund CHF 0.09 pro Person; das ist wenig. Dafür kaufen wir regional und frisch, darum wählen wir den Hofladen (auch eine andere begründete Abwägung ist richtig).",
+          kriterien: [{ text: "Zielkonflikt mit zwei Kriterien benannt" }, { text: "Abwägung mit Zahlen (Mehrpreis, pro Person)" }, { text: "begründeter Entscheid" }] }
+      ] }
+  ],
+
+  spiele: [
+    { id: "rechnen", typ: "rechnen", titel: "Rechenstation Lager", icon: "🧮", kurz: "Mengen × 6.25, Restanteil, Budget, Grundpreis, Nutzwertanalyse",
+      regel: "Acht Rechnungen mit wechselnden Zahlen, ohne Taschenrechner (rechne auf Papier). Schreibe nur die Zahl, die Einheit steht daneben. Nach jeder Rechnung siehst du den Rechenweg. Ab drei richtigen in Folge gibt es 2 Punkte pro Rechnung.",
+      daten: { anzahl: 8, aufgaben: [
+        { thema: "Rezept umrechnen (Faktor 6.25)", text: "Ein Rezept für 4 Personen braucht {m} g {zutat}. Wie viele Gramm braucht ihr für 25 Personen?", einheit: "g",
+          kombis: [{ m: 160, zutat: "Reis" }, { m: 200, zutat: "Tofu" }, { m: 240, zutat: "Linsen" }, { m: 300, zutat: "Nudeln" }, { m: 320, zutat: "Hörnli" }, { m: 400, zutat: "Gemüse" }, { m: 480, zutat: "Kartoffeln" }, { m: 360, zutat: "Teigwaren" }],
+          formel: "m * 6.25", rechenweg: "{m} g × 6.25 = {erg} g (× 6, dann einen Viertel dazu)" },
+        { thema: "Packungen aufrunden", text: "Ihr braucht {b} g. Es gibt Packungen à {p} g. Wie viele Packungen kauft ihr?", einheit: "Packungen",
+          kombis: [{ b: 1875, p: 500, q: "3.75" }, { b: 2250, p: 500, q: "4.5" }, { b: 1750, p: 1000, q: "1.75" }, { b: 3750, p: 2500, q: "1.5" }, { b: 1250, p: 400, q: "3.125" }, { b: 2600, p: 1000, q: "2.6" }, { b: 3900, p: 500, q: "7.8" }],
+          formel: "Math.ceil(b / p)", rechenweg: "{b} g : {p} g = {q} → immer aufrunden: {erg} Packungen" },
+        { thema: "Restanteil", text: "Ihr kauft {k} g und braucht {b} g. Wie gross ist der Restanteil in Prozent?", einheit: "%", format: "prozent",
+          kombis: [{ k: 2000, b: 1750, r: 250 }, { k: 3000, b: 2250, r: 750 }, { k: 2500, b: 2250, r: 250 }, { k: 5000, b: 3750, r: 1250 }, { k: 1600, b: 1500, r: 100 }, { k: 4000, b: 3000, r: 1000 }],
+          formel: "r / k * 100", rechenweg: "Rest {k} g − {b} g = {r} g; {r} g : {k} g × 100 = {erg} %" },
+        { thema: "Zuschlag Wandertag (30 %)", text: "{zutat}: {m} g pro Person. Am Wandertag rechnet ihr mit 30 % Zuschlag. Wie viele Gramm pro Person?", einheit: "g",
+          kombis: [{ m: 80, zutat: "Reis als Hauptgericht" }, { m: 120, zutat: "Teigwaren" }, { m: 150, zutat: "Kartoffeln" }, { m: 100, zutat: "Hackfleisch" }, { m: 200, zutat: "Kartoffeln (oberer Wert)" }],
+          formel: "m * 1.3", rechenweg: "{m} g × 1.3 = {erg} g (30 % von {m} g dazuzählen)" },
+        { thema: "Kosten pro Person", text: "Ein Lagertag kostet CHF {t:chf} für 25 Personen. Wie viel kostet er pro Person?", vor: "CHF", format: "chf",
+          vars: { t: [180, 187.5, 192.5, 205, 217.5, 230] },
+          formel: "t / 25", rechenweg: "CHF {t:chf} : 25 = CHF {erg} (Budget: CHF 8.00)" },
+        { thema: "Tagesbudget überschritten", text: "Ein Lagertag kostet CHF {t:chf}. Das Tagesbudget für 25 Personen beträgt 25 × CHF 8.00. Um wie viel ist der Tag zu teuer?", vor: "CHF", format: "chf",
+          vars: { t: [215.35, 226.4, 231.8, 208.6, 244.25] },
+          formel: "t - 200", rechenweg: "Budget 25 × CHF 8.00 = CHF 200.00; CHF {t:chf} − CHF 200.00 = CHF {erg}" },
+        { thema: "Grundpreis", text: "{g} g kosten CHF {p:chf}. Wie viel kostet 1 kg (Grundpreis)?", vor: "CHF", einheit: "pro kg", format: "chf",
+          kombis: [{ g: 500, p: 1.8 }, { g: 250, p: 2.4 }, { g: 750, p: 3 }, { g: 400, p: 1.6 }, { g: 200, p: 1.5 }, { g: 2500, p: 3.95 }],
+          formel: "p / (g / 1000)", rechenweg: "CHF {p:chf} : {g} g × 1000 g = CHF {erg} pro kg" },
+        { thema: "Aktion mit Prozent", text: "{ware} kostet CHF {p:chf} pro kg. In der Aktion gibt es {r} % Rabatt. Wie viel kostet 1 kg in der Aktion?", vor: "CHF", einheit: "pro kg", format: "chf",
+          kombis: [{ ware: "Pouletbrust", p: 32, r: 30, f: "0.7" }, { ware: "Rindshackfleisch", p: 21, r: 20, f: "0.8" }, { ware: "Bratwurst", p: 18, r: 25, f: "0.75" }, { ware: "Käse", p: 24, r: 40, f: "0.6" }, { ware: "Lachs", p: 45, r: 10, f: "0.9" }],
+          formel: "p * (100 - r) / 100", rechenweg: "CHF {p:chf} × {f} = CHF {erg} ({r} % weniger)" },
+        { thema: "Fixe und variable Kosten", text: "Fixe Kosten (Haus und Car) CHF {f:chf}, variable Kosten CHF {v:chf} pro Person. Wie viel kostet das Lager pro Person bei {n} Personen?", vor: "CHF", format: "chf",
+          kombis: [{ f: 3000, v: 37, n: 25 }, { f: 3000, v: 37, n: 20 }, { f: 2400, v: 32, n: 24 }, { f: 2900, v: 37, n: 25 }, { f: 1800, v: 32, n: 20 }, { f: 2000, v: 40, n: 25 }],
+          formel: "f / n + v", rechenweg: "CHF {f:chf} : {n} + CHF {v:chf} = CHF {erg}" },
+        { thema: "Nutzwertanalyse", text: "Preis: Gewicht {g1}, Bewertung {b1}. Regionalität: Gewicht {g2}, Bewertung {b2}. Saison: Gewicht {g3}, Bewertung {b3}. Wie gross ist die Summe?", einheit: "Punkte",
+          kombis: [{ g1: 3, b1: 1, g2: 2, b2: 3, g3: 2, b3: 3 }, { g1: 3, b1: 3, g2: 2, b2: 1, g3: 2, b3: 2 }, { g1: 2, b1: 1, g2: 3, b2: 3, g3: 1, b3: 2 }, { g1: 3, b1: 2, g2: 1, b2: 0, g3: 2, b3: 3 }, { g1: 1, b1: 3, g2: 3, b2: 2, g3: 2, b3: 1 }],
+          formel: "g1 * b1 + g2 * b2 + g3 * b3", rechenweg: "{g1} × {b1} + {g2} × {b2} + {g3} × {b3} = {erg} Punkte" },
+        { thema: "Verpflegungsbudget", text: "{n} Personen, {d} Verpflegungstage, CHF 8.00 pro Person und Tag. Wie gross ist das Verpflegungsbudget?", vor: "CHF", format: "chf",
+          kombis: [{ n: 25, d: 4 }, { n: 22, d: 4 }, { n: 24, d: 5 }, { n: 20, d: 4 }, { n: 26, d: 4 }],
+          formel: "n * d * 8", rechenweg: "{n} × {d} × CHF 8.00 = CHF {erg}" },
+        { thema: "Labelregel: Mehrkosten pro Person", text: "Fairtrade-Reis kostet CHF {a:chf} statt CHF {b:chf} pro kg. Ihr braucht {m} kg. Wie viel kostet das mehr pro Person (25 Personen)?", vor: "CHF", format: "chf",
+          kombis: [{ a: 4.4, b: 2.6, m: 5, t: "9.00" }, { a: 3.5, b: 2.5, m: 5, t: "5.00" }, { a: 4.2, b: 2.6, m: 5, t: "8.00" }],
+          formel: "(a - b) * m / 25", rechenweg: "(CHF {a:chf} − CHF {b:chf}) × {m} kg = CHF {t}; CHF {t} : 25 = CHF {erg} pro Person" }
+      ] } },
+    { id: "fehler", typ: "fehler", titel: "Fehlerdetektiv Lagerdossier", icon: "🕵️", kurz: "Fehler im Lagerdossier finden",
+      regel: "Fünf Seiten aus dem Lagerdossier einer Gruppe. In jeder Seite stecken Fehler. Tippe die falschen Sätze an und löse den Fall. Gefundener Fehler +2 Punkte, Fehlalarm −1 Punkt.",
+      daten: { faelle: [
+        { titel: "Teil 3: Mengen und Einkaufsliste", szene: "Die Gruppe rechnet die Mengen für 25 Personen.", saetze: [
+          { text: "Teigwaren als Hauptgericht: 120 g × 25 = 3000 g = 3 kg.", fehler: false },
+          { text: "Rezept für 4 Personen mit 300 g Nudeln: 300 g × 4 = 1200 g für 25 Personen.", fehler: true, korrektur: "Faktor 6.25 (25 : 4): 300 g × 6.25 = 1875 g." },
+          { text: "1875 g Nudeln in Packungen à 500 g: 3.75, also 3 Packungen.", fehler: true, korrektur: "Immer aufrunden: 4 Packungen (2000 g), Rest 125 g." },
+          { text: "Reis als Beilage: 60 g × 25 = 1500 g, also 2 Packungen à 1 kg, Rest 500 g.", fehler: false },
+          { text: "Wandertag: 120 g × 1.3 = 156 g Teigwaren pro Person.", fehler: false },
+          { text: "Den Zuschlag von 30 % rechnen wir für alle Mahlzeiten der Woche.", fehler: true, korrektur: "Nur an aktiven Tagen (Wandertag), sonst zu viel und Food Waste." }] },
+        { titel: "Teil 4: Budget", szene: "Die Gruppe prüft ihren Dienstag mit dem Budget von CHF 8.00 pro Person und Verpflegungstag.", saetze: [
+          { text: "Für 25 Personen haben wir CHF 200.00 pro Tag.", fehler: false },
+          { text: "Unser Dienstag kostet CHF 215.35, also CHF 8.61 pro Person. Das passt ins Budget.", fehler: true, korrektur: "CHF 8.61 ist mehr als CHF 8.00: CHF 0.61 zu viel pro Person, ein Sparhebel ist nötig." },
+          { text: "Sparhebel: Kichererbsen statt Pouletbrust am Abend.", fehler: false },
+          { text: "Grosspackung Teigwaren 5 kg für CHF 9.50: Grundpreis CHF 1.90 pro kg.", fehler: false },
+          { text: "Pouletbrust in der Aktion −30 % kaufen wir schon am Montag, auch wenn sie nach 2 Tagen abläuft und wir sie erst am Donnerstag brauchen.", fehler: true, korrektur: "Nur, wenn wir sie sofort einfrieren; sonst verdirbt sie (Food Waste)." },
+          { text: "Für die 4 Verpflegungstage haben wir zusammen CHF 800.00.", fehler: false }] },
+        { titel: "Teil 4: Gesamtkosten des Lagers", szene: "Die Gruppe rechnet mit fixen und variablen Kosten (Haus CHF 2'000.00, Car CHF 900.00, Verpflegung und Badi CHF 37.00 pro Person).", saetze: [
+          { text: "Haus und Car sind fixe Kosten: zusammen CHF 2'900.00.", fehler: false },
+          { text: "Die Verpflegung gehört zu den fixen Kosten, weil das Budget fest ist.", fehler: true, korrektur: "Die Verpflegung gehört zu den variablen Kosten: Sie steigt mit jeder Person." },
+          { text: "Bei 25 Personen: CHF 2'900.00 : 25 + CHF 37.00 = CHF 153.00 pro Person.", fehler: false },
+          { text: "Wenn 3 Personen absagen, sinken die Kosten pro Person.", fehler: true, korrektur: "Sie steigen: Die fixen Kosten verteilen sich auf weniger Personen (22 Personen: CHF 168.82)." },
+          { text: "Für Unvorhergesehenes planen wir eine Reserve ein.", fehler: false }] },
+        { titel: "Teil 5: Einkaufsentscheid", szene: "Die Gruppe vergleicht Hofladen und Grossverteiler mit einer Nutzwertanalyse.", saetze: [
+          { text: "Gewichte: Preis 3, Regionalität 2, Saison 2, Weg und Lieferung 1.", fehler: false },
+          { text: "Hofladen, Regionalität: Gewicht 2 × Bewertung 3 = 5 Punkte.", fehler: true, korrektur: "2 × 3 = 6 Punkte." },
+          { text: "Beim Preis bekommt das teuerste Angebot die Bewertung 3.", fehler: true, korrektur: "Das günstigste Angebot bekommt beim Preis die 3." },
+          { text: "Summe Grossverteiler: 9 + 2 + 4 + 1 = 16 Punkte.", fehler: false },
+          { text: "Die Eier vom Hofladen sind regional, also sind sie auch Bio.", fehler: true, korrektur: "Regional ist nicht automatisch Bio (und Bio nicht automatisch regional)." },
+          { text: "Mit Preis-Gewicht 4 statt 3 rechnen wir neu: Bleibt der Sieger vorne, ist der Entscheid stabil.", fehler: false }] },
+        { titel: "Teil 6: Hygieneplan", szene: "Die Gruppe schreibt Regeln für die Lagerküche.", saetze: [
+          { text: "Gekochtes halten wir bis zum Servieren über 75 °C warm.", fehler: false },
+          { text: "Reste kühlen wir in einer grossen, tiefen Pfanne über Nacht auf dem Herd ab.", fehler: true, korrektur: "Reste in flachen, verschlossenen Dosen rasch unter 5 °C kühlen." },
+          { text: "Rohmilch vom Bauernhof servieren wir kalt zum Zmorge.", fehler: true, korrektur: "Rohmilch zuerst abkochen (oder pasteurisierte Milch kaufen)." },
+          { text: "Lappen und Tücher wechseln wir täglich und waschen sie bei 60 °C.", fehler: false },
+          { text: "Wer Durchfall hat, arbeitet nicht in der Küche.", fehler: false },
+          { text: "Den Kühlschrank kontrollieren wir einmal pro Woche.", fehler: true, korrektur: "Morgens und abends das Thermometer ablesen (unter 5 °C)." }] }
+      ] } },
+    { id: "duell", typ: "duell", titel: "Duell gegen die Zeit", icon: "⏱️", kurz: "10 Fragen gegen deine Bestzeit",
+      regel: "Beantworte 10 Fragen so schnell wie möglich. Ein Fehler kostet 5 Strafsekunden. Dein Gegner ist deine eigene Bestzeit (der Geist).",
+      daten: { anzahl: 10, strafe: 5, zielzeit: 100, fragen: [
+        { frage: "Rezept für 4, Lager mit 25 Personen: Mit welchem Faktor rechnest du?", antworten: ["6.25", "4.25", "21", "2.5"], richtig: 1, erklaerung: "25 : 4 = 6.25" },
+        { frage: "Ihr braucht 2.3 Packungen. Wie viele kauft ihr?", antworten: ["3", "2", "2.3", "4"], richtig: 1, erklaerung: "Immer aufrunden." },
+        { frage: "Rest 500 g, gekauft 2000 g. Restanteil?", antworten: ["25 %", "20 %", "40 %", "4 %"], richtig: 1, erklaerung: "500 : 2000 × 100 = 25 %" },
+        { frage: "Verpflegungsbudget pro Tag für 25 Personen?", antworten: ["CHF 200.00", "CHF 800.00", "CHF 8.00", "CHF 250.00"], richtig: 1, erklaerung: "25 × CHF 8.00" },
+        { frage: "Wo liegt die Gefahrenzone?", antworten: ["zwischen 5 °C und 75 °C", "unter 5 °C", "über 75 °C", "zwischen 60 °C und 100 °C"], richtig: 1, erklaerung: "Dort vermehren sich Keime am schnellsten." },
+        { frage: "Bei wie viel Grad wäschst du Lappen mindestens?", antworten: ["60 °C", "30 °C", "40 °C", "90 °C"], richtig: 1, erklaerung: "J+S-Merkblatt S. 2" },
+        { frage: "Was gehört im Lager zu den fixen Kosten?", antworten: ["Pauschale für das Lagerhaus", "Verpflegung pro Person", "Eintritt in die Badi", "Zvieri pro Person"], richtig: 1, erklaerung: "Fix: unabhängig von der Personenzahl." },
+        { frage: "3 Personen sagen ab. Die Kosten pro Person …", antworten: ["steigen", "sinken", "bleiben gleich", "fallen weg"], richtig: 1, erklaerung: "Fixe Kosten verteilen sich auf weniger Personen." },
+        { frage: "Was gehört nicht zur grauen Energie?", antworten: ["Strom zum Laden", "Herstellung", "Transport", "Entsorgung"], richtig: 1, erklaerung: "Der Gebrauch zählt nicht dazu." },
+        { frage: "750 g kosten CHF 3.00. Grundpreis?", antworten: ["CHF 4.00 pro kg", "CHF 2.25 pro kg", "CHF 3.75 pro kg", "CHF 4.50 pro kg"], richtig: 1, erklaerung: "CHF 3.00 : 0.75 kg" },
+        { frage: "CHF 20.00 pro kg, Aktion −25 %. Aktionspreis?", antworten: ["CHF 15.00", "CHF 17.50", "CHF 5.00", "CHF 16.00"], richtig: 1, erklaerung: "CHF 20.00 × 0.75" },
+        { frage: "Gewicht 3, Bewertung 2: Wie viele Punkte?", antworten: ["6", "5", "1", "9"], richtig: 1, erklaerung: "Punkte = Gewicht × Bewertung" },
+        { frage: "Was prüft eine Sensitivitätsprüfung?", antworten: ["ob der Entscheid auch mit anderen Gewichten hält", "ob die Ware frisch ist", "ob der Preis stimmt", "ob das Angebot Bio ist"], richtig: 1, erklaerung: "Ein Gewicht ändern und neu rechnen." },
+        { frage: "«Bezahle bequem in 4 Raten»: Was soll das bewirken?", antworten: ["Der Preis wirkt kleiner.", "Du vergleichst länger.", "Das Produkt wird günstiger.", "Du kaufst weniger."], richtig: 1, erklaerung: "Ratenzahlung: Der Preis wirkt kleiner." },
+        { frage: "«Alle im Team haben diese Schuhe.» Welcher Einfluss?", antworten: ["Freunde", "Familie", "Angebot", "Geld"], richtig: 1, erklaerung: "Gruppe und Kollegen: Freunde." },
+        { frage: "Wandertag: 100 g pro Person mit 30 % Zuschlag?", antworten: ["130 g", "103 g", "300 g", "70 g"], richtig: 1, erklaerung: "100 g × 1.3" },
+        { frage: "In welcher Phase braucht ein Handy am meisten Energie?", antworten: ["Herstellung", "Gebrauch", "Transport", "Entsorgung"], richtig: 1, erklaerung: "5- bis 10-mal mehr als alles Laden." },
+        { frage: "Woran erkennst du durchgegartes Hackfleisch?", antworten: ["kein roter Saft, keine roten Stellen", "aussen dunkelbraun", "es riecht gut", "nach genau 3 Minuten"], richtig: 1, erklaerung: "Keime stecken auch im Innern." },
+        { frage: "Was heisst «Kühlkette unterbrochen»?", antworten: ["Verderbliches war zu lange warm.", "Der Kühlschrank ist zu kalt.", "Der Kühlschrank ist voll.", "Der Einkauf wurde geliefert."], richtig: 1, erklaerung: "Vom Einkauf bis zum Kühlschrank muss es kühl bleiben." },
+        { frage: "Typischer Zielkonflikt beim Einkauf?", antworten: ["tiefer Preis gegen Regionalität", "Bio gegen Bio", "Gewicht gegen Bewertung", "Hofladen gegen Hofladen"], richtig: 1, erklaerung: "Günstig und regional lassen sich oft nicht zugleich erfüllen." },
+        { frage: "Welche Alternative verlängert die Nutzung eines Produkts?", antworten: ["reparieren", "wegwerfen", "neu kaufen", "doppelt kaufen"], richtig: 1, erklaerung: "Es muss nichts Neues hergestellt werden." }
+      ] } }
+  ],
+
+  pruefung: {
+    zeit: 25,
+    hilfsmittel: "keine (ohne Taschenrechner)",
+    einleitung: "Diese Probeprüfung ist aufgebaut wie die Lernkontrolle 5: gleiche Lernziele, gleiche Punkte (24), gleiche Mischung aus Grundwissen, Anwenden und Beurteilen, aber andere Fälle und Zahlen. Löse sie allein, ohne Taschenrechner, und rechne auf Papier mit. Angebote und Werbungen sind erfunden.",
+    aufgaben: [
+      { nr: "1", lz: "LZ1", afb: "I", kurz: "Einflüsse zuordnen", auftrag: "Welcher Einfluss steckt in der Situation? Wähle pro Zeile. Jeder Einfluss passt höchstens einmal.",
+        teile: [{ typ: "tabelle", punkte: 2, spalten: ["Geld", "Medien und Werbung", "Freunde", "Familie", "Angebot", "Produkteigenschaften"], zeilen: [
+          { text: "a) Deine Tante empfiehlt dir den Wanderschuh, den die ganze Familie trägt. Du kaufst ihn.", richtig: 4 },
+          { text: "b) Der Schlafsack wiegt nur 900 g und wärmt bis minus 5 °C. Darum wählst du ihn.", richtig: 6 },
+          { text: "c) Nach dem Training kaufen alle aus deinem Team einen Proteinriegel. Du auch.", richtig: 3 },
+          { text: "d) Du hast für den Ausflug nur noch CHF 5.00 und nimmst darum das günstige Brötchen.", richtig: 1 }], mischen: false,
+          erklaerung: "Tante und Familie: Familie. Gewicht und Wärme: Produkteigenschaften. Team: Freunde. Wenig Geld: Geld." }] },
+      { nr: "2", lz: "LZ2", afb: "I", kurz: "Lebenszyklus und graue Energie", auftrag: "Ein Produkt durchläuft fünf Phasen. Löse a) und b).",
+        teile: [
+          { typ: "reihenfolge", punkte: 1, frage: "a) Bring die fünf Phasen in die richtige Reihenfolge.", schritte: ["Rohstoffe gewinnen", "Herstellen", "Transportieren und Verkaufen", "Gebrauchen", "Entsorgen oder Recycling"],
+            erklaerung: "Rohstoffe → herstellen → transportieren und verkaufen → gebrauchen → entsorgen oder recyceln." },
+          { typ: "offen", punkte: 1, afb: "II", frage: "b) Ein Hersteller wirbt: «Unser Laptop braucht beim Arbeiten sehr wenig Strom. Darum ist er klimafreundlich.» Beurteile die Aussage mit dem Begriff graue Energie.", satzanfang: "Graue Energie ist … Darum …",
+            muster: "**Graue Energie** ist die Energie für Rohstoffe, Herstellung, Transport und Entsorgung, nicht für den Gebrauch. Bei Geräten wie Handy und Laptop steckt die meiste Energie in der **Herstellung**. Wenig Strom beim Arbeiten macht den Laptop also nicht automatisch klimafreundlich; wichtig ist, ihn **lange zu nutzen** oder zu reparieren.",
+            kriterien: [{ text: "graue Energie richtig erklärt (Rohstoffe, Herstellung, Transport, Entsorgung; nicht Gebrauch)", punkte: 0.5 }, { text: "Folgerung: meiste Energie in der Herstellung, darum Aussage nur teilweise richtig (lange nutzen)", punkte: 0.5 }] }] },
+      { nr: "3", lz: "LZ2", afb: "I", kurz: "Alternativen zum Neukauf", auftrag: "Schreibe zu jeder Situation eine Alternative zum Neukauf.",
+        teile: [{ typ: "offen", punkte: 1, frage: "a) Für das Lager brauchst du einmal eine Isomatte.\nb) Am Velo quietschen die Bremsen, und die Kette springt heraus.", satzanfang: "a) … b) …",
+          muster: "a) **ausleihen** (Familie, Freunde, Verein) oder **secondhand** kaufen. b) **reparieren** oder **reparieren lassen** (Velowerkstatt, Repair Café). «Neu kaufen», «wegwerfen» oder «billiger kaufen» zählt nicht.",
+          kriterien: [{ text: "a) passende Alternative (ausleihen, secondhand)", punkte: 0.5 }, { text: "b) passende Alternative (reparieren, reparieren lassen)", punkte: 0.5 }] }] },
+      { nr: "4", lz: "LZ5", afb: "I", kurz: "Hygieneregeln (Lücken)", auftrag: "Ergänze die vier Lücken.",
+        teile: [{ typ: "luecke", punkte: 2, text: "Nach dem Einkauf kommen Fleisch und Joghurt sofort in den Kühlschrank: So wird die {{0}} nicht unterbrochen. Reste kühlst du in flachen Dosen rasch unter {{1}} °C. Hackfleisch garst du, bis kein {{2}} Saft mehr austritt. Zwischen 5 °C und {{3}} °C vermehren sich Keime am schnellsten.",
+          loesungen: ["Kühlkette", "5", "roter", "75"], wortbank: ["Kühlkette", "5", "roter", "75", "Lieferkette", "60", "klarer"],
+          erklaerung: "Kühlkette, unter 5 °C, durchgaren ohne roten Saft, Gefahrenzone 5 bis 75 °C (AB 70)." }] },
+      { nr: "5", lz: "LZ3", afb: "II", kurz: "Mengen, Restanteil, Zuschlag", auftrag: "Berechne die Mengen ohne Taschenrechner.",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Polenta für 4 Personen: 360 g Maisgriess. Berechne die Menge für 25 Personen (Faktor 6.25).", loesung: 2250, einheit: "g", rechenweg: "360 g × 6.25 = 2250 g", erklaerung: "× 6 = 2160 g, dazu einen Viertel (90 g)." },
+          { typ: "zahl", punkte: 0.5, frage: "b) Maisgriess gibt es in Packungen à 1 kg. Wie viele Packungen kauft ihr?", loesung: 3, einheit: "Packungen", rechenweg: "2250 g : 1000 g = 2.25 → aufrunden: 3 Packungen", erklaerung: "Immer aufrunden." },
+          { typ: "zahl", punkte: 0.5, frage: "c) Wie viele Gramm bleiben übrig?", loesung: 750, einheit: "g", rechenweg: "3 × 1000 g − 2250 g = 750 g", erklaerung: "Rest = gekaufte Menge − Bedarf." },
+          { typ: "zahl", punkte: 0.5, frage: "d) Berechne den Restanteil in Prozent.", loesung: 25, toleranz: 0.05, einheit: "%", rechenweg: "750 g : 3000 g × 100 = 25 %", erklaerung: "Maisgriess ist haltbar: Der Rest kommt ins Notfallmenü." },
+          { typ: "zahl", punkte: 0.5, frage: "e) Am Wandertag gibt es Teigwaren als Hauptgericht (120 g pro Person laut Merkblatt), dazu 30 % Zuschlag. Wie viel pro Person?", loesung: 156, einheit: "g", rechenweg: "120 g × 1.3 = 156 g (30 % von 120 g = 36 g)", erklaerung: "Zuschlag 30 %: × 1.3." },
+          { typ: "zahl", punkte: 0.5, frage: "f) Wie viele Gramm für 25 Personen?", loesung: 3900, einheit: "g", rechenweg: "156 g × 25 = 3900 g", erklaerung: "Menge pro Person × 25." },
+          { typ: "zahl", punkte: 0.5, frage: "g) Wie viele Packungen à 500 g kauft ihr?", loesung: 8, einheit: "Packungen", rechenweg: "3900 g : 500 g = 7.8 → aufrunden: 8 Packungen", erklaerung: "Immer aufrunden." }] },
+      { nr: "6", lz: "LZ4", afb: "II", kurz: "Budget, Aktion, fixe und variable Kosten", auftrag: "Lagerbudget: CHF 8.00 pro Person und Verpflegungstag. Rechne ohne Taschenrechner.",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Der Einkauf für den Montag kostet CHF 187.50 für 25 Personen. Berechne die Kosten pro Person.", loesung: 7.5, toleranz: 0.01, vor: "CHF", rechenweg: "CHF 187.50 : 25 = CHF 7.50", erklaerung: "Kosten pro Person = Tageskosten : 25." },
+          { typ: "mc", punkte: 0.5, frage: "b) Vergleiche mit dem Budget.", antworten: ["Im Budget: CHF 0.50 übrig pro Person, CHF 12.50 für alle", "Zu teuer: CHF 0.50 zu viel pro Person", "Im Budget: CHF 1.50 übrig pro Person", "Genau im Budget"], richtig: 1, erklaerung: "CHF 8.00 − CHF 7.50 = CHF 0.50; × 25 = CHF 12.50." },
+          { typ: "zahl", punkte: 0.5, frage: "c) Bratwürste für den Grillabend kosten CHF 18.00 pro kg, in der Aktion 25 % günstiger. Berechne den Aktionspreis pro kg.", loesung: 13.5, toleranz: 0.01, vor: "CHF", einheit: "pro kg", rechenweg: "CHF 18.00 × 0.75 = CHF 13.50 (25 % von CHF 18.00 = CHF 4.50)", erklaerung: "−25 %: 75 % bezahlen." },
+          { typ: "mc", punkte: 0.5, frage: "d) Die Bratwürste aus der Aktion sind bis Dienstag haltbar, der Grillabend ist am Donnerstag. Lohnt sich die Aktion?", antworten: ["Nur, wenn ihr sie sofort einfriert und im Kühlschrank auftaut (oder den Grillabend vorverlegt); sonst verderben sie.", "Ja, immer, weil der Grundpreis tiefer ist.", "Ja, wenn ihr sie bis Donnerstag im Vorratsschrank lagert.", "Nein, Aktionen lohnen sich nie."], richtig: 1, erklaerung: "Verdirbt die Ware, ist die Ersparnis weg (Food Waste)." },
+          { typ: "zahl", punkte: 0.5, frage: "e) Fixe Kosten: Lagerhaus CHF 1'800.00. Variable Kosten pro Person: Verpflegung CHF 32.00 und Badi-Eintritt CHF 4.00. Berechne die Kosten pro Person bei 25 Teilnehmenden.", loesung: 108, toleranz: 0.01, vor: "CHF", rechenweg: "CHF 1'800.00 : 25 = CHF 72.00; + CHF 36.00 = CHF 108.00", erklaerung: "Fixe Kosten pro Person + variable Kosten pro Person." },
+          { typ: "zahl", punkte: 0.5, frage: "f) Gleiche Zahlen bei 20 Teilnehmenden?", loesung: 126, toleranz: 0.01, vor: "CHF", rechenweg: "CHF 1'800.00 : 20 = CHF 90.00; + CHF 36.00 = CHF 126.00", erklaerung: "Weniger Personen: höhere Kosten pro Person." },
+          { typ: "offen", punkte: 1, afb: "III", frage: "g) Die Lagerleitung überlegt, 27 statt 25 Personen mitzunehmen. Erkläre, wie sich die Kosten pro Person verändern und warum.", satzanfang: "Die Kosten pro Person … weil …",
+            muster: "Die Kosten pro Person **sinken**, weil sich die **fixen Kosten** (Haus) auf **mehr Personen verteilen** (CHF 1'800.00 : 27 = rund CHF 66.70 statt CHF 72.00). Die **variablen Kosten** (Verpflegung, Badi) bleiben pro Person gleich (CHF 36.00); nur die Gesamtkosten steigen, weil mehr gegessen wird.",
+            kriterien: [{ text: "Kosten pro Person sinken, weil sich die fixen Kosten auf mehr Personen verteilen", punkte: 0.5 }, { text: "variable Kosten pro Person bleiben gleich (Gesamtkosten steigen)", punkte: 0.5 }] }] },
+      { nr: "7", lz: "LZ5", afb: "II", kurz: "Hygienefehler finden", auftrag: "Lies die zwei Fälle aus der Lagerküche.",
+        teile: [
+          { typ: "offen", punkte: 1.5, frage: "Fall 1: Am Grillabend sind die Hackfleisch-Burger aussen dunkelbraun. Innen sind sie noch rosa, und es läuft roter Saft heraus. Weil alle Hunger haben, werden sie trotzdem serviert. Nenne den Fehler, erkläre, warum er gefährlich ist, und sage, wie es richtig geht.", satzanfang: "Fehler: … Gefährlich, weil … Richtig: …",
+            muster: "**Fehler**: Die Burger sind nicht durchgegart. **Gefährlich**, weil im Hackfleisch Keime auch im Innern sind; sie sterben nur, wenn das Fleisch ganz durchgegart ist. **Richtig**: Burger flacher formen und länger grillieren, eine Probe aufschneiden: kein roter Saft, keine roten Stellen (J+S-Merkblatt S. 2).",
+            kriterien: [{ text: "Fehler: nicht durchgegart", punkte: 0.5 }, { text: "Begründung: Keime im Innern des Hackfleischs, sterben nur beim Durchgaren", punkte: 0.5 }, { text: "Richtig: durchgaren, kein roter Saft (Probe aufschneiden)", punkte: 0.5 }] },
+          { typ: "offen", punkte: 1, frage: "Fall 2: Der Bauer neben dem Lagerhaus schenkt euch eine Kanne frische Milch direkt von der Kuh. Ihr stellt sie kalt zum Zmorge auf den Tisch. Nenne den Fehler und sage, wie es richtig geht.", satzanfang: "Fehler: … Richtig: …",
+            muster: "**Fehler**: Rohmilch kann krankmachende Keime enthalten und wird roh getrunken. **Richtig**: Die Milch zuerst abkochen, abkühlen und kühl lagern, oder pasteurisierte Milch kaufen (J+S-Merkblatt S. 2).",
+            kriterien: [{ text: "Fehler: Rohmilch mit möglichen Keimen roh serviert", punkte: 0.5 }, { text: "Richtig: abkochen oder pasteurisierte Milch", punkte: 0.5 }] }] },
+      { nr: "8", lz: "LZ1", afb: "I", kurz: "Werbung untersuchen", auftrag: "Untersuche die Werbung. Löse a) bis c).",
+        material: [{ typ: "info", text: "**Outdoorshop (erfundenes Beispiel)**: Zelt «Basecamp 2» · CHF 149.00 statt CHF 229.00 · «Nur noch 2 Stück!» · «12 Personen schauen sich dieses Zelt gerade an» · «Jetzt kaufen, in 4 Raten bezahlen» · Gewicht 2.4 kg" }],
+        teile: [
+          { typ: "offen", punkte: 1, frage: "a) Nenne zwei Verkaufstricks in dieser Werbung.", satzanfang: "Trick 1: … Trick 2: …",
+            muster: "Zwei aus: **Streichpreis** · **Verknappung** · **sozialer Druck** · **Ratenzahlung**. Zweimal derselbe Trick zählt nur einmal; «Gewicht 2.4 kg» ist kein Trick.",
+            kriterien: [{ text: "erster Trick richtig benannt", punkte: 0.5 }, { text: "zweiter, anderer Trick richtig benannt", punkte: 0.5 }] },
+          { typ: "offen", punkte: 1, afb: "II", frage: "b) Zitiere zu jedem deiner zwei Tricks das Signal im Text.", satzanfang: "Signal zu Trick 1: «…» Signal zu Trick 2: «…»",
+            muster: "Streichpreis: «CHF 149.00 statt CHF 229.00» · Verknappung: «Nur noch 2 Stück!» · sozialer Druck: «12 Personen schauen sich dieses Zelt gerade an» · Ratenzahlung: «in 4 Raten bezahlen»",
+            kriterien: [{ text: "passendes Signal zu Trick 1", punkte: 0.5 }, { text: "passendes Signal zu Trick 2", punkte: 0.5 }] },
+          { typ: "offen", punkte: 1, afb: "III", frage: "c) Erkläre, warum «Nur noch 2 Stück!» oft zu einem schnellen Kauf führt, und nenne einen Gegentrick.", satzanfang: "Der Satz wirkt, weil … Gegentrick: …",
+            muster: "Man bekommt **Angst, etwas zu verpassen**: Wenn es bald nichts mehr gibt, kauft man schnell und **vergleicht nicht**. Ob es wirklich nur noch 2 Stück gibt, kann man nicht prüfen. **Gegentrick**: Warenkorb stehen lassen, eine Nacht darüber schlafen, Preis und Angebot in einem zweiten Shop prüfen.",
+            kriterien: [{ text: "Wirkung erklärt (Angst, etwas zu verpassen; man vergleicht nicht)", punkte: 0.5 }, { text: "passender Gegentrick", punkte: 0.5 }] }] },
+      { nr: "9", lz: "LZ6", afb: "III", kurz: "Einkaufsentscheid mit Nutzwertanalyse", auftrag: "Für die Gemüsespiesse am Grillabend braucht ihr 4 kg Zucchetti und Peperoni. Das Lager ist im Juli. Vergleiche die drei Angebote.",
+        material: [
+          { typ: "tabelle", kopf: ["Angebot", "Ware", "Preis", "Weg"], zeilen: [["Hofladen (1.5 km)", "Zucchetti und Peperoni vom eigenen Feld, heute geerntet", "CHF 22.00", "Abholung nur mit dem Auto der Lagerleitung"], ["Grossverteiler im Dorf", "Zucchetti aus der Schweiz, Peperoni aus Spanien", "CHF 17.00", "zu Fuss in 10 Minuten, mit dem Leiterwagen"], ["Lieferdienst", "gleiche Ware wie Grossverteiler, erst bei der Lieferung sichtbar", "CHF 31.90 (mit Liefergebühr)", "Lieferung ins Lagerhaus"]] },
+          { typ: "tabelle", titel: "Nutzwertanalyse: Bewertungen 0-3 (Punkte = Gewicht × Bewertung)", kopf: ["Kriterium", "Gewicht", "Hofladen", "Grossverteiler", "Lieferdienst"], zeilen: [["Preis", "3", "1", "3", "0"], ["Qualität (Frische)", "2", "3", "2", "1"], ["Regionalität", "2", "3", "1", "1"], ["Weg und Lieferung", "1", "0", "2", "3"]] },
+          { typ: "text", text: "Der Lieferdienst hat 0 + 2 + 2 + 3 = **7 Punkte**." }],
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Berechne die Summe des Hofladens.", loesung: 15, einheit: "Punkte", rechenweg: "3 × 1 + 2 × 3 + 2 × 3 + 1 × 0 = 3 + 6 + 6 + 0 = 15 Punkte", erklaerung: "Punkte = Gewicht × Bewertung, dann addieren." },
+          { typ: "zahl", punkte: 0.5, frage: "b) Berechne die Summe des Grossverteilers.", loesung: 17, einheit: "Punkte", rechenweg: "3 × 3 + 2 × 2 + 2 × 1 + 1 × 2 = 9 + 4 + 2 + 2 = 17 Punkte", erklaerung: "Der Grossverteiler liegt knapp vor dem Hofladen (15) und klar vor dem Lieferdienst (7)." },
+          { typ: "offen", punkte: 1.5, frage: "c) Entscheide dich. Begründe mit Kriterien und Angaben. Benenne einen Zielkonflikt zwischen zwei Kriterien und zeige, wie du ihn abwägst.", satzanfang: "Wir wählen …, weil … Zielkonflikt: … gegen … Abwägung: …",
+            muster: "Beispiel: Wir wählen den **Hofladen**, weil das Gemüse heute geerntet ist (**Qualität**, Bewertung 3) und vom eigenen Feld aus der Region kommt (**Regionalität**, Bewertung 3). **Zielkonflikt**: **Preis** gegen **Frische und Regionalität**: Der Grossverteiler ist CHF 5.00 günstiger und zu Fuss erreichbar. **Abwägung**: CHF 5.00 : 25 Personen = CHF 0.20 pro Person; dafür bekommen wir frisches Gemüse ohne Import. Die Autofahrt verbinden wir mit dem Einkauf der Eier.\nAuch richtig: Grossverteiler (17 Punkte, günstiger, zu Fuss, kein Auto), wenn der Zielkonflikt benannt und abgewogen ist.",
+            kriterien: [{ text: "Entscheid mit zwei Kriterien und Angaben", punkte: 0.5 }, { text: "Zielkonflikt zwischen zwei Kriterien benannt", punkte: 0.5 }, { text: "Abwägung mit Begründung (z.B. Mehrpreis pro Person)", punkte: 0.5 }] },
+          { typ: "mc", punkte: 0.5, frage: "d) Eure Gruppe findet Regionalität wichtiger und gibt ihr das Gewicht 3 statt 2. Welche Summen ergeben sich jetzt?", antworten: ["Hofladen 18, Grossverteiler 18, Lieferdienst 8", "Hofladen 18, Grossverteiler 17, Lieferdienst 7", "Hofladen 21, Grossverteiler 18, Lieferdienst 8", "Hofladen 16, Grossverteiler 18, Lieferdienst 8"], richtig: 1,
+            erklaerung: "Jede Summe steigt um 1 × Bewertung Regionalität: Hofladen 15 + 3 = 18, Grossverteiler 17 + 1 = 18, Lieferdienst 7 + 1 = 8." },
+          { typ: "offen", punkte: 1, frage: "e) Wie sicher ist euer Entscheid nach dieser Prüfung? Was schlägst du der Gruppe vor?", satzanfang: "Der Entscheid ist …, weil … Ich schlage vor …",
+            muster: "Der Entscheid ist **unsicher**: Mit Gewicht 3 gibt es einen **Gleichstand** (18 zu 18); das Ergebnis hängt am Gewicht. **Vorschlag**: Die Gewichte in der Gruppe begründen und festlegen, oder **kombinieren**, z.B. die Zucchetti im Hofladen und die Peperoni beim Grossverteiler, oder ein weiteres Kriterium (Saison) dazunehmen.",
+            kriterien: [{ text: "Beurteilung: unsicher, Gleichstand, hängt am Gewicht", punkte: 0.5 }, { text: "Vorschlag: Gewichte begründen oder Angebote kombinieren", punkte: 0.5 }] }] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER - nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher (wie im Grundgeruest). Jede App hat einen eigenen Schluessel.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+const S_STAND = DATEN.app.schluessel + ":stand";
+const S_PRUEF = DATEN.app.schluessel + ":pruefung";
+let STAND = Speicher.lies(S_STAND, null) || { stationen: {}, spiele: {}, pruefungen: [] };
+function standSpeichern() { Speicher.schreib(S_STAND, STAND); }
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (w === null || w === undefined || w === false) continue;
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "disabled") k.disabled = !!w;
+    else k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Text mit **fett**, {{icon:name}} und Zeilenumbruch \n darstellen */
+function txt(t) {
+  const f = document.createDocumentFragment();
+  String(t == null ? "" : t).split(/(\*\*[^*]+\*\*|\{\{icon:[a-z0-9_-]+\}\}|\n)/g).forEach(teil => {
+    if (!teil) return;
+    if (teil === "\n") f.append(el("br"));
+    else if (teil.startsWith("**")) f.append(el("strong", {}, teil.slice(2, -2)));
+    else if (teil.startsWith("{{icon:")) f.append(icon(teil.slice(7, -2)));
+    else f.append(document.createTextNode(teil));
+  });
+  return f;
+}
+function nurText(t) { return String(t == null ? "" : t).replace(/\*\*/g, "").replace(/\{\{icon:([a-z0-9_-]+)\}\}/g, (m, n) => (ICON_NAME[n] || "")); }
+
+function frage(textInhalt, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog", role: "dialog" },
+    el("p", {}, textInhalt),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function indizes(n) { return Array.from({ length: n }, (_, i) => i); }
+function runde05(x) { return Math.floor(x * 2 + 1e-9) / 2; }
+function pkt(x) { return (Math.round(x * 10) / 10).toString(); }
+function zahlLesen(s) {
+  /* nachsichtig: Einheiten und Tausendertrennzeichen werden ignoriert («3'750 g», «CHF 8.50», «12.5 %», «4 Packungen») */
+  const r = String(s == null ? "" : s).trim().replace(/^(chf|fr\.?)\s*/i, "").replace(/[’'\s]/g, "").replace(",", ".")
+    .replace(/(chf|fr\.?|kg|g|dl|ml|l|stück|stk\.?|packungen|packung|pck\.?|säcke|sack|gläser|glas|brote|punkte|p\.?|%|°c|rp\.?|personen)$/i, "");
+  if (!/^-?\d+(\.\d+)?$/.test(r)) return NaN;
+  return parseFloat(r);
+}
+function uhrLesen(s) {
+  const m = String(s == null ? "" : s).trim().match(/^(\d{1,2})[.:h ](\d{2})(\s*uhr)?$/i);
+  if (!m || parseInt(m[2], 10) > 59 || parseInt(m[1], 10) > 23) return NaN;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+function uhrText(min) { const h = Math.floor(min / 60), m = min % 60; return h + "." + String(m).padStart(2, "0") + " Uhr"; }
+function normal(s) {
+  return String(s == null ? "" : s).toLowerCase().trim()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/é|è/g, "e").replace(/[^a-z0-9]/g, "");
+}
+function distanz(a, b) {
+  const d = indizes(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    let vor = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, vor + (a[i - 1] === b[j - 1] ? 0 : 1));
+      vor = t;
+    }
+  }
+  return d[b.length];
+}
+function textPasst(eingabe, loesungen) {
+  const e = normal(eingabe);
+  if (!e) return false;
+  return loesungen.some(l => {
+    const n = normal(l);
+    if (n === e) return true;
+    const erlaubt = n.length >= 9 ? 2 : (n.length >= 5 ? 1 : 0);
+    return distanz(e, n) <= erlaubt;
+  });
+}
+function sterne(anteil) { return anteil >= 0.8 ? "★★★" : anteil >= 0.6 ? "★★☆" : "★☆☆"; }
+function station(lz) { return DATEN.stationen.find(s => s.lz === lz); }
+function stationNr(lz) { return DATEN.stationen.findIndex(s => s.lz === lz) + 1; }
+function lernziel(lz) { return DATEN.lernziele.find(z => z.id === lz); }
+
+/* Aufraeumen beim Bildschirmwechsel (Timer der Spiele und der Pruefung) */
+let AUFRAEUMEN = [];
+function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
+
+/* ========================================================================
+   ICONS - eigene Darstellungen als eingebettetes SVG (vereinfacht):
+   thermo = Temperaturzonen der Lagerkueche (J+S-Merkblatt «Kochen im Lager», S. 1),
+   wagen = Einkaufswagen
+   ======================================================================== */
+const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenzone, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
+const ICON_BREIT = { thermo: true };
+const ICONS = (() => {
+  const t = (x, y, s, f, w) => '<text x="' + x + '" y="' + y + '" font-family="Arial,sans-serif" font-size="' + s + '" font-weight="' + (w || 400) + '" fill="' + (f || "#1b2430") + '">';
+  const thermo = '<svg viewBox="0 0 320 176" role="img" aria-label="' + ICON_NAME.thermo + '"><title>' + ICON_NAME.thermo + '</title>' +
+    '<rect x="38" y="8" width="26" height="140" rx="13" fill="#fff" stroke="#3b3b3b" stroke-width="3"/>' +
+    '<rect x="44" y="14" width="14" height="34" rx="6" fill="#c0392b"/>' +
+    '<rect x="44" y="50" width="14" height="66" fill="#e08a1e"/>' +
+    '<rect x="44" y="118" width="14" height="30" fill="#2e6fb5"/>' +
+    '<circle cx="51" cy="154" r="17" fill="#2e6fb5" stroke="#3b3b3b" stroke-width="3"/>' +
+    '<path d="M66 49 H84 M66 117 H84" stroke="#3b3b3b" stroke-width="2"/>' +
+    t(88, 54, 15, "#3b3b3b", 700) + '75 °C</text>' + t(88, 122, 15, "#3b3b3b", 700) + '5 °C</text>' +
+    t(140, 28, 15, "#a02c20", 700) + '🔥 heiss: sicher</text>' + t(140, 46, 13) + 'über 75 °C warmhalten</text>' +
+    t(140, 80, 15, "#9a5b07", 700) + '⚠️ Gefahrenzone</text>' + t(140, 98, 13) + 'Keime vermehren sich</text>' +
+    t(140, 140, 15, "#1f4f86", 700) + '❄️ kalt: sicher</text>' + t(140, 158, 13) + 'unter 5 °C kühlen</text>' +
+    '</svg>';
+  const wagen = '<svg viewBox="0 0 64 64" role="img" aria-label="' + ICON_NAME.wagen + '"><title>' + ICON_NAME.wagen + '</title>' +
+    '<path d="M4 10 H14 L22 42 H52 L58 18 H17" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="25" cy="52" r="5" fill="#2b2b2b"/><circle cx="48" cy="52" r="5" fill="#2b2b2b"/></svg>';
+  return { thermo, wagen };
+})();
+function icon(name, gross) {
+  const s = el("span", { class: "ico-svg" + (ICON_BREIT[name] ? " breit" : gross ? " gross" : "") });
+  s.innerHTML = ICONS[name] || "";
+  return s;
+}
+
+/* ========================================================================
+   AUFGABENTYPEN
+   Jeder Typ: neu(a) -> leere Antwort, fertig(a,x), anteil(a,x) -> 0..1,
+   zeichne(a, x, modus, neuZeichnen) mit modus "ueben" oder "korrektur".
+   "richtig" ist in DATEN immer ab 1 gezaehlt (1 = erste Antwort).
+   ======================================================================== */
+const BUCHST = "ABCDEFGH";
+const TYPEN = {};
+
+TYPEN.mc = {
+  neu: a => ({ ordnung: a.mischen === false ? indizes(a.antworten.length) : mischen(indizes(a.antworten.length)), wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig - 1 ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    x.ordnung.forEach((i, pos) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (i === a.richtig - 1) k += " richtig"; else if (i === x.wahl) k += " falsch"; }
+      else if (i === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-i": i,
+        onclick: () => { x.wahl = i; neu(); } }, el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.multi = {
+  neu: a => ({ ordnung: mischen(indizes(a.antworten.length)), wahl: [] }),
+  fertig: (a, x) => x.wahl.length > 0,
+  anteil(a, x) {
+    const r = a.richtig.map(n => n - 1);
+    const treffer = x.wahl.filter(i => r.includes(i)).length, fehl = x.wahl.filter(i => !r.includes(i)).length;
+    return Math.max(0, (treffer - fehl) / r.length);
+  },
+  zeichne(a, x, modus, neu) {
+    const r = a.richtig.map(n => n - 1);
+    const box = el("div", { class: "antworten" });
+    box.append(el("p", { class: "gedaempft" }, "Mehrere Antworten sind richtig (" + r.length + "). Tippe alle an, die stimmen."));
+    x.ordnung.forEach((i, pos) => {
+      const gew = x.wahl.includes(i);
+      let k = "antwort";
+      if (modus === "korrektur") { if (r.includes(i)) k += gew ? " richtig" : " fehlt"; else if (gew) k += " falsch"; }
+      else if (gew) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "aria-pressed": gew ? "true" : "false", "data-i": i,
+        onclick: () => { x.wahl = gew ? x.wahl.filter(j => j !== i) : x.wahl.concat(i); neu(); } },
+        el("span", { class: "buchst" }, gew ? "✓" : BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.wf = {
+  neu: () => ({ wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    box.append(el("div", { class: "karte-mitte" }, txt("«" + a.aussage + "»")));
+    [[true, "✓ stimmt"], [false, "✗ stimmt nicht"]].forEach(([w, t]) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (w === a.richtig) k += " richtig"; else if (w === x.wahl) k += " falsch"; }
+      else if (w === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-w": w ? "1" : "0", onclick: () => { x.wahl = w; neu(); } }, t));
+    });
+    return box;
+  }
+};
+
+TYPEN.zuordnung = {
+  neu: a => ({ links: mischen(indizes(a.paare.length)), rechts: mischen(indizes(a.paare.length)), paar: {}, aktiv: null }),
+  fertig: (a, x) => Object.keys(x.paar).length === a.paare.length,
+  anteil: (a, x) => Object.entries(x.paar).filter(([l, r]) => +l === r).length / a.paare.length,
+  zeichne(a, x, modus, neu) {
+    if (modus === "korrektur") {
+      const t = el("div", { class: "antworten" });
+      x.links.forEach(l => {
+        const r = x.paar[l];
+        const ok = r === l;
+        t.append(el("div", { class: "antwort " + (ok ? "richtig" : "falsch") },
+          el("span", {}, txt(a.paare[l][0]), " → ", r === undefined ? "?" : txt(a.paare[r][1]),
+            ok ? null : el("span", { class: "korrektur" }, el("br"), "richtig: ", txt(a.paare[l][1])))));
+      });
+      return t;
+    }
+    const nummer = {}; x.links.forEach((l, i) => { nummer[l] = i + 1; });
+    const rechtsVon = {}; Object.entries(x.paar).forEach(([l, r]) => { rechtsVon[r] = +l; });
+    const li = el("div", { class: "spalte" }), re = el("div", { class: "spalte" });
+    x.links.forEach(l => {
+      const hat = x.paar[l] !== undefined;
+      li.append(el("button", { class: "waehlbar" + (x.aktiv === l ? " aktiv" : "") + (hat ? " gewaehlt" : ""), type: "button", "data-l": l,
+        onclick: () => { if (hat) { delete x.paar[l]; x.aktiv = l; } else x.aktiv = (x.aktiv === l ? null : l); neu(); } },
+        txt(a.paare[l][0]), hat ? el("span", { class: "nr" }, nummer[l]) : null));
+    });
+    x.rechts.forEach(r => {
+      const von = rechtsVon[r];
+      re.append(el("button", { class: "waehlbar" + (von !== undefined ? " gewaehlt" : ""), type: "button", "data-r": r,
+        onclick: () => {
+          if (x.aktiv === null) { if (von !== undefined) { delete x.paar[von]; neu(); } return; }
+          if (von !== undefined) delete x.paar[von];
+          x.paar[x.aktiv] = r; x.aktiv = null; neu();
+        } }, txt(a.paare[r][1]), von !== undefined ? el("span", { class: "nr" }, nummer[von]) : null));
+    });
+    return el("div", {},
+      el("p", { class: "gedaempft" }, "Tippe links an, dann rechts. Antippen eines Paars löst es wieder."),
+      el("div", { class: "zwei-spalten" }, li, re));
+  }
+};
+
+TYPEN.reihenfolge = {
+  neu(a) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let rest = indizes(n).slice(fix), m;
+    do { m = mischen(rest); } while (n - fix > 1 && m.every((v, i) => v === rest[i]));
+    return { ordnung: indizes(fix).concat(m) };
+  },
+  fertig: () => true,
+  anteil(a, x) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let r = 0; for (let i = fix; i < n; i++) if (x.ordnung[i] === i) r++;
+    return r / (n - fix);
+  },
+  zeichne(a, x, modus, neu) {
+    const fix = a.fix || 0;
+    const ul = el("ol", { class: "reihe" });
+    x.ordnung.forEach((s, pos) => {
+      const fest = pos < fix;
+      let k = "";
+      if (modus === "korrektur" && !fest) k = s === pos ? "richtig" : "falsch";
+      const hoch = el("button", { type: "button", "aria-label": "nach oben", disabled: modus === "korrektur" || fest || pos <= fix,
+        onclick: () => { [x.ordnung[pos - 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos - 1]]; x.beruehrt = true; neu(); } }, "▲");
+      const runter = el("button", { type: "button", "aria-label": "nach unten", disabled: modus === "korrektur" || fest || pos >= x.ordnung.length - 1,
+        onclick: () => { [x.ordnung[pos + 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos + 1]]; x.beruehrt = true; neu(); } }, "▼");
+      ul.append(el("li", { class: k, "data-s": s }, el("span", { class: "pos" }, pos + 1),
+        el("span", { class: "inhalt" }, txt(a.schritte[s]), fest ? el("span", { class: "gedaempft" }, " (vorgegeben)") : null,
+          modus === "korrektur" && s !== pos ? el("span", { class: "korrektur" }, el("br"), "gehört auf Platz " + (s + 1)) : null),
+        modus === "korrektur" ? null : hoch, modus === "korrektur" ? null : runter));
+    });
+    return el("div", {}, modus === "korrektur" ? null : el("p", { class: "gedaempft" }, "Verschiebe die Schritte mit ▲ und ▼."), ul);
+  }
+};
+
+TYPEN.luecke = {
+  neu: a => ({ wahl: a.loesungen.map(() => ""), bank: mischen(a.wortbank) }),
+  fertig: (a, x) => x.wahl.every(w => w !== ""),
+  anteil: (a, x) => x.wahl.filter((w, i) => w === a.loesungen[i]).length / a.loesungen.length,
+  zeichne(a, x, modus) {
+    const p = el("div", { class: "lueckentext" });
+    a.text.split(/(\{\{\d+\}\})/).forEach(teil => {
+      const m = teil.match(/^\{\{(\d+)\}\}$/);
+      if (!m) { p.append(txt(teil)); return; }
+      const i = +m[1];
+      const ok = x.wahl[i] === a.loesungen[i];
+      const s = el("select", { "aria-label": "Lücke " + (i + 1), disabled: modus === "korrektur",
+        class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "",
+        onchange: e => { x.wahl[i] = e.target.value; } },
+        el("option", { value: "" }, "…"), x.bank.map(w => el("option", { value: w }, w)));
+      s.value = x.wahl[i];
+      p.append(s);
+      if (modus === "korrektur" && !ok) p.append(el("span", { class: "korrektur" }, " (" + a.loesungen[i] + ") "));
+    });
+    return p;
+  }
+};
+
+TYPEN.zahl = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => { const z = zahlLesen(x.eingabe); return !isNaN(z) && Math.abs(z - a.loesung) <= (a.toleranz || 0) + 1e-9 ? 1 : 0; },
+  zeichne(a, x, modus) {
+    const ok = TYPEN.zahl.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      autocomplete: "off", "aria-label": "Ergebnis", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {},
+      el("div", { class: "zeile" }, a.vor ? el("span", { class: "einheit" }, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || String(a.loesung) + (a.einheit ? " " + a.einheit : ""))) : null);
+  }
+};
+
+TYPEN.uhrzeit = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (uhrLesen(x.eingabe) === uhrLesen(a.loesung) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.uhrzeit.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      placeholder: "z.B. 10.35", autocomplete: "off", "aria-label": "Uhrzeit", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, el("div", { class: "zeile" }, inp, el("span", { class: "einheit" }, "Uhr")),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || a.loesung + " Uhr")) : null);
+  }
+};
+
+TYPEN.text = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (textPasst(x.eingabe, a.loesungen) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.text.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Antwort",
+      class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, inp, modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: " + a.loesungen[0]) : null);
+  }
+};
+
+TYPEN.tabelle = {
+  neu: a => ({ wahl: a.zeilen.map(() => null), ordnung: a.mischen === false ? indizes(a.zeilen.length) : mischen(indizes(a.zeilen.length)) }),
+  fertig: (a, x) => x.wahl.every(w => w !== null),
+  anteil: (a, x) => a.zeilen.filter((z, i) => x.wahl[i] === z.richtig - 1).length / a.zeilen.length,
+  zeichne(a, x, modus, neu) {
+    const t = el("table", { class: "tab-wahl" });
+    x.ordnung.forEach(i => {
+      const z = a.zeilen[i];
+      const opt = el("div", { class: "optionen" });
+      a.spalten.forEach((s, j) => {
+        let k = "waehlbar";
+        if (modus === "korrektur") { if (j === z.richtig - 1) k += x.wahl[i] === j ? " richtig" : " fehlt"; else if (x.wahl[i] === j) k += " falsch"; }
+        else if (x.wahl[i] === j) k += " gewaehlt";
+        opt.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", style: "width:auto;padding-right:12px", "data-z": i, "data-s": j,
+          onclick: () => { x.wahl[i] = j; neu(); } }, s));
+      });
+      t.append(el("tr", {}, el("td", {}, txt(z.text)), el("td", {}, opt)));
+    });
+    return t;
+  }
+};
+
+TYPEN.fehlersuche = {
+  neu(a) {
+    const pool = a.saetze.filter(s => s.fehler).map(s => s.richtig_ist).concat(a.zusatz || []);
+    return { markiert: a.saetze.map(() => false), verb: a.saetze.map(() => ""), pool: mischen(pool) };
+  },
+  fertig: (a, x) => x.markiert.some(m => m) && x.markiert.every((m, i) => !m || x.verb[i] !== ""),
+  anteil(a, x) {
+    let p = 0; const n = a.saetze.filter(s => s.fehler).length;
+    a.saetze.forEach((s, i) => {
+      if (x.markiert[i] && s.fehler) { p += 0.5; if (x.verb[i] === s.richtig_ist) p += 0.5; }
+      else if (x.markiert[i] && !s.fehler) p -= 0.5;
+    });
+    return Math.max(0, p / n);
+  },
+  zeichne(a, x, modus, neu) {
+    const box = el("div", {});
+    if (modus !== "korrektur") box.append(el("p", { class: "gedaempft" }, "Tippe bei jedem falschen Satz auf «Fehler». Wähle dann, wie es richtig ist."));
+    a.saetze.forEach((s, i) => {
+      const m = x.markiert[i];
+      const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+      const inhalt = el("div", { class: "inhalt" }, txt(s.text));
+      if (modus === "korrektur") {
+        let urteil;
+        if (s.fehler && m) urteil = el("div", { class: "korrektur" }, x.verb[i] === s.richtig_ist ? "✓ Fehler gefunden und richtig verbessert." : "✓ Fehler gefunden. Richtig ist: " + s.richtig_ist);
+        else if (s.fehler) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Hier ist ein Fehler. Richtig ist: " + s.richtig_ist);
+        else if (m) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Dieser Satz stimmt.");
+        if (m && x.verb[i]) inhalt.append(el("div", { class: "gedaempft" }, "Deine Verbesserung: " + x.verb[i]));
+        if (urteil) inhalt.append(urteil);
+      } else if (m) {
+        const sel = el("select", { "aria-label": "So ist es richtig", onchange: e => { x.verb[i] = e.target.value; } },
+          el("option", { value: "" }, "So ist es richtig: …"), x.pool.map(v => el("option", { value: v }, v)));
+        sel.value = x.verb[i];
+        inhalt.append(el("div", { style: "margin-top:6px" }, sel));
+      }
+      zeile.append(inhalt);
+      if (modus !== "korrektur") zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-satz": i,
+        onclick: () => { x.markiert[i] = !m; if (m) x.verb[i] = ""; neu(); } }, m ? "Fehler ✓" : "Fehler?"));
+      box.append(zeile);
+    });
+    return box;
+  }
+};
+
+TYPEN.offen = {
+  neu: a => ({ text: "", haken: a.kriterien.map(() => false) }),
+  fertig: () => true,
+  anteil(a, x) {
+    const tot = a.kriterien.reduce((s, k) => s + (k.punkte || 1), 0);
+    return a.kriterien.reduce((s, k, i) => s + (x.haken[i] ? (k.punkte || 1) : 0), 0) / tot;
+  },
+  zeichne(a, x, modus, neu, nurLesen) {
+    if (modus !== "korrektur") {
+      const ta = el("textarea", { "aria-label": "Deine Antwort", placeholder: a.satzanfang || "Schreibe deine Antwort in ganzen Sätzen.",
+        oninput: e => { x.text = e.target.value; } });
+      ta.value = x.text;
+      return el("div", {}, a.satzanfang ? el("p", { class: "gedaempft" }, "Satzanfang: " + a.satzanfang) : null, ta);
+    }
+    const box = el("div", {});
+    box.append(el("p", { class: "gedaempft" }, "Deine Antwort:"), el("div", { class: "muster", style: "border-left-color:#999;background:#fafafa" }, x.text.trim() ? x.text : "(keine Antwort)"));
+    box.append(el("p", { class: "gedaempft" }, "Musterlösung:"), el("div", { class: "muster" }, txt(a.muster)));
+    box.append(el("p", { style: "font-weight:600" }, "Hake ab, was in deiner Antwort steht:"));
+    a.kriterien.forEach((k, i) => {
+      const cb = el("input", { type: "checkbox", disabled: !!nurLesen, onchange: e => { x.haken[i] = e.target.checked; if (neu) neu(true); } });
+      cb.checked = x.haken[i];
+      box.append(el("label", { class: "kriterium" }, cb, el("span", {}, txt(k.text), k.punkte ? el("span", { class: "gedaempft" }, " (" + pkt(k.punkte) + " P.)") : null)));
+    });
+    return box;
+  }
+};
+
+function materialZeichnen(material) {
+  if (!material) return null;
+  const box = el("div", { class: "material" });
+  material.forEach(m => {
+    if (m.typ === "tabelle") {
+      const t = el("table", {});
+      if (m.kopf) t.append(el("tr", {}, m.kopf.map(k => el("th", {}, txt(k)))));
+      m.zeilen.forEach(z => t.append(el("tr", {}, z.map(c => el("td", {}, txt(c))))));
+      if (m.titel) box.append(el("p", { class: "gedaempft" }, m.titel));
+      box.append(t);
+    } else if (m.typ === "info") box.append(el("div", { class: "info" }, txt(m.text)));
+    else if (m.typ === "icon") box.append(el("div", { style: "text-align:center" }, icon(m.name, true)));
+    else box.append(el("p", {}, txt(m.text)));
+  });
+  return box;
+}
+
+/* Eine Aufgabe (oder ein Teil einer Pruefungsaufgabe) zeichnen */
+function aufgabeKarte(a, x, modus, neu, nurLesen) {
+  const T = TYPEN[a.typ];
+  return el("div", {},
+    a.frage ? el("p", { class: "frage" }, txt(a.frage)) : null,
+    a.bild ? el("div", { style: "text-align:center" }, icon(a.bild, true)) : null,
+    materialZeichnen(a.material),
+    T.zeichne(a, x, modus, neu, nurLesen));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const Zustand = { bildschirm: "start", station: 0, uebung: 0, antwort: null, geprueft: false, ergebnisse: [], spiel: null, pruefung: null, pruefAnsicht: 0 };
+
+/* ========================================================================
+   5. BILDSCHIRME
+   ======================================================================== */
+function gehe(bildschirm, werte = {}) {
+  Object.assign(Zustand, werte, { bildschirm });
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+function zeichnen() {
+  AUFRAEUMEN.forEach(fn => { try { fn(); } catch (e) {} });
+  AUFRAEUMEN = [];
+  buehne.replaceChildren();
+  ({ start: startBild, pfad: pfadBild, station: stationBild, uebung: uebungBild, stationEnde: stationEndeBild,
+     spiele: spieleBild, spiel: spielBild, pruefStart: pruefStartBild, pruefung: pruefungBild,
+     selbstkorrektur: selbstkorrekturBild, auswertung: auswertungBild, durchsicht: durchsichtBild }[Zustand.bildschirm])();
+}
+function kopfleiste(...rechts) {
+  return el("div", { class: "kopfleiste nicht-drucken" },
+    Zustand.bildschirm !== "start" ? el("button", { class: "zurueck klein", type: "button", onclick: () => gehe("start") }, "⌂ Start") : null,
+    el("div", { class: "titel" }, DATEN.app.kurztitel), ...rechts);
+}
+function stationAnteil(lz) {
+  const s = STAND.stationen[lz];
+  return s ? s.richtig / s.total : null;
+}
+
+function startBild() {
+  let lauf = Speicher.lies(S_PRUEF, null);
+  if (lauf && (!Array.isArray(lauf.antworten) || lauf.antworten.length !== DATEN.pruefung.aufgaben.length)) { Speicher.loesche(S_PRUEF); lauf = null; }
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte akzent" },
+      el("h1", {}, DATEN.app.titel),
+      el("p", {}, DATEN.app.untertitel),
+      el("h2", {}, "Das kannst du nach dem Üben"),
+      el("ul", { class: "izk" }, DATEN.lernziele.map(z => {
+        const an = stationAnteil(z.id);
+        return el("li", {}, el("span", { class: "lz" }, z.id), el("span", { style: "flex:1" }, z.text, " ",
+          el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)), an !== null ? el("span", { class: "sterne", title: "Lernpfad" }, sterne(an)) : null);
+      })),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6)")),
+    el("div", { class: "menue" },
+      el("button", { type: "button", id: "menue-pfad", onclick: () => gehe("pfad") }, el("span", { class: "gross" }, "🧭"), el("strong", {}, "Lernpfad"),
+        el("span", { class: "gedaempft" }, DATEN.stationen.length + " Stationen · erledigt: " + fertig)),
+      el("button", { type: "button", id: "menue-spiele", onclick: () => gehe("spiele") }, el("span", { class: "gross" }, "🎮"), el("strong", {}, "Spiele"),
+        el("span", { class: "gedaempft" }, DATEN.spiele.map(s => s.titel).join(" · "))),
+      el("button", { type: "button", id: "menue-pruefung", onclick: () => gehe(lauf ? "pruefung" : "pruefStart", lauf ? { pruefung: lauf } : {}) },
+        el("span", { class: "gross" }, "📝"), el("strong", {}, lauf ? "Prüfung üben (weiter)" : "Prüfung üben"),
+        el("span", { class: "gedaempft" }, letzte ? "zuletzt: " + pkt(letzte.punkte) + " von " + pkt(letzte.max) + " Punkten" : "Probeprüfung mit Auswertung"))),
+    el("div", { class: "karte" },
+      el("h3", {}, "So übst du"),
+      el("p", {}, DATEN.app.anleitung),
+      el("div", { class: "zeile" },
+        el("button", { type: "button", class: "klein", onclick: () => frage("Willst du deinen ganzen Fortschritt auf diesem Gerät löschen?", () => {
+          STAND = { stationen: {}, spiele: {}, pruefungen: [] }; standSpeichern(); Speicher.loesche(S_PRUEF); gehe("start");
+        }, "Löschen") }, "Fortschritt löschen"),
+        el("span", { class: "gedaempft" }, Speicher.dauerhaft ? "Dein Fortschritt bleibt auf diesem Gerät gespeichert." : "In dieser Ansicht wird nichts dauerhaft gespeichert."))),
+    el("p", { class: "fuss" }, DATEN.app.fuss));
+}
+
+function pfadBild() {
+  buehne.append(kopfleiste(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Die Stationen folgen den Lernzielen. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("ol", { class: "pfad" }, DATEN.stationen.map((s, i) => {
+      const an = stationAnteil(s.lz), z = lernziel(s.lz);
+      return el("li", {}, el("span", { class: "knoten" + (an !== null ? " fertig" : "") }, an !== null ? "✓" : i + 1),
+        el("button", { type: "button", "data-station": i, onclick: () => gehe("station", { station: i }) },
+          el("span", { class: "ico" }, s.icon),
+          el("span", { style: "flex:1" }, el("strong", {}, s.titel), el("br"),
+            el("span", { class: "gedaempft" }, s.lz + " · " + s.uebungen.length + " Übungen "), el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          an !== null ? el("span", { class: "sterne" }, sterne(an)) : null));
+    })));
+}
+
+function stationBild() {
+  const s = DATEN.stationen[Zustand.station], z = lernziel(s.lz);
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("pfad") }, "Lernpfad")),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, "Station " + (Zustand.station + 1) + " von " + DATEN.stationen.length + " · " + s.lz + " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+      el("h1", {}, s.icon + " " + s.titel),
+      el("p", {}, el("strong", {}, z.text)),
+      el("div", { class: "merke" }, el("h3", {}, "Das musst du wissen"), el("ul", {}, s.merke.map(m => el("li", {}, txt(m))))),
+      s.wortspeicher ? el("div", {}, el("h3", {}, "Wortspeicher"), el("div", { class: "wortspeicher" }, s.wortspeicher.map(w => el("span", {}, w)))) : null,
+      el("p", { class: "gedaempft" }, "Wo üben: " + s.wo),
+      el("div", { class: "zeile" },
+        el("button", { class: "primaer", type: "button", id: "uebungen-starten", onclick: () => uebungenStarten() }, "Übungen starten (" + s.uebungen.length + ")"))));
+}
+function uebungenStarten() {
+  const s = DATEN.stationen[Zustand.station];
+  gehe("uebung", { uebung: 0, ergebnisse: [], geprueft: false, antwort: TYPEN[s.uebungen[0].typ].neu(s.uebungen[0]) });
+}
+
+function uebungBild() {
+  const s = DATEN.stationen[Zustand.station], a = s.uebungen[Zustand.uebung], T = TYPEN[a.typ];
+  const x = Zustand.antwort;
+  const n = s.uebungen.length;
+  const karte = el("div", { class: "karte" });
+  const hinweis = el("p", { class: "gedaempft verborgen" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKarte(a, x, Zustand.geprueft ? "korrektur" : "ueben", zeichneKarte));
+    if (a.tipp && !Zustand.geprueft) karte.append(el("details", {}, el("summary", {}, "Tipp anzeigen"), el("p", {}, txt(a.tipp))));
+    if (Zustand.geprueft) {
+      const an = T.anteil(a, x);
+      const kl = a.typ === "offen" ? "" : (an === 1 ? "ok" : an >= 0.5 ? "halb" : "nein");
+      const kopf = a.typ === "offen" ? "Vergleiche mit der Musterlösung. " : (an === 1 ? "Richtig. " : an >= 0.5 ? "Teilweise richtig. " : "Noch nicht. ");
+      karte.append(el("div", { class: "rueckmeldung " + kl }, el("strong", {}, kopf), a.erklaerung ? txt(a.erklaerung) : null));
+      karte.append(el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "weiter", onclick: weiter },
+        Zustand.uebung + 1 < n ? "Weiter" : "Station abschliessen")));
+    } else {
+      karte.append(hinweis, el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "pruefen",
+        onclick: () => {
+          if (!T.fertig(a, x)) { hinweis.textContent = "Beantworte zuerst alles."; hinweis.classList.remove("verborgen"); return; }
+          Zustand.geprueft = true; zeichneKarte();
+        } }, a.typ === "offen" ? "Lösung zeigen" : "Antwort prüfen")));
+    }
+  };
+  const weiter = () => {
+    Zustand.ergebnisse.push(T.anteil(a, x));
+    if (Zustand.uebung + 1 < n) {
+      const naechste = s.uebungen[Zustand.uebung + 1];
+      gehe("uebung", { uebung: Zustand.uebung + 1, geprueft: false, antwort: TYPEN[naechste.typ].neu(naechste) });
+    } else {
+      const richtig = Zustand.ergebnisse.reduce((p, q) => p + q, 0);
+      const alt = STAND.stationen[s.lz];
+      if (!alt || richtig / n >= alt.richtig / alt.total) STAND.stationen[s.lz] = { richtig, total: n };
+      standSpeichern();
+      gehe("stationEnde");
+    }
+  };
+  zeichneKarte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("station") }, "Erklärung")),
+    el("p", { class: "gedaempft" }, s.icon + " " + s.titel + " · Übung " + (Zustand.uebung + 1) + " von " + n),
+    el("div", { class: "leiste" }, el("i", { style: "width:" + (Zustand.uebung / n * 100) + "%" })),
+    karte);
+}
+
+function stationEndeBild() {
+  const s = DATEN.stationen[Zustand.station], n = s.uebungen.length;
+  const r = Zustand.ergebnisse.reduce((p, q) => p + q, 0), an = r / n;
+  const naechste = Zustand.station + 1 < DATEN.stationen.length;
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h1", {}, an >= 0.8 ? "Super gemacht!" : an >= 0.6 ? "Gut gemacht!" : "Station geschafft"),
+      el("p", { class: "sterne", style: "font-size:2rem" }, sterne(an)),
+      el("p", {}, pkt(r) + " von " + n + " Übungen richtig."),
+      el("p", { class: "gedaempft" }, an >= 0.8 ? "Du bist bereit für dieses Lernziel." : "Übe die Station nochmals oder schau dir die Erklärung und «" + s.wo + "» an."),
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { type: "button", onclick: uebungenStarten }, "Nochmals üben"),
+        naechste ? el("button", { class: "primaer", type: "button", id: "naechste-station", onclick: () => gehe("station", { station: Zustand.station + 1 }) }, "Nächste Station") : null,
+        el("button", { type: "button", id: "zum-pfad", class: naechste ? "" : "primaer", onclick: () => gehe("pfad") }, "Zum Lernpfad"))));
+}
+
+/* ---------- Spiele ---------- */
+const SPIELE = {};
+/* Uhren der Spiele: werden beim Neustart und beim Verlassen gestoppt */
+const SpielUhr = {
+  ids: [],
+  intervall(fn, ms) { const i = setInterval(fn, ms); this.ids.push(i); return i; },
+  spaeter(fn, ms) { const i = setTimeout(fn, ms); this.ids.push(i); return i; },
+  stop() { this.ids.forEach(i => { clearInterval(i); clearTimeout(i); }); this.ids = []; }
+};
+function anzeigeFeld(text) { return el("span", {}, text); }
+function sekText(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function spieleBild() {
+  buehne.append(kopfleiste(), el("h1", {}, "🎮 Spiele"),
+    el("p", { class: "gedaempft" }, "Wiederhole spielerisch. Deine Bestwerte bleiben auf diesem Gerät."),
+    el("div", { class: "menue" }, DATEN.spiele.map((sp, i) => {
+      const best = STAND.spiele[sp.id];
+      return el("button", { type: "button", "data-spiel": sp.id, onclick: () => gehe("spiel", { spiel: i }) },
+        el("span", { class: "gross" }, sp.icon), el("strong", {}, sp.titel), el("span", { class: "gedaempft" }, sp.kurz),
+        best ? el("span", { class: "chip" }, "Bestwert: " + best.text) : null);
+    })));
+}
+function spielBild() {
+  const sp = DATEN.spiele[Zustand.spiel];
+  const flaeche = el("div", {});
+  beimVerlassen(() => SpielUhr.stop());
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("spiele") }, "Spiele")),
+    el("h1", {}, sp.icon + " " + sp.titel), flaeche);
+  const regel = () => {
+    SpielUhr.stop();
+    flaeche.replaceChildren(el("div", { class: "karte" }, el("h3", {}, "So geht es"), el("p", {}, txt(sp.regel)),
+      sp.daten.runden ? el("div", {}, el("p", { class: "gedaempft" }, "Wähle eine Runde:"),
+        el("div", { class: "zeile" }, sp.daten.runden.map((r, i) => el("button", { type: "button", class: i === 0 ? "primaer" : "", "data-runde": i,
+          onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende, i) }, r.titel))))
+        : el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "spiel-start", onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende) }, "Los geht's"))));
+  };
+  /* ende(wert, text, besserAls, details): besserAls(neu, alt) entscheidet ueber den Bestwert */
+  const ende = (wert, textErgebnis, besserAls, details) => {
+    SpielUhr.stop();
+    const alt = STAND.spiele[sp.id];
+    const neu = !alt || besserAls(wert, alt.wert);
+    if (neu) { STAND.spiele[sp.id] = { wert, text: textErgebnis }; standSpeichern(); }
+    flaeche.replaceChildren(el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h2", {}, "Ergebnis: " + textErgebnis),
+      neu ? el("p", {}, "🏆 Neuer Bestwert!") : el("p", { class: "gedaempft" }, "Bestwert: " + alt.text),
+      details || null,
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { class: "primaer", type: "button", id: "nochmals", onclick: regel }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+  };
+  regel();
+}
+
+/* ---------- Pruefung ueben ---------- */
+const P = DATEN.pruefung;
+const P_MAX = P.aufgaben.reduce((s, a) => s + a.teile.reduce((t, x) => t + x.punkte, 0), 0);
+function pruefStartBild() {
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, P.einleitung),
+      el("ul", {}, el("li", {}, P.aufgaben.length + " Aufgaben, " + pkt(P_MAX) + " Punkte"), el("li", {}, "Zeit: " + P.zeit + " Minuten (die Uhr läuft mit, du darfst aber fertig machen)"),
+        el("li", {}, "Hilfsmittel: " + (P.hilfsmittel || "keine")), el("li", {}, "Am Schluss korrigierst du offene Antworten selbst mit der Musterlösung.")),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "pruefung-starten", onclick: () => {
+        const pr = { start: Date.now(), index: 0, antworten: P.aufgaben.map(a => a.teile.map(t => TYPEN[t.typ].neu(t))) };
+        Speicher.schreib(S_PRUEF, pr);
+        gehe("pruefung", { pruefung: pr });
+      } }, "Probeprüfung starten"))));
+}
+function pruefSichern() { Speicher.schreib(S_PRUEF, Zustand.pruefung); }
+function aufgabeKopf(a) {
+  const p = a.teile.reduce((t, x) => t + x.punkte, 0);
+  const lz = Array.isArray(a.lz) ? a.lz.join(", ") : a.lz;
+  return el("div", {}, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr + " · " + lz + " · " + pkt(p) + (p === 1 ? " Punkt" : " Punkte")),
+    el("h2", {}, txt(a.auftrag)), materialZeichnen(a.material));
+}
+function pruefungBild() {
+  const pr = Zustand.pruefung, a = P.aufgaben[pr.index];
+  const uhr = el("span", { class: "uhr", id: "uhr" });
+  const tick = () => {
+    const rest = P.zeit * 60 - Math.floor((Date.now() - pr.start) / 1000);
+    if (rest > 0) { uhr.textContent = "⏱ " + Math.floor(rest / 60) + ":" + String(rest % 60).padStart(2, "0"); uhr.classList.toggle("knapp", rest < 180); }
+    else { uhr.textContent = "⏱ Zeit um: mach fertig"; uhr.classList.add("knapp"); }
+  };
+  tick(); const t = setInterval(tick, 1000); beimVerlassen(() => clearInterval(t));
+  const karte = el("div", { class: "karte" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKopf(a), ...a.teile.map((teil, i) => el("div", { style: "margin-top:12px", "data-teil": i },
+      a.teile.length > 1 ? el("p", { class: "gedaempft" }, BUCHST[i].toLowerCase() + ") " + pkt(teil.punkte) + " P.") : null,
+      aufgabeKarte(teil, pr.antworten[pr.index][i], "ueben", () => { pruefSichern(); zeichneKarte(); }))));
+  };
+  karte.addEventListener("input", pruefSichern);
+  karte.addEventListener("change", pruefSichern);
+  zeichneKarte();
+  const letzte = pr.index === P.aufgaben.length - 1;
+  const beantwortet = i => pr.antworten[i].some((x, j) => { const t = P.aufgaben[i].teile[j];
+    if (t.typ === "offen") return x.text.trim() !== ""; if (t.typ === "reihenfolge") return !!x.beruehrt; return TYPEN[t.typ].fertig(t, x); });
+  buehne.append(kopfleiste(uhr),
+    el("div", { class: "navchips nicht-drucken" }, P.aufgaben.map((b, i) => el("button", { type: "button",
+      class: (beantwortet(i) ? "beantwortet" : "") + (i === pr.index ? " aktuell" : ""), onclick: () => { pr.index = i; pruefSichern(); gehe("pruefung"); } }, b.nr))),
+    karte,
+    el("div", { class: "zeile" },
+      pr.index > 0 ? el("button", { type: "button", onclick: () => { pr.index--; pruefSichern(); gehe("pruefung"); } }, "← Zurück") : null,
+      el("span", { style: "flex:1" }),
+      letzte ? el("button", { class: "primaer", type: "button", id: "abgeben", onclick: () => frage("Willst du die Probeprüfung abgeben? Danach siehst du die Auswertung.", abgeben, "Abgeben") }, "Abgeben")
+        : el("button", { class: "primaer", type: "button", id: "p-weiter", onclick: () => { pr.index++; pruefSichern(); gehe("pruefung"); } }, "Weiter →")));
+}
+function abgeben() {
+  Zustand.pruefung.abgegeben = Date.now();
+  Speicher.loesche(S_PRUEF);
+  const offen = P.aufgaben.some(a => a.teile.some(t => t.typ === "offen"));
+  gehe(offen ? "selbstkorrektur" : "auswertung", { pruefAnsicht: 0 });
+  if (!offen) ergebnisSpeichern();
+}
+function selbstkorrekturBild() {
+  const pr = Zustand.pruefung;
+  const liste = [];
+  P.aufgaben.forEach((a, i) => a.teile.forEach((t, j) => { if (t.typ === "offen") liste.push([a, t, pr.antworten[i][j]]); }));
+  buehne.append(kopfleiste(),
+    el("h1", {}, "Selbst korrigieren"),
+    el("p", {}, "Vergleiche deine Antworten mit der Musterlösung. Hake nur ab, was wirklich in deiner Antwort steht. Jeder Haken gibt die angegebenen Punkte."),
+    ...liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
+      t.frage ? el("p", {}, txt(t.frage)) : null, TYPEN.offen.zeichne(t, x, "korrektur"))),
+    el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "zur-auswertung", onclick: () => { ergebnisSpeichern(); gehe("auswertung"); } }, "Zur Auswertung")));
+}
+function pruefPunkte() {
+  const pr = Zustand.pruefung;
+  return P.aufgaben.map((a, i) => a.teile.map((t, j) => {
+    const an = TYPEN[t.typ].anteil(t, pr.antworten[i][j]);
+    return t.typ === "offen" ? Math.round(an * t.punkte * 2) / 2 : runde05(an * t.punkte);
+  }));
+}
+function proLernziel(punkte) {
+  const r = {};
+  DATEN.lernziele.forEach(z => { r[z.id] = { erreicht: 0, max: 0 }; });
+  P.aufgaben.forEach((a, i) => {
+    const lzs = Array.isArray(a.lz) ? a.lz : [a.lz];
+    const max = a.teile.reduce((s, t) => s + t.punkte, 0), err = punkte[i].reduce((s, p) => s + p, 0);
+    lzs.forEach(lz => { r[lz].erreicht += err / lzs.length; r[lz].max += max / lzs.length; });
+  });
+  return r;
+}
+function ergebnisSpeichern() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0);
+  const lz = proLernziel(p);
+  STAND.pruefungen.push({ zeit: Date.now(), punkte: tot, max: P_MAX, lz: Object.fromEntries(Object.entries(lz).map(([k, v]) => [k, Math.round(v.erreicht / v.max * 100)])) });
+  STAND.pruefungen = STAND.pruefungen.slice(-20);
+  standSpeichern();
+}
+function auswertungBild() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0), lz = proLernziel(p);
+  const prozent = Math.round(tot / P_MAX * 100);
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "Auswertung Probeprüfung"),
+      el("p", { style: "font-size:1.3rem;font-weight:700" }, pkt(tot) + " von " + pkt(P_MAX) + " Punkten (" + prozent + " %)"),
+      el("div", { class: "leiste" }, el("i", { style: "width:" + prozent + "%" })),
+      el("p", { class: "gedaempft" }, "Zum Vergleich: In der Lernkontrolle ist sie ab 60 % genügend (Note 4). Wichtiger als die Punkte ist, was du bei jedem Lernziel schon kannst.")),
+    el("div", { class: "karte" }, el("h2", {}, "Deine Lernziele"),
+      DATEN.lernziele.map(z => {
+        const w = lz[z.id]; if (!w.max) return null;
+        const an = w.erreicht / w.max, ok = an >= 0.67, st = station(z.id);
+        return el("div", { class: "lz-zeile" },
+          el("p", {}, el("strong", {}, z.id + " "), z.text, " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          el("div", { class: "leiste" }, el("i", { style: "width:" + Math.round(an * 100) + "%" })),
+          el("p", {}, el("span", { class: "status " + (ok ? "ok" : "ueben") }, ok ? "✓ Das kannst du schon. " : "↻ Das übst du noch. "),
+            el("span", { class: "gedaempft" }, pkt(w.erreicht) + " von " + pkt(w.max) + " P.")),
+          ok ? null : el("p", { class: "gedaempft" }, "Übe mit: Station " + stationNr(z.id) + " «" + st.titel + "» im Lernpfad · " + st.wo),
+          ok ? null : el("button", { type: "button", class: "klein nicht-drucken", onclick: () => gehe("station", { station: stationNr(z.id) - 1 }) }, "Zur Station " + stationNr(z.id)));
+      })),
+    el("div", { class: "karte" }, el("h2", {}, "Punkte pro Aufgabe"),
+      el("table", { class: "auswertung" }, el("tr", {}, el("th", {}, "Aufgabe"), el("th", {}, "Lernziel"), el("th", {}, "Punkte")),
+        P.aufgaben.map((a, i) => el("tr", {}, el("td", {}, a.nr + " " + nurText(a.kurz || "")), el("td", {}, Array.isArray(a.lz) ? a.lz.join(", ") : a.lz),
+          el("td", {}, pkt(p[i].reduce((s, x) => s + x, 0)) + " / " + pkt(a.teile.reduce((s, t) => s + t.punkte, 0))))))),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", type: "button", id: "durchsicht", onclick: () => gehe("durchsicht", { pruefAnsicht: 0 }) }, "Aufgaben mit Lösungen anschauen"),
+      el("button", { type: "button", onclick: () => window.print() }, "Auswertung drucken"),
+      el("button", { type: "button", onclick: () => gehe("pruefStart") }, "Neue Probeprüfung")));
+}
+function durchsichtBild() {
+  const pr = Zustand.pruefung, p = pruefPunkte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("auswertung") }, "Auswertung")),
+    el("h1", {}, "Aufgaben mit Lösungen"),
+    ...P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
+      a.teile.map((t, j) => el("div", { style: "margin-top:10px" },
+        el("p", { class: "gedaempft" }, (a.teile.length > 1 ? BUCHST[j].toLowerCase() + ") " : "") + pkt(p[i][j]) + " von " + pkt(t.punkte) + " P."),
+        aufgabeKarte(t, pr.antworten[i][j], "korrektur", null, true),
+        t.erklaerung ? el("div", { class: "rueckmeldung" }, txt(t.erklaerung)) : null)))),
+    el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => gehe("auswertung") }, "Zurück zur Auswertung")));
+}
+
+/* SPIEL Rechenstation: Rechnungen mit wechselnden Zahlen, Rechenweg nach jeder Aufgabe.
+   Platzhalter im Text: {a} Zahl, {a:chf} mit 2 Stellen, {a:uhr} Minuten als Uhrzeit, {erg} Ergebnis. */
+SPIELE.rechnen = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const anzahl = d.anzahl || 8;
+    let vorlagen = [];
+    while (vorlagen.length < anzahl) vorlagen = vorlagen.concat(mischen(d.aufgaben));
+    vorlagen = vorlagen.slice(0, anzahl);
+    let n = 0, punkte = 0, serie = 0;
+    const fehler = [];
+    const stand = anzeigeFeld("⭐ 0"), ser = anzeigeFeld("🔥 0"), nr = anzeigeFeld("1 / " + anzahl);
+    const karte = el("div", { class: "karte" });
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, nr, stand, ser)), karte);
+    const fmt = (w, art) => {
+      if (typeof w === "string") return w;
+      if (art === "chf") return w.toFixed(2).replace(/\B(?=(\d{3})+(?!\d)\.)/g, "'");
+      if (art === "uhr") return uhrText(Math.round(w)).replace(" Uhr", "");
+      if (art === "prozent") return (Math.round(w * 10) / 10).toFixed(1);
+      const z = Math.round(w * 1000) / 1000;
+      return Math.abs(z) >= 10000 ? String(z).replace(/\B(?=(\d{3})+(?!\d))/g, "'") : String(z);
+    };
+    const fuellen = (t, werte, erg, art) => t.replace(/\{(\w+)(?::(\w+))?\}/g, (m, k, f) => k === "erg" ? fmt(erg, f || art) : fmt(werte[k], f));
+    const zeigen = () => {
+      const v = vorlagen[n];
+      const werte = {};
+      if (v.kombis) Object.assign(werte, mischen(v.kombis)[0]);
+      else Object.entries(v.vars).forEach(([k, liste]) => { werte[k] = mischen(liste)[0]; });
+      const namen = Object.keys(werte).filter(k => typeof werte[k] === "number");
+      const erg = new Function(...namen, "return (" + v.formel + ");")(...namen.map(k => werte[k]));
+      const art = v.format || "zahl";
+      const tol = v.toleranz !== undefined ? v.toleranz : (art === "chf" ? 0.011 : art === "prozent" ? 0.15 : 0.001);
+      const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz", autocomplete: "off", id: "rechnen-eingabe", "aria-label": "Ergebnis",
+        placeholder: art === "uhr" ? "z.B. 10.35" : "" });
+      const rueck = el("div", {});
+      const pruef = el("button", { class: "primaer", type: "button", id: "rechnen-pruefen", onclick: () => {
+        const ein = art === "uhr" ? uhrLesen(inp.value) : zahlLesen(inp.value);
+        if (isNaN(ein)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, art === "uhr" ? "Schreibe die Uhrzeit so: 10.35" : "Schreibe eine Zahl, z.B. 0.45")); return; }
+        const ok = Math.abs(ein - erg) <= tol;
+        pruef.disabled = true; inp.disabled = true; inp.classList.add(ok ? "richtig" : "falsch");
+        if (ok) { serie++; punkte += serie >= 3 ? 2 : 1; } else { serie = 0; fehler.push(fuellen(v.text, werte, erg, art)); }
+        stand.textContent = "⭐ " + punkte; ser.textContent = "🔥 " + serie;
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "ok" : "nein") }, el("strong", {}, ok ? (serie >= 3 ? "Richtig, Serienbonus! " : "Richtig! ") : "Noch nicht. "),
+          "Rechenweg: ", txt(fuellen(v.rechenweg, werte, erg, art))),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "rechnen-weiter", onclick: () => { n++; if (n >= anzahl) schluss(); else zeigen(); } },
+            n + 1 < anzahl ? "Nächste Rechnung" : "Zum Ergebnis")));
+      } }, "Prüfen");
+      nr.textContent = (n + 1) + " / " + anzahl;
+      karte.replaceChildren(el("p", { class: "gedaempft" }, v.thema || "Rechnung"), el("p", { class: "frage" }, txt(fuellen(v.text, werte, erg, art))),
+        el("div", { class: "zeile" }, v.vor ? el("span", { class: "einheit" }, v.vor) : null, inp, v.einheit ? el("span", { class: "einheit" }, v.einheit) : null, pruef), rueck);
+      inp._erg = erg; /* fuer den automatischen Test */
+      inp.focus();
+    };
+    const schluss = () => ende(punkte, punkte + " Punkte", (a, b) => a > b,
+      fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Rechnungen übst du noch:"), el("ul", {}, fehler.map(f => el("li", {}, txt(f))))) : el("p", {}, "Alle Rechnungen richtig!"));
+    zeigen();
+  }
+};
+
+/* SPIEL Fehlerdetektiv: In jedem Fall die falschen Saetze finden. Gefundener Fehler +2, Fehlalarm -1. */
+SPIELE.fehler = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const faelle = sp.daten.faelle;
+    let f = 0, punkte = 0, gefundenTotal = 0, fehlerTotal = 0;
+    const stand = anzeigeFeld("⭐ 0"), fallAnz = anzeigeFeld("Fall 1 / " + faelle.length);
+    const innen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, fallAnz, stand)), innen);
+    function fall() {
+      const F = faelle[f];
+      fallAnz.textContent = "Fall " + (f + 1) + " / " + faelle.length;
+      const markiert = F.saetze.map(() => false);
+      const anzahl = F.saetze.filter(x => x.fehler).length;
+      fehlerTotal += anzahl;
+      const liste = el("div", {});
+      const zeichne = (geloest) => liste.replaceChildren(...F.saetze.map((x, i) => {
+        const m = markiert[i];
+        const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+        const inhalt = el("div", { class: "inhalt" }, txt(x.text));
+        if (geloest) {
+          if (x.fehler) inhalt.append(el("div", { class: "korrektur", style: m ? "" : "color:#8c271f" }, (m ? "✓ gefunden: " : "✗ übersehen: ") + nurText(x.korrektur)));
+          else if (m) inhalt.append(el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Fehlalarm: Dieser Satz stimmt."));
+        }
+        zeile.append(inhalt);
+        if (!geloest) zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-fehler": x.fehler ? "1" : "0",
+          onclick: () => { markiert[i] = !m; zeichne(false); } }, m ? "🔍 Fehler!" : "🔍 prüfen"));
+        return zeile;
+      }));
+      const rueck = el("div", {});
+      const loesen = el("button", { class: "primaer", type: "button", id: "fall-loesen", onclick: () => {
+        let p = 0, gef = 0;
+        F.saetze.forEach((x, i) => { if (markiert[i] && x.fehler) { p += 2; gef++; } else if (markiert[i]) p -= 1; });
+        p = Math.max(0, p); punkte += p; gefundenTotal += gef; stand.textContent = "⭐ " + punkte;
+        zeichne(true); loesen.remove();
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (gef === anzahl && p === 2 * anzahl ? "ok" : "halb") },
+          el("strong", {}, gef + " von " + anzahl + " Fehlern gefunden, +" + p + " Punkte. ")),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "fall-weiter", onclick: () => { f++; if (f >= faelle.length) schluss(); else fall(); } },
+            f + 1 < faelle.length ? "Nächster Fall" : "Zum Ergebnis")));
+      } }, "Fall lösen");
+      zeichne(false);
+      innen.replaceChildren(el("div", { class: "karte akzent" }, el("h2", {}, "🕵️ " + F.titel), el("p", {}, txt(F.szene)),
+        el("p", { class: "gedaempft" }, "In diesem Fall stecken " + anzahl + " Fehler. Tippe sie an.")), el("div", { class: "karte" }, liste, el("div", { class: "zeile rechts" }, loesen), rueck));
+      window.scrollTo(0, 0);
+    }
+    const schluss = () => ende(punkte, punkte + " Punkte (" + gefundenTotal + " von " + fehlerTotal + " Fehlern)", (a, b) => a > b);
+    fall();
+  }
+};
+
+/* SPIEL Duell gegen die Zeit: Fragen so schnell wie möglich richtig beantworten.
+   Gegner ist die eigene Bestzeit (Geist). Ein Fehler kostet Strafsekunden. */
+SPIELE.duell = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const anzahl = Math.min(d.anzahl || 10, d.fragen.length);
+    const fragen = mischen(d.fragen).slice(0, anzahl);
+    const strafe = d.strafe || 5;
+    const best = STAND.spiele[sp.id] ? STAND.spiele[sp.id].wert : null;
+    const ziel = best || d.zielzeit || anzahl * 8;
+    const start = Date.now();
+    let n = 0, strafZeit = 0, gesperrt = false;
+    const fehler = [];
+    const sekunden = () => Math.floor((Date.now() - start) / 1000) + strafZeit;
+    const uhr = anzeigeFeld("⏱ 0:00"), nr = anzeigeFeld("1 / " + anzahl), str = anzeigeFeld("Strafe: 0 s");
+    const duBalken = el("i", {}), geistBalken = el("i", {});
+    const bahnen = el("div", { class: "karte" },
+      el("div", { class: "bahn" }, el("span", {}, "🏃 Du"), el("span", { class: "spur" }, duBalken)),
+      el("div", { class: "bahn geist" }, el("span", {}, best ? "👻 Bestzeit " + sekText(best) : "👻 Ziel " + sekText(ziel)), el("span", { class: "spur" }, geistBalken)));
+    const karte = el("div", { class: "karte" });
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, uhr, nr, str)), bahnen, karte);
+    const tick = () => {
+      const s = sekunden();
+      uhr.textContent = "⏱ " + sekText(s);
+      geistBalken.style.width = Math.min(100, s / ziel * 100) + "%";
+    };
+    SpielUhr.intervall(tick, 250);
+    function zeigen() {
+      const f = fragen[n];
+      nr.textContent = (n + 1) + " / " + anzahl;
+      duBalken.style.width = (n / anzahl * 100) + "%";
+      const ordnung = mischen(indizes(f.antworten.length));
+      const knoepfe = ordnung.map((k, pos) => el("button", { type: "button", class: "antwort", "data-i": k, onclick: () => antworten(k) },
+        el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(f.antworten[k]))));
+      const rueck = el("div", { "aria-live": "polite" });
+      karte.replaceChildren(el("p", { class: "frage", id: "duell-frage" }, txt(f.frage)), el("div", { class: "antworten" }, knoepfe), rueck);
+      function antworten(k) {
+        if (gesperrt) return;
+        gesperrt = true;
+        const ok = k === f.richtig - 1;
+        knoepfe.forEach(b => { b.disabled = true; if (+b.dataset.i === f.richtig - 1) b.classList.add("richtig"); else if (+b.dataset.i === k) b.classList.add("falsch"); });
+        if (!ok) {
+          strafZeit += strafe; str.textContent = "Strafe: " + strafZeit + " s";
+          fehler.push(f);
+          rueck.replaceChildren(el("div", { class: "rueckmeldung nein" }, el("strong", {}, "+" + strafe + " Sekunden. "), txt(f.erklaerung || "")));
+        }
+        SpielUhr.spaeter(() => { gesperrt = false; n++; if (n >= anzahl) schluss(); else zeigen(); }, ok ? 350 : 1800);
+      }
+    }
+    function schluss() {
+      duBalken.style.width = "100%";
+      const s = sekunden();
+      const vergleich = best ? (s < best ? "Du warst " + (best - s) + " s schneller als deine Bestzeit." : s === best ? "Genau so schnell wie deine Bestzeit." : "Deine Bestzeit war " + (s - best) + " s schneller.") : "Das ist deine erste Zeit: Jetzt läuft der Geist mit dieser Zeit mit.";
+      ende(s, sekText(s) + " Min. (" + fehler.length + (fehler.length === 1 ? " Fehler)" : " Fehler)"), (a, b) => a < b,
+        el("div", { style: "text-align:left" }, el("p", {}, vergleich),
+          fehler.length ? el("div", {}, el("p", { class: "gedaempft" }, "Das übst du noch:"),
+            el("ul", {}, fehler.map(f => el("li", {}, txt(f.frage), " → ", el("strong", {}, txt(f.antworten[f.richtig - 1])))))) : el("p", {}, "Alles richtig, ohne Strafsekunden!")));
+    }
+    zeigen();
+  }
+};
+
+/* ========================================================================
+   6. START
+   ======================================================================== */
+document.title = DATEN.app.titel;
+zeichnen();
+</script>
+</body>
+</html>
