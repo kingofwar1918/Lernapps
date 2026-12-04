@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAH · Lernkontrolle 1 · Block 8 · Sek</title>
+<style>
+:root{
+  --bg:#f3f6f2; --karte:#ffffff; --text:#1b2430; --gedaempft:#566270;
+  --akzent:#1f6b4f; --akzent-hell:#2e9b72; --akzent-zart:#e6f3ec; --rand:#d6dee3;
+  --richtig:#1e7f4f; --falsch:#b3352c; --halb:#8a6d1f; --gold:#c99a1b;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:18px;line-height:1.5}
+body.real{font-size:19px}
+.huelle{max-width:860px;margin:0 auto;padding:12px 16px 72px}
+.kopfleiste{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kopfleiste .titel{font-weight:700;color:var(--akzent);flex:1;min-width:180px;font-size:1rem}
+h1{font-size:1.45rem;margin:.2em 0 .3em;line-height:1.25}
+h2{font-size:1.2rem;margin:.3em 0 .5em;line-height:1.3}
+h3{font-size:1.05rem;margin:.8em 0 .3em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:16px 18px;margin-bottom:14px}
+.karte.akzent{border-left:6px solid var(--akzent)}
+button{font:inherit;min-height:var(--tap);padding:10px 16px;border-radius:12px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;
+       touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.primaer[disabled]{opacity:.45}
+.klein{min-height:40px;padding:6px 12px;font-size:.92rem}
+.zurueck{background:transparent;border:1px solid var(--rand);font-size:.95rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.zeile.rechts{justify-content:flex-end}
+.gedaempft{color:var(--gedaempft);font-size:.92rem}
+.chip{display:inline-block;font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--akzent-zart);
+      color:var(--akzent);font-weight:700;vertical-align:middle;white-space:nowrap}
+.chip.al{background:#fbf1da;color:#7a5a07}
+.verborgen{display:none !important}
+.menue{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.menue button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px}
+.menue .gross{font-size:2rem;line-height:1}
+.menue strong{font-size:1.1rem}
+.izk{list-style:none;padding:0;margin:8px 0}
+.izk li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #edf1ef}
+.izk li:last-child{border-bottom:none}
+.izk .lz{font-weight:700;color:var(--akzent);min-width:42px}
+.sterne{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.leiste{height:10px;background:#e3e9e6;border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+/* Lernpfad */
+.pfad{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.pfad li{position:relative;padding-left:66px;margin-bottom:12px}
+.pfad li::before{content:"";position:absolute;left:25px;top:52px;bottom:-14px;width:4px;background:#cfdcd5}
+.pfad li:last-child::before{display:none}
+.pfad .knoten{position:absolute;left:4px;top:6px;width:46px;height:46px;border-radius:50%;background:#fff;
+              border:3px solid var(--akzent);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--akzent)}
+.pfad .knoten.fertig{background:var(--akzent);color:#fff}
+.pfad button{width:100%;text-align:left;display:flex;gap:12px;align-items:center;min-height:62px}
+.pfad .ico{font-size:1.6rem}
+.merke ul{margin:.3em 0;padding-left:1.2em}
+.merke li{margin:.25em 0}
+.wortspeicher{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wortspeicher span{background:#f3f0e4;border:1px solid #e2dcc2;border-radius:8px;padding:2px 9px;font-size:.92rem}
+/* Aufgaben */
+.frage{font-weight:600;margin:.2em 0 .6em}
+.antworten{display:grid;gap:10px;margin:10px 0}
+.antwort{text-align:left;width:100%;display:flex;gap:10px;align-items:center}
+.antwort .buchst{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;
+                 background:#eef2f0;font-weight:700;font-size:.9rem}
+.antwort.gewaehlt,.waehlbar.gewaehlt{border:2px solid var(--akzent);background:var(--akzent-zart)}
+.antwort.richtig,.waehlbar.richtig{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38;font-weight:600}
+.antwort.falsch,.waehlbar.falsch{background:#fbeceb;border:2px solid var(--falsch);color:#8c271f}
+.antwort.fehlt,.waehlbar.fehlt{border:2px dashed var(--richtig)}
+.antwort[disabled],.waehlbar[disabled]{opacity:1;color:inherit}
+.zwei-spalten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei-spalten .spalte{display:grid;gap:8px;align-content:start}
+.waehlbar{text-align:left;width:100%;position:relative;padding-right:40px}
+.waehlbar .nr{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:26px;height:26px;border-radius:50%;
+              background:var(--akzent);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.waehlbar.aktiv{outline:3px solid var(--gold);outline-offset:1px}
+.reihe{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.reihe li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--rand);border-radius:12px;padding:6px 8px}
+.reihe li .pos{font-weight:700;color:var(--akzent);min-width:26px;text-align:center}
+.reihe li .inhalt{flex:1}
+.reihe li button{min-width:48px;padding:6px}
+.reihe li.richtig{border:2px solid var(--richtig);background:#eef8f2}
+.reihe li.falsch{border:2px solid var(--falsch);background:#fdf1f0}
+.lueckentext{line-height:2.4}
+select{font:inherit;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--rand);background:#fff;max-width:100%}
+select.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+select.falsch{border:2px solid var(--falsch);background:#fbeceb}
+input[type=text],textarea{font:inherit;min-height:var(--tap);padding:10px;border:1px solid var(--rand);border-radius:10px;width:100%;background:#fff}
+input.kurz{width:170px;max-width:100%}
+input.richtig{border:2px solid var(--richtig);background:#e6f4ec}
+input.falsch{border:2px solid var(--falsch);background:#fbeceb}
+textarea{min-height:110px;resize:vertical}
+.einheit{font-weight:600;margin-left:6px}
+.korrektur{font-size:.95rem;margin-top:6px;color:#145c38}
+.tab-wahl{width:100%;border-collapse:collapse;margin:8px 0}
+.tab-wahl td,.tab-wahl th{border-bottom:1px solid var(--rand);padding:8px 6px;vertical-align:middle;text-align:left}
+.tab-wahl .optionen{display:flex;flex-wrap:wrap;gap:6px}
+.tab-wahl .optionen button{min-height:44px;padding:6px 10px;font-size:.92rem}
+.satz{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf1ef}
+.satz .nr{font-weight:700;color:var(--akzent);min-width:24px}
+.satz .inhalt{flex:1}
+.satz button{min-width:110px}
+.satz.markiert{background:#fff8e6}
+.material{margin:8px 0 12px}
+.material table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}
+.material th,.material td{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:middle}
+.material th{background:#eef3f0}
+.material .info{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:8px 12px;border-radius:8px}
+.rueckmeldung{margin-top:12px;padding:12px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.halb{background:#fbf4e1;color:#6b5414}
+.rueckmeldung.nein{background:#fbeceb;color:#8c271f}
+.muster{background:#f3f6fb;border-left:4px solid #6a8fc5;padding:10px 12px;border-radius:8px;margin:8px 0}
+.kriterium{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.kriterium input{width:26px;height:26px;margin-top:2px;flex:none}
+.ico-svg{display:inline-block;vertical-align:middle;line-height:0}
+.ico-svg svg{width:2.4em;height:2.4em}
+.ico-svg.gross svg{width:4.2em;height:4.2em}
+table.auswertung{width:100%;border-collapse:collapse}
+table.auswertung td,table.auswertung th{border-bottom:1px solid var(--rand);padding:8px 6px;text-align:left;vertical-align:top}
+.lz-zeile{padding:10px 0;border-bottom:1px solid #edf1ef}
+.lz-zeile .status{font-weight:700}
+.lz-zeile .status.ok{color:var(--richtig)}
+.lz-zeile .status.ueben{color:#9a5b00}
+.uhr{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border-radius:8px;background:#eef3f0}
+.uhr.knapp{background:#fbeceb;color:#8c271f}
+.navchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.navchips button{min-height:40px;min-width:44px;padding:4px 8px;font-size:.9rem}
+.navchips button.beantwortet{background:var(--akzent-zart);border-color:var(--akzent)}
+.navchips button.aktuell{outline:3px solid var(--gold)}
+/* Spiele */
+.spielkopf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.anzeige{display:flex;gap:8px;flex-wrap:wrap}
+.anzeige span{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.memory{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.memory button{min-height:108px;font-size:.95rem;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:4px}
+.memory button.zu{background:linear-gradient(135deg,var(--akzent),var(--akzent-hell));color:#fff;font-size:1.8rem;border-color:var(--akzent)}
+.memory button.offen{background:#fffdf3;border:2px solid var(--gold)}
+.memory button.paar{background:#e6f4ec;border:2px solid var(--richtig);color:#145c38}
+.karte-mitte{font-size:1.25rem;font-weight:600;text-align:center;padding:22px 14px;min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.kat-knoepfe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kat-knoepfe button{min-height:64px;font-weight:600}
+.blitz-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blitz-knoepfe button{min-height:72px;font-size:1.15rem;font-weight:700}
+.btn-ja{background:#e6f4ec;border-color:var(--richtig);color:#145c38}
+.btn-nein{background:#fbeceb;border-color:var(--falsch);color:#8c271f}
+.blinken-ok{animation:ok .45s}
+.blinken-nein{animation:nein .45s}
+@keyframes ok{0%{background:#c9ecd7}100%{background:#fff}}
+@keyframes nein{0%{background:#f6cdc9}100%{background:#fff}}
+.leiter{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:3px}
+.leiter li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;font-size:.9rem;background:#f4f6f5}
+.leiter li.sicher{font-weight:700;border:1px solid var(--gold)}
+.leiter li.jetzt{background:var(--akzent);color:#fff;font-weight:700}
+.leiter li.erreicht{background:#e6f4ec}
+.show{display:grid;grid-template-columns:1fr 200px;gap:14px}
+.code-felder{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code-felder input{width:64px;text-align:center;font-size:1.5rem;font-weight:700}
+.schloss{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+.schloss .zu{font-size:1.6rem}
+.zeitstrahl{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.zeitstrahl li{background:#e6f4ec;border:1px solid var(--richtig);border-radius:10px;padding:8px 10px}
+.wackeln{animation:wackeln .35s}
+@keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+.fuss{margin-top:28px;color:var(--gedaempft);font-size:.85rem;text-align:center}
+@media (hover:hover){
+  button:not([disabled]):hover{border-color:var(--akzent-hell)}
+}
+@media (max-width:620px){
+  .zwei-spalten{grid-template-columns:1fr}
+  .show{grid-template-columns:1fr}
+  .satz{flex-wrap:wrap}
+  .satz button{min-width:0}
+}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  button,.nicht-drucken,.kopfleiste{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+/* ---- Ergänzungen LK 1 Block 8 (Markt und Handel) ---- */
+.gross-ico{font-size:2.2rem;line-height:1}
+.waage-bild{background:#fff;border:1px solid var(--rand);border-radius:var(--radius);padding:8px;margin-bottom:12px}
+.waage-bild svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.waage-bild .w-balken,.waage-bild .w-links,.waage-bild .w-rechts{transition:transform .7s ease}
+.waage-bild .w-balken{transform-origin:160px 42px}
+.preisschild{background:#fff;border:1px solid var(--rand);border-radius:var(--radius);padding:14px;margin-bottom:12px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.1rem}
+.preisschild span:first-child{font-size:2rem}
+.preisschild .pfeil{font-size:1.5rem}
+.btn-hoch{background:#fdf0e6;border:2px solid #c2611f;color:#7a3a0c}
+.btn-runter{background:#e8f1fb;border:2px solid #2b5fae;color:#183d73}
+.btn-hoch.richtig-rand,.btn-runter.richtig-rand{outline:4px solid var(--richtig);outline-offset:2px}
+.btn-hoch.falsch-rand,.btn-runter.falsch-rand{outline:4px dashed var(--falsch);outline-offset:2px}
+.btn-hoch[disabled],.btn-runter[disabled]{opacity:.85}
+.diagramm{max-width:420px;margin:0 auto 6px}
+.diagramm svg{display:block;width:100%;height:auto}
+.schritt-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.schritt-knoepfe .antwort{justify-content:center;text-align:center}
+.nein-text{color:#8c271f}
+.material .formel{font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (max-width:480px){.schritt-knoepfe{grid-template-columns:1fr}
+  .tab-wahl td{display:block;border-bottom:none;padding:4px 2px}.tab-wahl tr{display:block;border-bottom:1px solid var(--rand);padding:6px 0}}
+.pfad button > span{min-width:0}
+.pfad button strong{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.karte h1,.frage,.izk li span{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.material{overflow-x:auto}
+:root{--bg:#f4f4f9;--akzent:#47409a;--akzent-hell:#6a62c4;--akzent-zart:#ecebf8;--rand:#d9d8e6}
+</style>
+</head>
+<body class="sek">
+<div class="huelle"><main id="buehne"></main></div>
+<script>
+/* ========================================================================
+   1. INHALT - nur dieser Block wird angepasst. Die Logik darunter kennt
+   keine konkreten Fragen.
+   Aufgabentypen: mc (eine Antwort), multi (mehrere), wf (stimmt/stimmt nicht),
+   zuordnung (Paare), reihenfolge (Schritte in richtiger Reihenfolge),
+   luecke (Lückentext mit Wortbank), zahl, text (Fachbegriff tippen),
+   tabelle (pro Zeile eine Spalte wählen), offen (Selbstkontrolle).
+   "richtig" zählt immer ab 1 (1 = erste Antwort bzw. erste Spalte).
+   **fett** ist erlaubt, \n macht einen Zeilenumbruch.
+   Quellen: specs/Sek/B08 (LK 1, Lernziele-Blatt, Prüfungsplan), Material B01-B07 V3
+   (AB 1, SE 1, AB 3, SE 2, AB 4, SE 3, Fallkarten Saisonpreise, AB 5, SE 4, Fallkarte 7, AB 7, AB 8, SE 5,
+   AB 9, AB 10, SE 6, AB 11, AB 12, SE 7).
+   Zahlen Stand Dezember 2026 (wie LK 1): Benzin CHF 1.83 davon rund CHF 0.91 an den Staat,
+   MWST 8.1 %, CO2-Abgabe CHF 120 pro Tonne, Rückverteilung 2027 CHF 57 pro Person,
+   Bagatellgrenze CHF 5, Wertfreigrenze CHF 150, Emissionsfaktoren nach SE 7.
+   Distanzen Mumbai (Probeprüfung, Aufgabe 11): gerundete Richtwerte.
+   ======================================================================== */
+const DATEN = {
+  app: {
+    titel: "WAH · Lernkontrolle 1 · Block 8 · Sek",
+    kurztitel: "WAH · LK 1 · Sek",
+    untertitel: "Markt und Handel: Übe für die Lernkontrolle 1 in Block 8 (Blöcke 1-7), mit Rechnen und Transfer.",
+    anleitung: "1. Geh den Lernpfad Station für Station durch; nimm den Taschenrechner dazu. 2. Wiederhole mit den Spielen: Rechenstation, Kategorien-Rennen, Escape-Rätsel und Marktprognose. 3. Mach zum Schluss «Prüfung üben»: Die Auswertung zeigt dir pro Lernziel, was du schon kannst und was du noch übst.",
+    fuss: "Lernapp WAH · 3. Oberstufe Sek · KI-Jahresplanung V3 · ohne Login, deine Daten bleiben auf diesem Gerät.",
+    schluessel: "wah2jp-v3-j2-lk1-b08-sek"
+  },
+
+  lernziele: [
+    { id: "LZ1", art: "gL", text: "Ich kann den einfachen Wirtschaftskreislauf zwischen Haushalten und Unternehmen beschreiben." },
+    { id: "LZ2", art: "gL", text: "Ich kann an einem Beispiel erklären, wie Angebot und Nachfrage den Preis bestimmen, und voraussagen, was mit dem Preis geschieht, wenn ein Produkt knapp wird." },
+    { id: "LZ3", art: "gL", text: "Ich kann vier Einflüsse auf den Preis eines Produkts nennen und je mit einem Beispiel erklären." },
+    { id: "LZ4", art: "gL", text: "Ich kann an Beispielen erklären, wie der Staat mit Steuern, Gebühren, Subventionen, Lenkungsabgaben und Zöllen Preise beeinflusst, und an einem Eingriff zeigen, wer gewinnt und wer bezahlt." },
+    { id: "LZ5", art: "gL", text: "Ich kann vier Aufgaben des Handels nennen und an Beispielen erklären sowie Import und Export aus Sicht der Schweiz unterscheiden." },
+    { id: "LZ6", art: "gL", text: "Ich kann am Beispiel der Banane erklären, was globale Arbeitsteilung bedeutet, und Gründe nennen, warum ein Produkt im Ausland hergestellt wird." },
+    { id: "LZ7", art: "gL", text: "Ich kann vier Transportarten nach Dauer, Kosten, Menge und Umweltwirkung vergleichen, für ein Produkt eine Transportart begründet wählen und erklären, was beim Import an der Grenze anfällt." },
+    { id: "LZ8", art: "aL", text: "Ich kann Vor- und Nachteile der globalen Arbeitsteilung aus verschiedenen Sichten abwägen und eine begründete Position beziehen." },
+    { id: "LZ9", art: "aL", text: "Ich kann voraussagen, wie ein Ereignis Angebot oder Nachfrage verschiebt und was mit Preis und Menge geschieht." }
+  ],
+
+  stationen: [
+    { lz: "LZ1", titel: "Wirtschaftskreislauf", icon: "🔄",
+      wo: "AB 1 und SE 1 (Ordner B01\\V3), AS S. 80-85",
+      merke: [
+        "**Güterstrom**: Arbeit (Haushalte → Unternehmen), Güter und Dienstleistungen (Unternehmen → Haushalte)",
+        "**Geldstrom**: Lohn (Unternehmen → Haushalte), Konsumausgaben (Haushalte → Unternehmen)",
+        "Zu jedem Geldstrom gehört ein Güterstrom in der **Gegenrichtung**. Ändert sich ein Teil, spüren es alle.",
+        "Erweiterter Kreislauf (SE 1): **Staat** (Steuern, Renten, Subventionen), **Banken** (Erspartes, Kredite, Zinsen), **Ausland** (Exporte, Importe)",
+        "Der Kreislauf ist ein **Modell**: Er vereinfacht, zeigt aber die wichtigsten Zusammenhänge."
+      ],
+      uebungen: [
+        { typ: "tabelle", frage: "Güterstrom oder Geldstrom? Wähle pro Zeile.", spalten: ["Güterstrom", "Geldstrom"], zeilen: [
+          { text: "Ein Lernender arbeitet in der Schreinerei.", richtig: 1 }, { text: "Die Firma überweist den Lohn.", richtig: 2 },
+          { text: "Die Garage wechselt die Winterreifen.", richtig: 1 }, { text: "Eine Jugendliche bezahlt ihr Handyabo.", richtig: 2 },
+          { text: "Ein Sportgeschäft liefert ein Snowboard.", richtig: 1 }, { text: "Eine Familie bezahlt die Ferienwohnung.", richtig: 2 }],
+          erklaerung: "Güterstrom: Arbeit, Güter, Dienstleistungen. Geldstrom: Lohn und Konsumausgaben, immer in der Gegenrichtung." },
+        { typ: "luecke", frage: "Ergänze mit den Fachbegriffen.", text: "Wer Arbeit leistet, erhält {{0}}. Die {{1}} fliessen von den Haushalten zu den Unternehmen. Arbeit und Güter gehören zum {{2}}, Lohn und Konsumausgaben zum {{3}}.", loesungen: ["Lohn", "Konsumausgaben", "Güterstrom", "Geldstrom"], wortbank: ["Lohn", "Konsumausgaben", "Güterstrom", "Geldstrom", "Zins", "Kapital"], erklaerung: "Zwei Ströme in entgegengesetzter Richtung (AB 1)." },
+        { typ: "zuordnung", frage: "Erweiterter Kreislauf (SE 1): Von wem zu wem fliesst der Strom?", paare: [["Steuern auf dem Lohn", "Haushalte → Staat (Geld)"], ["AHV-Rente", "Staat → Haushalte (Geld)"], ["Erspartes auf dem Sparkonto", "Haushalte → Banken (Geld)"], ["Kredit für eine neue Abfüllanlage", "Banken → Unternehmen (Geld)"], ["Schokolade, die nach Kanada verkauft wird", "Unternehmen → Ausland (Güter, Export)"]], erklaerung: "Staat, Banken und Ausland erweitern den einfachen Kreislauf (SE 1, Aufgabe 2)." },
+        { typ: "mc", frage: "Die Haushalte sparen plötzlich viel mehr und kaufen weniger. Was ist im einfachen Kreislauf eine mögliche Folge?", antworten: ["Die Unternehmen verkaufen weniger, brauchen weniger Arbeit und zahlen weniger Lohn.", "Die Unternehmen verkaufen mehr und stellen Leute ein.", "Nichts, denn der Lohn ist fix.", "Die Preise steigen sicher stark."], richtig: 1, erklaerung: "Weniger Konsumausgaben bedeuten weniger Umsatz; das wirkt über Arbeit und Lohn zurück auf die Haushalte." },
+        { typ: "mc", frage: "Welche Aussage über das Modell des einfachen Kreislaufs stimmt?", antworten: ["Es vereinfacht: Staat, Banken und Ausland fehlen, trotzdem zeigt es die wichtigsten Zusammenhänge.", "Es zeigt alle Geldströme einer Volkswirtschaft genau.", "Es zeigt nur Geldströme, keine Güterströme.", "Es gilt nur für die Schweiz."], richtig: 1, erklaerung: "Ein Modell vereinfacht bewusst; der erweiterte Kreislauf ergänzt Staat, Banken und Ausland." }
+      ] },
+
+    { lz: "LZ2", titel: "Marktgleichgewicht", icon: "⚖️",
+      wo: "AB 3 mit Fall Kakao (Ordner B02\\V3), AS S. 86-91",
+      merke: [
+        "**Gesetz der Nachfrage**: je tiefer der Preis, desto grösser die nachgefragte Menge · **Gesetz des Angebots**: je höher der Preis, desto grösser die angebotene Menge",
+        "**Marktgleichgewicht**: Schnittpunkt von Angebot und Nachfrage → **Gleichgewichtspreis** und **Gleichgewichtsmenge**",
+        "Preis zu hoch → **Angebotsüberschuss** = angebotene Menge - nachgefragte Menge → der Preis sinkt",
+        "Preis zu tief → **Nachfrageüberhang** (Mangel) = nachgefragte Menge - angebotene Menge → der Preis steigt",
+        "**Zahlungsbereitschaft**: der höchste Preis, den jemand für ein Gut bezahlen will",
+        "🍫 Kakao: Oktober 2023 rund 3'705 Dollar, Dezember 2024 rund 12'931 Dollar pro Tonne (rund 3.5-mal so viel), Februar 2026 rund 3'400 Dollar"
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "Bubble Tea am Schulfest (Modellzahlen): Bestimme den Gleichgewichtspreis.",
+          material: [{ typ: "tabelle", kopf: ["Preis", "Nachfrage (Becher)", "Angebot (Becher)"], zeilen: [["CHF 3.00", "160", "40"], ["CHF 4.00", "130", "70"], ["CHF 5.00", "100", "100"], ["CHF 6.00", "70", "130"], ["CHF 7.00", "40", "160"]] }],
+          loesung: 5, toleranz: 0.001, vor: "CHF", rechenweg: "Bei CHF 5.00 ist die Nachfrage (100) gleich gross wie das Angebot (100).", erklaerung: "Gleichgewichtsmenge: 100 Becher." },
+        { typ: "zahl", frage: "Gleicher Stand: Er verlangt CHF 7.00. Wie gross ist der Angebotsüberschuss?",
+          material: [{ typ: "tabelle", kopf: ["Preis", "Nachfrage (Becher)", "Angebot (Becher)"], zeilen: [["CHF 5.00", "100", "100"], ["CHF 7.00", "40", "160"]] }],
+          loesung: 120, toleranz: 0, einheit: "Becher", rechenweg: "160 - 40 = 120 Becher", erklaerung: "Es bleibt Ware übrig: Der Stand muss den Preis senken, bis Angebot und Nachfrage gleich sind." },
+        { typ: "mc", frage: "Gleicher Stand: Er verlangt nur CHF 3.00 (Nachfrage 160, Angebot 40). Was entsteht, und wie passt sich der Preis an?", antworten: ["Nachfrageüberhang von 120 Bechern; der Preis steigt.", "Angebotsüberschuss von 120 Bechern; der Preis sinkt.", "Nachfrageüberhang von 200 Bechern; der Preis sinkt.", "Gleichgewicht; der Preis bleibt."], richtig: 1, erklaerung: "160 - 40 = 120 Becher fehlen (Mangel). Wer einen will, bietet mehr: Der Preis steigt Richtung CHF 5.00." },
+        { typ: "luecke", frage: "Ergänze die Fachbegriffe.", text: "Liegt der Preis über dem Gleichgewichtspreis, entsteht ein {{0}}. Liegt er darunter, entsteht ein {{1}}. Der höchste Preis, den jemand für ein Gut bezahlen will, heisst {{2}}.", loesungen: ["Angebotsüberschuss", "Nachfrageüberhang", "Zahlungsbereitschaft"], wortbank: ["Angebotsüberschuss", "Nachfrageüberhang", "Zahlungsbereitschaft", "Gleichgewichtsmenge", "Marktform"], erklaerung: "AB 3, Teil A." },
+        { typ: "zahl", frage: "Fall Kakao: Im Oktober 2023 kostete eine Tonne Kakao rund 3'705 Dollar, im Dezember 2024 rund 12'931 Dollar. Wie viele Male so teuer war Kakao im Dezember 2024? (eine Stelle nach dem Komma)", loesung: 3.5, toleranz: 0.05, einheit: "-mal", rechenweg: "12'931 : 3'705 = 3.5", erklaerung: "Kakao war rund 3.5-mal so teuer (SE 2, Aufgabe 5)." },
+        { typ: "mc", frage: "Fall Kakao 2024 (schlechte Ernten, die Firmen wollten gleich viel kaufen): Welche Erklärung verwendet den Fachbegriff richtig?", antworten: ["Beim alten Preis wollten die Firmen mehr Kakao kaufen, als angeboten wurde (Nachfrageüberhang). Der Preis stieg.", "Es wurde mehr Kakao angeboten, als gekauft wurde (Angebotsüberschuss). Der Preis stieg.", "Die Nachfrage sank stark. Der Preis stieg.", "Der Kakao war im Gleichgewicht. Der Preis stieg trotzdem."], richtig: 1, erklaerung: "Weniger Angebot bei gleicher Nachfrage: Nachfrageüberhang, der Preis steigt bis zu einem neuen Gleichgewicht." }
+      ] },
+
+    { lz: "LZ3", titel: "Einflüsse und Preisarten", icon: "🏷️",
+      wo: "AB 4, SE 3 und Fallkarten Saisonpreise (Ordner B03\\V3), AS S. 92-95",
+      merke: [
+        "**Kosten** (Angebot): Rohstoffe, Energie, Löhne teurer → Preis steigt · **Konkurrenz** (Angebot): viele Anbieter → Preis sinkt",
+        "**Saison und Wetter** (Angebot und Nachfrage) · **Erwartungen** (Nachfrage): «wird bald teurer», viele kaufen jetzt · **Nachfrage (Trend)**: Werbung, Trend, mehr Einkommen",
+        "**Dynamischer Preis**: Ein Algorithmus passt den Preis an Nachfrage, Restbestand und **Zeitpunkt** an (Flug, Hotel, Liefer-App).",
+        "**Personalisierter Preis**: Der Preis richtet sich nach der **Person** (Gerät, Wohnort, Suchverlauf).",
+        "Prozent: (neu - alt) : alt × 100 · Beispiel Flug CHF 89 → CHF 289: (289 - 89) : 89 × 100 = rund 225 %",
+        "🍅 Cherrytomaten Juni 2023: rund 42 % teurer als im April, weil der Zoll auf Importware von CHF 0.05 auf rund CHF 7.31 pro kg stieg (146-fach)."
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Welcher Einfluss erklärt den Preis?", paare: [["Wegen Trockenheit in Brasilien wird Kaffee teurer.", "Kosten (Rohstoff knapp)"], ["Ein Discounter eröffnet neben dem Dorfladen. Der Dorfladen senkt Preise.", "Konkurrenz"], ["Viele füllen den Öltank schon im Sommer, weil sie im Winter höhere Preise erwarten.", "Erwartungen"], ["Nach einem Video eines Stars ist eine Trinkflasche ausverkauft.", "Nachfrage (Trend)"], ["Zwetschgen kosten im September wenig.", "Saison"]], erklaerung: "AB 4, Aufgabe 3." },
+        { typ: "zahl", frage: "Liefer-App: Am Nachmittag kostet die Lieferung CHF 3.90, am Abend bei Regen CHF 7.90. Um wie viel Prozent ist sie am Abend teurer? (ganze Zahl)", loesung: 103, toleranz: 0.6, einheit: "%", rechenweg: "(7.90 - 3.90) : 3.90 × 100 = rund 103 %", erklaerung: "Hohe Nachfrage, wenige Kuriere: dynamischer Preis." },
+        { typ: "mc", frage: "Ein Onlineshop zeigt Personen aus einer reichen Gemeinde für dasselbe Velo einen höheren Preis. Wie heisst diese Preisart?", antworten: ["personalisierter Preis", "dynamischer Preis", "Saisonpreis", "Lockangebot"], richtig: 1, erklaerung: "Der Preis richtet sich nach der Person, nicht nach dem Zeitpunkt." },
+        { typ: "mc", frage: "Ein Kinoticket kostet am Samstagabend mehr als am Montagnachmittag. Wie heisst diese Preisart?", antworten: ["dynamischer Preis (Zeitpunkt, Nachfrage)", "personalisierter Preis", "Subvention", "Gebühr"], richtig: 1, erklaerung: "Der Preis folgt dem Zeitpunkt und der Nachfrage." },
+        { typ: "zahl", frage: "Cherrytomaten 2023: Der Zoll betrug rund CHF 7.31 statt CHF 0.05 pro kg. Wie viele Male so hoch war er?", loesung: 146.2, toleranz: 0.5, einheit: "-mal", rechenweg: "7.31 : 0.05 = 146.2, also rund das 146-Fache", erklaerung: "Fallkarten Saisonpreise, Fall 2." },
+        { typ: "mc", frage: "Warum waren Cherrytomaten im Juni 2023 teurer, obwohl Saison war? Wähle die beste Erklärung mit Angebot.", antworten: ["Der Zoll verteuert die Importware; es kommen weniger günstige Importtomaten auf den Markt, das Angebot sinkt, der Preis steigt.", "Die Nachfrage nach Tomaten sank im Juni stark.", "Im Juni gab es in der Schweiz zu viele Tomaten.", "Die Mehrwertsteuer auf Tomaten wurde erhöht."], richtig: 1, erklaerung: "Der Bund schützt die Schweizer Ernte in der bewirtschafteten Periode (21. Mai bis 20. Oktober)." }
+      ] },
+
+    { lz: "LZ4", titel: "Der Staat greift ein", icon: "🏛️",
+      wo: "AB 5, SE 4 und Fallkarte 7 Grenzschutz (Ordner B04\\V3), AS S. 96-101",
+      merke: [
+        "**Externe Kosten**: Kosten, die nicht der Verursacher, sondern die Allgemeinheit trägt (Lärm, Abgase, Gesundheitskosten) → es wird zu viel gekauft · **Externer Nutzen** (gepflegte Landschaft) → es wird zu wenig angeboten",
+        "**Steuer** (ohne direkte Gegenleistung) ⬆ · **Gebühr** (für eine Leistung) ⬆ · **Subvention** (Erwünschtes günstiger) ⬇ · **Lenkungsabgabe** (Unerwünschtes teurer, Ertrag zurück) ⬆ · **Zoll** (Importe teurer, Schutz) ⬆",
+        "⛽ Benzin: CHF 1.83 pro Liter, davon rund CHF 0.91 an den Staat = rund 50 %",
+        "🔥 CO2-Abgabe: CHF 120 pro Tonne CO2; rund 55 % gehen zurück, 2027 CHF 57 pro Person über die Krankenkasse → wer wenig heizt, gewinnt",
+        "🥤 Zuckersteuer: in der Schweiz keine (Stand Dezember 2026); in VOLTAGE CHF 0.30 pro Dose; am Schluss bezahlt meist die Kundschaft über den Preis",
+        "🍅 Zoll auf Cherrytomaten: **gewinnen** Schweizer Gemüsebetriebe und der Bund · **bezahlen** die Kundschaft, Importfirmen und Betriebe im Ausland"
+      ],
+      uebungen: [
+        { typ: "tabelle", frage: "Welches Werkzeug des Staates ist das? Wähle pro Zeile.", spalten: ["Steuer", "Gebühr", "Subvention", "Lenkungsabgabe", "Zoll"], zeilen: [
+          { text: "Mineralölsteuer auf Benzin", richtig: 1 }, { text: "Kehrichtsack der Gemeinde", richtig: 2 }, { text: "Direktzahlungen an einen Bergbauernhof", richtig: 3 },
+          { text: "CO2-Abgabe auf Heizöl mit Rückverteilung", richtig: 4 }, { text: "Abgabe auf importierte Cherrytomaten im Sommer", richtig: 5 }, { text: "Die Gemeinde bezahlt den Kunstrasenplatz, der Club nur eine kleine Miete.", richtig: 3 }],
+          erklaerung: "AB 5, Fallkarten A bis F und Fallkarte 7." },
+        { typ: "zahl", frage: "Eine Familie mit 4 Personen heizt mit Öl und bezahlt CHF 600 CO2-Abgabe im Jahr. 2027 erhält sie CHF 57 pro Person zurück. Wie gross ist ihr Saldo? (Minuszeichen, wenn sie draufzahlt)", loesung: -372, toleranz: 0, vor: "CHF", rechenweg: "4 × 57 - 600 = 228 - 600 = CHF -372", erklaerung: "Wer viel heizt, zahlt drauf; wer wenig heizt, erhält mehr zurück, als er bezahlt: Das lenkt (SE 4)." },
+        { typ: "mc", frage: "Welches Beispiel zeigt externe Kosten?", antworten: ["Die Abgase eines Lastwagens schaden der Gesundheit von Anwohnenden, die dafür nichts erhalten.", "Ein Velo kostet im Laden CHF 900.", "Die Bäckerei bezahlt Lohn an ihre Angestellten.", "Eine Familie bezahlt die Miete."], richtig: 1, erklaerung: "Externe Kosten trägt nicht der Verursacher, sondern die Allgemeinheit." },
+        { typ: "zahl", frage: "Ein Energy Drink kostet CHF 1.95 (Beispielpreis). Der Laden gibt eine Zuckersteuer von CHF 0.30 voll weiter. Um wie viel Prozent wird er teurer? (ganze Zahl)", loesung: 15, toleranz: 0.5, einheit: "%", rechenweg: "0.30 : 1.95 × 100 = rund 15 %", erklaerung: "Am Schluss bezahlt die Kundschaft (AB 5, Aufgabe 5)." },
+        { typ: "multi", frage: "Zoll auf Cherrytomaten: Wer bezahlt? Wähle zwei.", antworten: ["die Kundschaft im Laden", "Importfirmen und Betriebe im Ausland", "Schweizer Gemüsebetriebe", "der Bund"], richtig: [1, 2], erklaerung: "Gewinnen: Schweizer Gemüsebetriebe (gute Preise) und der Bund (Zolleinnahmen)." },
+        { typ: "mc", frage: "Worin unterscheidet sich eine Lenkungsabgabe von einer Steuer?", antworten: ["Sie soll vor allem das Verhalten ändern; der Ertrag geht ganz oder teilweise an die Bevölkerung zurück.", "Sie ist immer tiefer als eine Steuer.", "Man bezahlt sie für eine bestimmte Leistung.", "Sie macht ein Produkt günstiger."], richtig: 1, erklaerung: "Steuer: finanziert Staatsaufgaben ohne direkte Gegenleistung. Lenkungsabgabe: lenkt, Ertrag zurück (SE 4 Z)." }
+      ] },
+
+    { lz: "LZ5", titel: "Handel, Handelsspanne, Import und Export", icon: "🚚",
+      wo: "AB 7, AB 8 und SE 5 (Ordner B05\\V3), AS S. 104-109",
+      merke: [
+        "Fünf Handelsfunktionen (AS S. 106): **Verteilung und Austausch** · **Transport** · **Lagerung** · **Sortimentsgestaltung** · **Information und Beratung**",
+        "**Handelsspanne** = Verkaufspreis - Einstandspreis · in % des Verkaufspreises: Spanne : Verkaufspreis × 100",
+        "Die Handelsspanne ist **nicht der Gewinn**: Daraus bezahlt der Handel Löhne, Miete, Transport, Lager, Energie. Coop 2025: Reingewinn rund 1.7 % des Umsatzes.",
+        "Plattformen übernehmen Information, Sortiment und Zahlung; Transport machen Paketdienste.",
+        "**Import**: Ware oder Dienstleistung kommt aus dem Ausland, Geld fliesst ins Ausland · **Export**: Die Schweiz verkauft ins Ausland, Geld fliesst in die Schweiz · **Binnenhandel**: innerhalb der Schweiz",
+        "🍫 Schweizer Schokolade 2025: 136'829 t exportiert, 55'719 t im Inland verkauft (rund 71 % Export)"
+      ],
+      uebungen: [
+        { typ: "zuordnung", frage: "Welche Handelsfunktion zeigt die Situation?", paare: [["Der Velohändler kauft schon im Winter Velos ein. Im Frühling stehen sie bereit.", "Lagerung"], ["Das Sportgeschäft lässt Ski aus dem Zentrallager in die Bergfiliale fahren.", "Transport"], ["Der Grosshändler kauft die ganze Apfelernte von zwanzig Höfen und verteilt sie.", "Verteilung und Austausch"], ["Am Regal steht der Preis pro Kilogramm. So kannst du vergleichen.", "Information und Beratung"], ["Das Sportgeschäft führt Laufschuhe von sechs Marken in vielen Grössen.", "Sortimentsgestaltung"]], erklaerung: "AB 7, Zuordnungsspiel." },
+        { typ: "zahl", frage: "Kopfhörer: Einstandspreis CHF 45.00, Verkaufspreis CHF 60.00. Wie gross ist die Handelsspanne in Prozent des Verkaufspreises?", loesung: 25, toleranz: 0.05, einheit: "%", rechenweg: "60.00 - 45.00 = CHF 15.00; 15.00 : 60.00 × 100 = 25 %", erklaerung: "SE 5, Aufgabe 1." },
+        { typ: "mc", frage: "Warum ist die Handelsspanne nicht dasselbe wie der Gewinn?", antworten: ["Aus ihr bezahlt der Händler Löhne, Miete, Transport, Lager und Energie; erst der Rest ist Gewinn.", "Weil der Staat die ganze Spanne als Steuer nimmt.", "Weil die Spanne nur bei Onlineshops gilt.", "Es ist dasselbe."], richtig: 1, erklaerung: "Coop 2025: Reingewinn nur rund 1.7 % des Umsatzes." },
+        { typ: "tabelle", frage: "Import, Export oder Binnenhandel? Immer aus Sicht der Schweiz.", spalten: ["Import", "Export", "Binnenhandel"], zeilen: [
+          { text: "Eine Reisegruppe aus den USA kauft Skipässe in Davos.", richtig: 2 }, { text: "Du bezahlst ein Game einer Firma aus Japan.", richtig: 1 },
+          { text: "Rüebli aus dem Seeland gehen an einen Laden in Bern.", richtig: 3 }, { text: "Eine Maschinenfabrik liefert eine Maschine nach Italien.", richtig: 2 },
+          { text: "Die Tankstelle verkauft Benzin aus ausländischem Erdöl.", richtig: 1 }],
+          erklaerung: "Auch Dienstleistungen werden importiert und exportiert. Entscheidend: Woher kommt die Leistung, wohin fliesst das Geld?" },
+        { typ: "zahl", frage: "Schokolade 2025: 136'829 t exportiert, 55'719 t in der Schweiz verkauft. Wie gross ist der Exportanteil? (eine Stelle nach dem Komma)", loesung: 71.1, toleranz: 0.1, einheit: "%", rechenweg: "136'829 : (136'829 + 55'719) × 100 = 136'829 : 192'548 × 100 = 71.1 %", erklaerung: "Rund 71 % der Schweizer Schokolade gehen ins Ausland (Chocosuisse)." }
+      ] },
+
+    { lz: "LZ6", titel: "Globale Arbeitsteilung: Banane", icon: "🍌",
+      wo: "AB 9 und SE 6 (Ordner B06\\V3), AS S. 110-115",
+      merke: [
+        "**Globale Arbeitsteilung**: Die Schritte eines Produkts finden in verschiedenen Ländern statt.",
+        "Weg der Banane: **Anbau** in Ecuador (grün geerntet) → **Handel und Transport** im Kühlschiff bei rund 13 °C → **Reifung** mit Ethylen und **Verteilung** im Zielland → **Verkauf**",
+        "Gründe: **Klima und Boden** · **tiefe Kosten** (Löhne, Land) · **Wissen und Fachkräfte** · **günstiger Transport**",
+        "Preisaufteilung (Ecuador → Deutschland, BASIC): Supermarkt 36.4 %, Arbeiterinnen und Arbeiter 8.2 %, Plantagen 8.2 %, Exporteure 5.2 %",
+        "Fairtrade: **Mindestpreis** und **Prämie** für Gemeinschaftsprojekte",
+        "**Rohstoffabhängigkeit**: Verdient ein Land viel mit wenigen Rohstoffen, fehlen bei tiefen Preisen Löhne und Steuereinnahmen."
+      ],
+      uebungen: [
+        { typ: "reihenfolge", frage: "Bringe die Schritte im Weg der Banane in die richtige Reihenfolge.", schritte: ["Stauden pflegen, Bananen grün ernten (Ecuador)", "waschen, in Büschel teilen, in Kisten verpacken", "im Kühlschiff bei rund 13 °C über den Atlantik", "im Hafen Rotterdam umladen, weiter in die Schweiz", "in der Reiferei mit Ethylen gelb werden lassen", "an die Läden verteilen und verkaufen"], erklaerung: "AB 9, Expertenkarten A bis D." },
+        { typ: "zuordnung", frage: "Warum im Ausland? Wähle den Grund mit Fachbegriff.", paare: [["Kakao wächst in Ghana.", "Klima und Boden"], ["Jeans werden in Bangladesch genäht.", "tiefe Kosten (Löhne)"], ["Computerchips kommen oft aus Taiwan.", "Wissen und Fachkräfte"], ["Containerschiffe machen den Weg pro Stück billig.", "günstiger Transport"]], erklaerung: "AB 9, Aufgabe 4." },
+        { typ: "zahl", frage: "Vom Bananenpreis erhalten die Plantagen 8.2 %, die Arbeiterinnen und Arbeiter 8.2 % und die Exporteure 5.2 %. Wie viel Prozent bleiben im Anbauland?", loesung: 21.6, toleranz: 0.05, einheit: "%", rechenweg: "8.2 + 8.2 + 5.2 = 21.6 %, gut ein Fünftel", erklaerung: "Der grösste Teil bleibt im Zielland (Supermarkt 36.4 %)." },
+        { typ: "zahl", frage: "Bananen kosten CHF 3.00 pro kg. Die Arbeiterinnen und Arbeiter erhalten 8.2 %. Wie viele Franken sind das? (auf 5 Rappen genau)", loesung: 0.25, toleranz: 0.006, vor: "CHF", rechenweg: "3.00 × 8.2 : 100 = CHF 0.246, rund CHF 0.25", erklaerung: "AB 9 (Sek), Expertenkarte D." },
+        { typ: "mc", frage: "Was ändert sich für die Produzenten, wenn du eine Fairtrade-Banane kaufst?", antworten: ["Sie erhalten mindestens einen Mindestpreis und eine Prämie für Gemeinschaftsprojekte.", "Sie erhalten den ganzen Ladenpreis.", "Die Bananen werden in der Schweiz angebaut.", "Nichts."], richtig: 1, erklaerung: "Fairtrade: Mindestpreis plus Prämie, z.B. für Schulen (SE 6)." },
+        { typ: "mc", frage: "Ein Land verdient den grössten Teil seiner Exporteinnahmen mit Bananen. Der Weltmarktpreis fällt stark. Was ist die Folge?", antworten: ["Es fehlen Löhne und Steuereinnahmen: Das Land ist abhängig.", "Das Land verdient mehr, weil es mehr verkauft.", "Nichts, weil die Banane ein Grundnahrungsmittel ist.", "Die Löhne steigen."], richtig: 1, erklaerung: "Rohstoffabhängigkeit (SE 6, Teil A)." }
+      ] },
+
+    { lz: "LZ7", titel: "Transport, Tonnenkilometer, Grenze", icon: "🚢",
+      wo: "AB 11, AB 12 und SE 7 (Ordner B07\\V3), AS S. 116-121",
+      merke: [
+        "🚢 Schiff: langsam, riesige Mengen, günstig · 🚆 Zug: wenig CO2, braucht Schienen · 🚚 Lastwagen: flexibel, viel CO2 · ✈️ Flugzeug: schnell, teuer, am meisten CO2",
+        "**Emissionen** = Masse in t × Distanz in km × Faktor in g pro tkm (durch 1000 = kg)",
+        "Faktoren (g CO2e pro tkm): Güterbahn 14 · Containerschiff 17 · Rheinschiff 32 · Lastwagen 118 · Flugzeug 946",
+        "**Externe Kosten** des Transports (Klima, Lärm, Luft) stecken nicht im Transportpreis.",
+        "🧾 MWST 8.1 % (Lebensmittel, Medikamente 2.6 %) · online: bis CHF 5.00 MWST nicht erhoben · selbst eingekauft: frei bis CHF 150 pro Person und Tag, darüber auf dem ganzen Betrag (anmelden, z.B. QuickZoll)",
+        "Industriegüter (Kleider, Schuhe, Elektronik) sind seit 2024 zollfrei; auf viele Lebensmittel gibt es Zoll."
+      ],
+      uebungen: [
+        { typ: "zahl", frage: "1 t Ware fährt 500 km mit dem Lastwagen (118 g CO2e pro tkm). Wie viele kg CO2e sind das?", loesung: 59, toleranz: 0.01, einheit: "kg", rechenweg: "1 × 500 × 118 g = 59'000 g = 59 kg", erklaerung: "SE 7, Musterbeispiel." },
+        { typ: "zahl", frage: "0.5 t Ersatzteile fliegen 9'000 km (946 g CO2e pro tkm). Wie viele kg CO2e?", loesung: 4257, toleranz: 0.5, einheit: "kg", rechenweg: "0.5 × 9'000 × 946 g = 4'257'000 g = 4'257 kg", erklaerung: "Fliegen verursacht pro tkm rund 56-mal so viel wie das Schiff." },
+        { typ: "mc", frage: "Variante A (Schiff und Rheinschiff) verursacht rund 360 kg, Variante B (Flugzeug und Lastwagen) rund 8'525 kg CO2e. Wie viel Mal mehr verursacht B?", antworten: ["rund 24-mal", "rund 2.4-mal", "rund 240-mal", "rund 8-mal"], richtig: 1, erklaerung: "8'525 : 360 = rund 24 (SE 7, Aufgabe 2)." },
+        { typ: "zahl", frage: "Du kaufst allein in Konstanz Kleider für CHF 230.00 und nimmst sie selbst mit. Wie viel MWST musst du bezahlen?", loesung: 18.63, toleranz: 0.011, vor: "CHF", rechenweg: "über CHF 150, also MWST auf dem ganzen Betrag: 230.00 × 0.081 = CHF 18.63", erklaerung: "Anmelden, z.B. mit der App QuickZoll." },
+        { typ: "mc", frage: "Du bestellst online Kopfhörer für CHF 55.00 inklusive Versand. Wird MWST erhoben?", antworten: ["Nein: 55.00 × 0.081 = CHF 4.46, das ist nicht mehr als CHF 5.00.", "Ja: CHF 4.46 muss man immer bezahlen.", "Ja: 55.00 × 0.081 = CHF 44.55.", "Nein: Online-Bestellungen sind bis CHF 150 frei."], richtig: 1, erklaerung: "Die CHF 150 gelten nur für selbst mitgenommene Einkäufe." },
+        { typ: "mc", frage: "Was gilt seit 2024 für Kleider, Schuhe und Elektronik aus dem Ausland?", antworten: ["Sie sind zollfrei (Industriegüter); die MWST bleibt.", "Sie sind steuerfrei.", "Es gilt ein hoher Zoll wie bei Cherrytomaten.", "Man darf sie nicht mehr einführen."], richtig: 1, erklaerung: "AB 12, Teil A." }
+      ] },
+
+    { lz: "LZ8", titel: "Vor- und Nachteile abwägen", icon: "🤔",
+      wo: "AB 10 Waage (Ordner B06\\V3) und SE 6, AS S. 110-115",
+      merke: [
+        "Sichten: **Konsumentin** · **Arbeiterin** · **Anbauland** · **Umwelt** · **Unternehmen** · mindestens **drei verschiedene** Sichten verwenden",
+        "Argument = Aussage + Sicht + Begründung",
+        "Gewichten: Welches Argument wiegt am meisten, und warum? (z.B. Grundbedürfnis, Anzahl Betroffene, Dauer der Folgen)",
+        "Fazit: «Für mich überwiegen …, weil …» und das stärkste Gegenargument ernst nehmen"
+      ],
+      uebungen: [
+        { typ: "tabelle", frage: "Kaffee aus Kolumbien: Aus welcher Sicht gilt das Argument?", spalten: ["Konsumentin", "Arbeiterin", "Anbauland", "Umwelt", "Unternehmen"], zeilen: [
+          { text: "Kaffee gibt es das ganze Jahr zu einem tiefen Preis.", richtig: 1 }, { text: "Der Lohn auf der Plantage reicht kaum zum Leben.", richtig: 2 },
+          { text: "Das Land verdient mit dem Kaffee-Export Geld, hängt aber vom Weltmarktpreis ab.", richtig: 3 }, { text: "Für neue Plantagen wird Wald gerodet.", richtig: 4 },
+          { text: "Röstereien und Cafés in der Schweiz schaffen Arbeitsplätze.", richtig: 5 }],
+          erklaerung: "AB 10, Argumentkarten: Zu jedem Argument gehört eine Sicht." },
+        { typ: "mc", frage: "Eine Argumentkarte passt auf beide Seiten der Waage. Welche?", antworten: ["Bananen sind günstig, weil Löhne und Land im Anbauland billig sind.", "Schiffe stossen auf dem langen Weg CO2 aus.", "Viele Familien in Ecuador haben Arbeit.", "Riesige Plantagen verdrängen Wald und Tiere."], richtig: 1, erklaerung: "Für die Konsumentin ein Vorteil (tiefer Preis), für die Arbeiterinnen ein Nachteil (tiefe Löhne)." },
+        { typ: "mc", frage: "Welches Fazit gewichtet und begründet am besten?", antworten: ["Für mich überwiegen die Nachteile, weil die tiefen Löhne das tägliche Leben vieler Familien betreffen; der tiefe Preis ist für uns vor allem bequem.", "Es gibt Vor- und Nachteile.", "Die Nachteile überwiegen.", "Bananen sind gesund, darum ist alles gut."], richtig: 1, erklaerung: "Ein Fazit sagt, was überwiegt, und begründet die Gewichtung mit den Argumenten." },
+        { typ: "offen", frage: "Kaffee aus Kolumbien: Nenne zwei Vorteile und zwei Nachteile aus mindestens drei Sichten. Ziehe ein Fazit.", satzanfang: "Vorteile: … Nachteile: … Für mich überwiegen …, weil …",
+          muster: "**Vorteile**: Kaffee das ganze Jahr günstig (Konsumentin); Kolumbien verdient mit dem Export, viele Familien haben Arbeit (Anbauland). **Nachteile**: tiefe Löhne auf den Plantagen (Arbeiterin); Transport übers Meer verursacht CO2, Wald wird gerodet (Umwelt). **Fazit**: z.B. Für mich überwiegen die Nachteile, weil die Löhne das Leben vieler Familien betreffen; mit Fairtrade-Kaffee kann ich etwas ändern.",
+          kriterien: [{ text: "zwei Vorteile mit Sicht", punkte: 1 }, { text: "zwei Nachteile mit Sicht", punkte: 1 }, { text: "mindestens drei verschiedene Sichten", punkte: 0.5 }, { text: "Fazit mit begründeter Gewichtung", punkte: 0.5 }] }
+      ] },
+
+    { lz: "LZ9", titel: "Kurven verschieben", icon: "📈",
+      wo: "SE 2 Kurven verschieben (Ordner B02\\V3), AS S. 92-93",
+      merke: [
+        "Ändert sich nur der **Preis** des Produkts: **Bewegung entlang der Kurve**",
+        "Ändert sich etwas anderes: Die **ganze Kurve verschiebt sich**",
+        "**Nachfrage nach rechts**: Einkommen, Werbung, Trend, Hitze, teurere Ersatzprodukte → Preis ⬆, Menge ⬆ · **nach links**: Regen, schlechter Ruf → Preis ⬇, Menge ⬇",
+        "**Angebot nach rechts**: billigere Rohstoffe, neue Maschinen, neue Anbieter, gute Ernte → Preis ⬇, Menge ⬆ · **nach links**: Lieferengpass, schlechte Ernte, Steuer pro Stück → Preis ⬆, Menge ⬇",
+        "Prognose: zwei Einflüsse als Wirkungskette (Einfluss → Angebot oder Nachfrage → Preis), den gegenläufigen Einfluss abwägen, eine Unsicherheit nennen"
+      ],
+      uebungen: [
+        { typ: "tabelle", frage: "Welche Kurve verschiebt sich, in welche Richtung?", spalten: ["Angebot rechts", "Angebot links", "Nachfrage rechts", "Nachfrage links"], zeilen: [
+          { text: "Hitzewelle: Viele wollen kalte Getränke.", richtig: 3 }, { text: "Lieferengpass: Aluminium für Dosen wird knapp.", richtig: 2 },
+          { text: "Alle Hersteller kaufen schnellere Abfüllanlagen.", richtig: 1 }, { text: "Eine Studie zeigt: Energy Drinks stören den Schlaf.", richtig: 4 },
+          { text: "Der Staat erhebt eine Steuer pro Dose.", richtig: 2 }],
+          erklaerung: "SE 2, Aufgabe 1 und Teil A." },
+        { typ: "tabelle", frage: "Was geschieht im neuen Gleichgewicht mit Preis und Menge?", spalten: ["Preis ⬆ Menge ⬆", "Preis ⬆ Menge ⬇", "Preis ⬇ Menge ⬆", "Preis ⬇ Menge ⬇"], zeilen: [
+          { text: "Nachfrage nach rechts", richtig: 1 }, { text: "Angebot nach links", richtig: 2 }, { text: "Angebot nach rechts", richtig: 3 }, { text: "Nachfrage nach links", richtig: 4 }], mischen: false,
+          erklaerung: "Nachfrage verschiebt Preis und Menge in die gleiche Richtung; das Angebot verschiebt sie gegenläufig." },
+        { typ: "mc", frage: "Der Kiosk senkt den Preis von CHF 3.00 auf CHF 2.50. Es kaufen mehr Leute. Was ist das?", antworten: ["eine Bewegung entlang der Nachfragekurve", "eine Verschiebung der Nachfragekurve nach rechts", "eine Verschiebung der Angebotskurve nach links", "ein Nachfrageüberhang"], richtig: 1, erklaerung: "Nur der Preis des Produkts ändert sich (SE 2, Aufgabe 4)." },
+        { typ: "mc", frage: "Fall Kakao 2025/2026: Die Ernten werden wieder besser. Was geschieht?", antworten: ["Das Angebot verschiebt sich nach rechts: Der Preis sinkt, die Menge steigt.", "Die Nachfrage verschiebt sich nach rechts: Der Preis steigt.", "Das Angebot verschiebt sich nach links: Der Preis steigt.", "Nichts, nur die Menge ändert sich."], richtig: 1, erklaerung: "Bis Februar 2026 fiel der Preis auf rund 3'400 Dollar pro Tonne." },
+        { typ: "offen", frage: "Glacestand in der Badi im Juli: Eine Hitzewelle ist angekündigt. Gleichzeitig wird Rahm wegen knapper Milch teurer. Erstelle eine Preisprognose mit zwei Wirkungsketten, gewichte und nenne eine Unsicherheit.", satzanfang: "Ich erwarte, dass der Preis … Der stärkere Einfluss ist …, weil … Unsicher ist …",
+          muster: "Ich erwarte, dass der Preis **steigt**. Wirkungskette 1: Hitzewelle → **Nachfrage nach rechts** → Preis ⬆. Wirkungskette 2: Rahm teurer → höhere Kosten → **Angebot nach links** → Preis ⬆. Beide wirken in die gleiche Richtung; die Hitzewelle wirkt stärker, weil an heissen Tagen viel mehr Leute Glace wollen. Bei der Menge ist es unklar: Die Nachfrage erhöht sie, das kleinere Angebot senkt sie. **Unsicher** ist, wie lange die Hitze dauert.",
+          kriterien: [{ text: "klare Prognose für den Preis", punkte: 0.5 }, { text: "Wirkungskette Hitzewelle → Nachfrage → Preis", punkte: 0.5 }, { text: "Wirkungskette Rahm → Angebot → Preis", punkte: 0.5 }, { text: "Gewichtung begründet", punkte: 0.5 }, { text: "Unsicherheit genannt", punkte: 0.5 }] }
+      ] }
+  ],
+
+  spiele: [
+    { id: "rechnen", typ: "rechnen", titel: "Rechenstation", icon: "🧮", kurz: "MWST, Grenze, Anteil des Staates, Spanne, Prozent, tkm",
+      regel: "Du bekommst 8 Rechnungen mit immer neuen Zahlen. Nimm den Taschenrechner. Nach jeder Rechnung siehst du den Rechenweg. Ab 3 richtigen Rechnungen in Folge gibt es 2 Punkte pro Rechnung.",
+      daten: { anzahl: 8, aufgaben: [
+        { thema: "MWST auf einer Online-Bestellung", text: "Du bestellst online für CHF {p:chf} inklusive Versand. Wie viel MWST (8.1 %) fällt an?", vars: { p: [40, 60, 80, 120, 160, 220] }, formel: "p * 0.081", format: "chf", vor: "CHF", rechenweg: "{p:chf} × 0.081 = CHF {erg}" },
+        { thema: "Bagatellgrenze CHF 5", text: "Online bestellt für CHF {p:chf} inklusive Versand. Wie viel MWST musst du bezahlen? Schreibe 0, wenn sie nicht erhoben wird.", kombis: [{ p: 30, m: 2.43 }, { p: 50, m: 4.05 }, { p: 61, m: 4.94 }, { p: 70, m: 5.67 }, { p: 90, m: 7.29 }, { p: 150, m: 12.15 }], formel: "m <= 5 ? 0 : m", format: "chf", vor: "CHF", rechenweg: "{p:chf} × 0.081 = CHF {m:chf}. Bis CHF 5.00 wird nichts erhoben. Du bezahlst CHF {erg}." },
+        { thema: "Wertfreigrenze CHF 150", text: "Du kaufst allein in Konstanz für CHF {p:chf} ein und nimmst alles selbst mit. Wie viel MWST bezahlst du? Schreibe 0, wenn du nichts bezahlst.", kombis: [{ p: 120, m: 9.72 }, { p: 149, m: 12.07 }, { p: 180, m: 14.58 }, { p: 230, m: 18.63 }, { p: 300, m: 24.30 }], formel: "p > 150 ? m : 0", format: "chf", vor: "CHF", rechenweg: "Frei bis CHF 150 pro Person und Tag; darüber MWST auf dem ganzen Betrag: {p:chf} × 0.081 = CHF {m:chf}. Du bezahlst CHF {erg}." },
+        { thema: "Anteil des Staates am Benzinpreis", text: "Ein Liter Benzin kostet CHF {p:chf}. Davon gehen CHF {staat:chf} an den Staat (Mineralölsteuer und MWST). Wie viel Prozent des Preises sind das? (eine Stelle nach dem Komma)", kombis: [{ p: 1.83, staat: 0.91 }, { p: 1.90, staat: 0.91 }, { p: 1.75, staat: 0.90 }], formel: "staat / p * 100", format: "prozent", einheit: "%", rechenweg: "{staat:chf} : {p:chf} × 100 = {erg} %" },
+        { thema: "Zuckersteuer weitergeben", text: "Ein Energy Drink kostet CHF {p:chf}. Eine Zuckersteuer von CHF 0.30 wird voll weitergegeben. Um wie viel Prozent wird er teurer? (eine Stelle nach dem Komma)", vars: { p: [1.50, 1.95, 2.40, 3.00] }, formel: "0.30 / p * 100", format: "prozent", einheit: "%", rechenweg: "0.30 : {p:chf} × 100 = {erg} %" },
+        { thema: "CO2-Abgabe und Rückverteilung", text: "Eine Familie mit {n} Personen bezahlt CHF {a} CO2-Abgabe im Jahr und erhält 2027 CHF 57 pro Person zurück. Wie gross ist ihr Saldo in CHF? (Minuszeichen, wenn sie draufzahlt)", kombis: [{ n: 4, a: 600 }, { n: 2, a: 300 }, { n: 3, a: 120 }, { n: 5, a: 250 }, { n: 6, a: 400 }], formel: "n * 57 - a", vor: "CHF", rechenweg: "{n} × 57 - {a} = CHF {erg}" },
+        { thema: "Handelsspanne in Prozent", text: "Einstandspreis CHF {e:chf}, Verkaufspreis CHF {v:chf}. Wie gross ist die Handelsspanne in Prozent des Verkaufspreises? (eine Stelle nach dem Komma)", kombis: [{ e: 600, v: 900 }, { e: 70, v: 140 }, { e: 2.40, v: 3.90 }, { e: 48, v: 64 }, { e: 12, v: 20 }], formel: "(v - e) / v * 100", format: "prozent", einheit: "%", rechenweg: "({v:chf} - {e:chf}) : {v:chf} × 100 = {erg} %" },
+        { thema: "Preisänderung in Prozent", text: "Ein Ticket kostet drei Monate vorher CHF {a}, kurz vorher CHF {b}. Um wie viel Prozent ist es teurer geworden? (eine Stelle nach dem Komma)", kombis: [{ a: 80, b: 200 }, { a: 100, b: 250 }, { a: 120, b: 150 }, { a: 90, b: 216 }, { a: 89, b: 289 }], formel: "(b - a) / a * 100", format: "prozent", einheit: "%", rechenweg: "({b} - {a}) : {a} × 100 = {erg} %" },
+        { thema: "Emissionen mit Tonnenkilometern", text: "{t} t Ware fahren {km} km mit dem {mittel} ({g} g CO2e pro tkm). Wie viele kg CO2e sind das?", kombis: [{ t: 2, km: 500, mittel: "Lastwagen", g: 118 }, { t: 1, km: 830, mittel: "Rheinschiff", g: 32 }, { t: 3, km: 1000, mittel: "Güterzug", g: 14 }, { t: 0.5, km: 9000, mittel: "Flugzeug", g: 946 }, { t: 10, km: 19600, mittel: "Containerschiff", g: 17 }], formel: "t * km * g / 1000", toleranz: 0.1, einheit: "kg", rechenweg: "{t} × {km} × {g} g : 1000 = {erg} kg" }
+      ] } },
+    { id: "kategorien", typ: "kategorien", titel: "Kategorien-Rennen", icon: "🏁", kurz: "Staatseingriffe, Preis, Handel, Import und Export",
+      regel: "Ein Begriff erscheint. Tippe so schnell wie möglich die passende Kategorie an. Wähle eine Runde. Fehler kosten keine Punkte, aber Zeit.",
+      daten: { runden: [
+        { titel: "Welches Werkzeug des Staates?", zeit: 75, kategorien: ["Steuer", "Gebühr", "Subvention", "Lenkungsabgabe", "Zoll"], items: [
+          { text: "Mehrwertsteuer 8.1 % auf einem Einkauf", kat: 1 }, { text: "Mineralölsteuer auf Benzin", kat: 1 }, { text: "Einkommenssteuer der Eltern", kat: 1 },
+          { text: "Kehrichtsack der Gemeinde", kat: 2 }, { text: "neuer Pass bei der Behörde", kat: 2 },
+          { text: "Direktzahlungen an einen Bergbauernhof", kat: 3 }, { text: "Beiträge des Bundes an Bus und Bahn", kat: 3 }, { text: "Gemeinde zahlt den Kunstrasenplatz", kat: 3 },
+          { text: "CO2-Abgabe auf Heizöl, Rückverteilung über die Krankenkasse", kat: 4 }, { text: "verteuert Unerwünschtes, der Ertrag geht an alle zurück", kat: 4 },
+          { text: "hohe Abgabe auf importierte Cherrytomaten im Sommer", kat: 5 }, { text: "Abgabe an der Grenze, die Schweizer Gemüsebetriebe schützt", kat: 5 }
+        ] },
+        { titel: "Preis steigt oder sinkt?", zeit: 50, kategorien: ["Preis steigt ⬆", "Preis sinkt ⬇"], items: [
+          { text: "Nachfrageüberhang", kat: 1 }, { text: "Angebotsüberschuss", kat: 2 }, { text: "Subvention", kat: 2 }, { text: "Zoll auf Importware", kat: 1 },
+          { text: "schlechte Ernte", kat: 1 }, { text: "neue Konkurrenz", kat: 2 }, { text: "Hitzewelle (kalte Getränke)", kat: 1 }, { text: "billigere Rohstoffe", kat: 2 },
+          { text: "Steuer pro Stück", kat: 1 }, { text: "Studie: schlechter Ruf des Produkts", kat: 2 }, { text: "Flug: nur noch wenige Plätze frei", kat: 1 }, { text: "grosse Zwetschgenernte", kat: 2 }
+        ] },
+        { titel: "Welche Handelsfunktion?", zeit: 70, kategorien: ["Verteilung und Austausch", "Transport", "Lagerung", "Sortimentsgestaltung", "Information und Beratung"], items: [
+          { text: "Getränkehandlung kauft 200 Harasse und verkauft einzelne Flaschen", kat: 1 }, { text: "Palette Teigwaren einkaufen, in 500-g-Packungen verkaufen", kat: 1 },
+          { text: "Lastwagen bringt Gemüse vom Verteilzentrum in den Laden", kat: 2 }, { text: "Paket bis an die Haustür", kat: 2 },
+          { text: "Äpfel im Kühllager bis im Frühling", kat: 3 }, { text: "Streusalz an Lager vor dem ersten Schnee", kat: 3 },
+          { text: "Brot, Milch, Zahnpasta und Briefmarken an einem Ort", kat: 4 }, { text: "Hofladen verkauft auch Käse und Honig der Nachbarn", kat: 4 },
+          { text: "Fachperson erklärt, welche Sonnencreme passt", kat: 5 }, { text: "Preis pro Kilogramm am Regal", kat: 5 }
+        ] },
+        { titel: "Import, Export oder Binnenhandel?", zeit: 50, kategorien: ["Import", "Export", "Binnenhandel"], items: [
+          { text: "Bananen aus Ecuador im Dorfladen", kat: 1 }, { text: "Uhren aus dem Jura nach China", kat: 2 }, { text: "Sneaker aus einem Onlineshop in Deutschland", kat: 1 },
+          { text: "Appenzeller Käse nach Deutschland", kat: 2 }, { text: "Rüebli aus dem Seeland für einen Laden in Bern", kat: 3 }, { text: "du bezahlst eine App aus den USA", kat: 1 },
+          { text: "Gäste aus den USA kaufen Skipässe in Davos", kat: 2 }, { text: "Erdöl für die Tankstelle", kat: 1 }, { text: "Stickerei-Stoffe nach Paris", kat: 2 },
+          { text: "Apfelsaft aus dem Thurgau für Zürich", kat: 3 }
+        ] }
+      ] } },
+    { id: "escape", typ: "escape", titel: "Escape-Rätsel", icon: "🔐", kurz: "3 Schlösser, 3 Codes",
+      regel: "Drei Schlösser stehen zwischen dir und dem Ausgang. Jede Antwort hat eine Ziffer; die Ziffern deiner drei Antworten ergeben den Code. Stimmt eine Antwort nicht, bleibt das Schloss zu. Gewertet werden Zeit und Fehlversuche. Taschenrechner erlaubt.",
+      daten: {
+        einleitung: "Du hast dich im Zolllager am Rheinhafen eingeschlossen. Der Weg hinaus führt über den Marktstand, die Staatskasse und den Zollkeller.",
+        schluss: "Alle drei Codes geknackt: Du bist frei!",
+        schloesser: [
+          { titel: "Schloss 1: der Marktstand", icon: "🏪", text: "Drei Fragen zu Angebot, Nachfrage und Preis.", offen: "Hinter dem Marktstand liegt der Schlüssel zur Staatskasse.", fragen: [
+            { frage: "Bei CHF 2.00 wollen 90 Personen kaufen, angeboten werden 30 Stück. Was entsteht?", antworten: ["ein Nachfrageüberhang von 60 Stück", "ein Angebotsüberschuss von 60 Stück", "ein Gleichgewicht", "ein Nachfrageüberhang von 120 Stück"], richtig: 1, erklaerung: "90 - 30 = 60 fehlen: Nachfrageüberhang, der Preis steigt." },
+            { frage: "Ein Ticket steigt von CHF 50 auf CHF 80. Um wie viel Prozent?", antworten: ["60 %", "30 %", "37.5 %", "160 %"], richtig: 1, erklaerung: "(80 - 50) : 50 × 100 = 60 %." },
+            { frage: "Alle Hersteller erhalten neue, billigere Maschinen. Was geschieht?", antworten: ["Angebot nach rechts: Preis sinkt, Menge steigt", "Angebot nach links: Preis steigt", "Nachfrage nach rechts: Preis steigt", "Nachfrage nach links: Preis sinkt, Menge sinkt"], richtig: 1, erklaerung: "Billigere Herstellung verschiebt das Angebot nach rechts." }] },
+          { titel: "Schloss 2: die Staatskasse", icon: "🏛️", text: "Drei Fragen zu den Werkzeugen des Staates.", offen: "Die Staatskasse öffnet sich. Darin liegt der Plan zum Zollkeller.", fragen: [
+            { frage: "Eine Familie mit 3 Personen bezahlt CHF 150 CO2-Abgabe im Jahr und erhält 2027 CHF 57 pro Person zurück. Saldo?", antworten: ["+ CHF 21", "- CHF 21", "+ CHF 171", "- CHF 93"], richtig: 1, erklaerung: "3 × 57 - 150 = + CHF 21: Wer wenig heizt, gewinnt." },
+            { frage: "Was sind externe Kosten?", antworten: ["Kosten, die nicht der Verursacher, sondern die Allgemeinheit trägt", "Kosten für Importe aus dem Ausland", "Kosten, die der Staat für seine Angestellten bezahlt", "Kosten für den Transport ins Ausland"], richtig: 1, erklaerung: "Beispiele: Lärm, Abgase, Gesundheitskosten, Klimaschäden." },
+            { frage: "Von CHF 1.83 pro Liter Benzin gehen CHF 0.91 an den Staat. Rund wie viel Prozent sind das?", antworten: ["50 %", "9 %", "91 %", "20 %"], richtig: 1, erklaerung: "0.91 : 1.83 × 100 = rund 50 %." }] },
+          { titel: "Schloss 3: der Zollkeller", icon: "📦", text: "Drei Fragen zu Handel, Grenze und Transport.", offen: "Die letzte Tür springt auf!", fragen: [
+            { frage: "Online bestellt für CHF 70.00 inklusive Versand: Was gilt?", antworten: ["MWST CHF 5.67, sie wird erhoben.", "MWST CHF 5.67, sie wird nicht erhoben.", "MWST CHF 0.57, sie wird nicht erhoben.", "keine MWST, weil unter CHF 150"], richtig: 1, erklaerung: "70.00 × 0.081 = CHF 5.67, also mehr als CHF 5.00." },
+            { frage: "Einstandspreis CHF 30, Verkaufspreis CHF 50. Handelsspanne in % des Verkaufspreises?", antworten: ["40 %", "66.7 %", "20 %", "60 %"], richtig: 1, erklaerung: "(50 - 30) : 50 × 100 = 40 %." },
+            { frage: "1 t Ware fährt 830 km mit dem Rheinschiff (32 g CO2e pro tkm). Emissionen?", antworten: ["26.56 kg", "265.6 kg", "2.656 kg", "26'560 kg"], richtig: 1, erklaerung: "1 × 830 × 32 g = 26'560 g = 26.56 kg." }] }
+        ] } },
+    { id: "kurven", typ: "kurven", titel: "Marktprognose", icon: "📈", kurz: "Kurven verschieben in 4 Schritten",
+      regel: "Lies das Ereignis und sag in vier Schritten voraus: Welche Kurve verschiebt sich? In welche Richtung? Was geschieht mit dem Preis und mit der Menge? Nach Schritt 2 zeigt das Diagramm die neue Kurve. Jeder richtige Schritt gibt einen Punkt.",
+      daten: { anzahl: 6, items: [
+        { text: "Markt für kalte Getränke: Eine Hitzewelle ist da.", kurve: "N", richtung: "rechts", erklaerung: "Hitze: Bei jedem Preis wollen mehr kaufen. Preis und Menge steigen." },
+        { text: "Markt für Energy Drinks: Aluminium für Dosen wird knapp und teurer.", kurve: "A", richtung: "links", erklaerung: "Höhere Kosten: weniger Angebot. Preis steigt, Menge sinkt." },
+        { text: "Markt für Energy Drinks: Alle Hersteller kaufen schnellere Abfüllanlagen.", kurve: "A", richtung: "rechts", erklaerung: "Billigere Herstellung: mehr Angebot. Preis sinkt, Menge steigt." },
+        { text: "Markt für Energy Drinks: Eine Studie zeigt, dass sie den Schlaf stören.", kurve: "N", richtung: "links", erklaerung: "Schlechter Ruf: weniger Nachfrage. Preis und Menge sinken." },
+        { text: "Markt für Kakao: Die Ernten in Ghana und Côte d'Ivoire werden wieder besser.", kurve: "A", richtung: "rechts", erklaerung: "Wie 2025/2026: mehr Angebot, der Preis sinkt." },
+        { text: "Markt für Kakao: Hitze und Pflanzenkrankheiten zerstören einen Teil der Ernte.", kurve: "A", richtung: "links", erklaerung: "Wie 2024: weniger Angebot, der Preis steigt auf einen Rekord." },
+        { text: "Markt für Velos: Die Löhne steigen, viele haben mehr Geld zum Ausgeben.", kurve: "N", richtung: "rechts", erklaerung: "Mehr Einkommen: Die Nachfrage steigt." },
+        { text: "Markt für Süssgetränke: Der Staat erhebt eine Steuer pro Flasche.", kurve: "A", richtung: "links", erklaerung: "Eine Steuer pro Stück wirkt wie höhere Kosten: Das Angebot verschiebt sich nach links." },
+        { text: "Markt für Tee: Kaffee wird viel teurer.", kurve: "N", richtung: "rechts", erklaerung: "Kaffee ist ein Ersatzprodukt für Tee: Wird er teurer, steigt die Nachfrage nach Tee." },
+        { text: "Markt für Brot im Quartier: Drei neue Bäckereien eröffnen.", kurve: "A", richtung: "rechts", erklaerung: "Neue Anbieter: mehr Angebot, mehr Konkurrenz." },
+        { text: "Markt für Sonnencreme: Es regnet den ganzen Sommer.", kurve: "N", richtung: "links", erklaerung: "Weniger Sonne: Die Nachfrage sinkt." }
+      ] } }
+  ],
+
+  pruefung: {
+    zeit: 35,
+    hilfsmittel: "Taschenrechner",
+    einleitung: "Diese Probeprüfung ist aufgebaut wie die Lernkontrolle 1: gleiche Lernziele, gleiche Punkte (30), gleiche Mischung aus Grundwissen, Anwenden und Beurteilen, aber andere Fälle und Zahlen. Löse sie allein, nur mit dem Taschenrechner. Teil C (Aufgaben 12 und 13) braucht rund 10 Minuten.",
+    aufgaben: [
+      { nr: "1", lz: "LZ1", afb: "I", kurz: "Wirtschaftskreislauf", auftrag: "Ergänze die Lücken mit den Fachbegriffen des Wirtschaftskreislaufs. Zwei Begriffe brauchst du nicht.",
+        teile: [{ typ: "luecke", punkte: 2, text: "Im Coiffeursalon arbeitet ein Lernender. Für seine {{0}} überweist ihm der Salon Ende Monat Lohn.\nEine Kundin lässt sich die Haare schneiden und bezahlt CHF 45. Für die Kundin sind das {{1}}.\nDer Haarschnitt ist eine Dienstleistung. Er gehört wie die Arbeit des Lernenden zum {{2}}.\nDie CHF 45 der Kundin und der Lohn des Lernenden gehören zum {{3}}.",
+          loesungen: ["Arbeit", "Konsumausgaben", "Güterstrom", "Geldstrom"], wortbank: ["Arbeit", "Konsumausgaben", "Güterstrom", "Geldstrom", "Zins", "Kapital"],
+          erklaerung: "Güterstrom: Arbeit, Güter, Dienstleistungen. Geldstrom: Lohn, Konsumausgaben (AB 1)." }] },
+      { nr: "2", lz: "LZ3", afb: "I", kurz: "Einflüsse auf den Preis", auftrag: "Welcher Einfluss erklärt den Preis? Wähle pro Fall. Zwei Einflüsse brauchst du nicht.",
+        teile: [{ typ: "tabelle", punkte: 2, spalten: ["Kosten", "Konkurrenz", "Saison", "Erwartungen", "Nachfrage (Trend)", "Zeitpunkt (dynamischer Preis)"], zeilen: [
+          { text: "a) Im Einkaufszentrum eröffnet ein dritter Handyladen. Die anderen zwei senken ihre Preise.", richtig: 2 },
+          { text: "b) Es heisst, Kaffee werde bald teurer. Viele kaufen jetzt auf Vorrat.", richtig: 4 },
+          { text: "c) Nach dem Sieg der Nati wollen viele sofort das neue Trikot.", richtig: 5 },
+          { text: "d) Schweizer Spargeln sind im Mai günstiger als im Februar.", richtig: 3 }], mischen: false,
+          erklaerung: "Konkurrenz, Erwartungen, Nachfrage (Trend), Saison (AB 4). Kosten und Zeitpunkt kommen nicht vor." }] },
+      { nr: "3", lz: "LZ4", afb: "I", kurz: "Werkzeuge des Staates", auftrag: "Wie greift der Staat ein? Wähle pro Fall das Werkzeug.",
+        teile: [{ typ: "tabelle", punkte: 2.5, spalten: ["Steuer", "Gebühr", "Subvention", "Lenkungsabgabe", "Zoll"], zeilen: [
+          { text: "a) Der Kanton bezahlt einen Beitrag, damit eine Familie eine Solaranlage günstiger bauen kann.", richtig: 3 },
+          { text: "b) Für die Abfuhr der Gartenabfälle kaufst du bei der Gemeinde eine Grüngut-Marke.", richtig: 2 },
+          { text: "c) In der Schweizer Erntezeit verlangt die Schweiz auf importiertes Gemüse an der Grenze eine hohe Abgabe.", richtig: 5 },
+          { text: "d) Ein Teil des Lohns geht als Einkommenssteuer an Gemeinde, Kanton und Bund, zum Beispiel für Schulen.", richtig: 1 },
+          { text: "e) Wer mit Erdgas heizt, bezahlt pro Tonne CO2 einen Zuschlag; jede Person erhält 2027 CHF 57 zurück.", richtig: 4 }], mischen: false,
+          erklaerung: "Subvention, Gebühr, Zoll, Steuer, Lenkungsabgabe (AB 5)." }] },
+      { nr: "4", lz: "LZ5", afb: "I", kurz: "Aufgaben des Handels", auftrag: "Welche Aufgabe des Handels zeigt die Situation? Zwei Funktionen brauchst du nicht.",
+        teile: [{ typ: "tabelle", punkte: 1.5, spalten: ["Verteilung und Austausch", "Transport", "Lagerung", "Sortimentsgestaltung", "Information und Beratung"], zeilen: [
+          { text: "a) Das Sportgeschäft hat im Herbst schon viele Schlitten bereit, bevor der erste Schnee fällt.", richtig: 3 },
+          { text: "b) Ein Grosshändler kauft die ganze Kartoffelernte von dreissig Höfen und beliefert damit viele Läden.", richtig: 1 },
+          { text: "c) Die Bäckerei bringt jeden Morgen Brot mit dem Lieferwagen in die Kantine.", richtig: 2 }], mischen: false,
+          erklaerung: "Lagerung: zur richtigen Zeit. Verteilung und Austausch: grosse Mengen einkaufen, in kleinen Mengen weitergeben. Transport: an den richtigen Ort (AB 7)." }] },
+      { nr: "5", lz: "LZ6", afb: "I", kurz: "Gründe für die Produktion im Ausland", auftrag: "Welcher Grund erklärt, warum das Produkt im Ausland hergestellt wird? Wähle pro Beispiel den Fachbegriff.",
+        teile: [{ typ: "tabelle", punkte: 1, spalten: ["Klima und Boden", "tiefe Kosten (Löhne)", "Wissen und Fachkräfte", "günstiger Transport"], zeilen: [
+          { text: "Vanille wächst in Madagaskar.", richtig: 1 },
+          { text: "Turnschuhe werden oft in Vietnam genäht.", richtig: 2 }], mischen: false,
+          erklaerung: "Vanille braucht ein warmes, feuchtes Klima. Nähen braucht viel Handarbeit: tiefe Löhne senken die Kosten (AB 9)." }] },
+      { nr: "6", lz: "LZ2", afb: "II", kurz: "Marktgleichgewicht und Fall Kaffee", auftrag: "Popcorn am Filmabend der Schule: Die Tabelle zeigt Nachfrage und Angebot pro Abend (Modellzahlen). Löse a) bis c).",
+        material: [{ typ: "tabelle", kopf: ["Preis", "Nachfrage (Portionen)", "Angebot (Portionen)"], zeilen: [["CHF 1.50", "130", "30"], ["CHF 2.00", "110", "60"], ["CHF 2.50", "90", "90"], ["CHF 3.00", "70", "120"], ["CHF 3.50", "50", "150"]] }],
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Bestimme den Gleichgewichtspreis.", loesung: 2.5, toleranz: 0.001, vor: "CHF", rechenweg: "CHF 2.50: Nachfrage 90 = Angebot 90", erklaerung: "Im Gleichgewicht ist die Nachfrage gleich gross wie das Angebot." },
+          { typ: "zahl", punkte: 0.5, frage: "a) Bestimme die Gleichgewichtsmenge.", loesung: 90, toleranz: 0, einheit: "Portionen", rechenweg: "90 Portionen", erklaerung: "Menge beim Gleichgewichtspreis." },
+          { typ: "zahl", punkte: 0.5, frage: "b) Der Stand verlangt nur CHF 1.50. Berechne den Nachfrageüberhang.", loesung: 100, toleranz: 0, einheit: "Portionen", rechenweg: "130 - 30 = 100 Portionen", erklaerung: "Nachfrageüberhang = nachgefragte Menge - angebotene Menge." },
+          { typ: "mc", punkte: 0.5, frage: "b) Wie passt sich der Preis an?", antworten: ["Er steigt, bis Angebot und Nachfrage gleich sind.", "Er sinkt, bis niemand mehr kauft.", "Er bleibt bei CHF 1.50.", "Er sinkt auf CHF 1.00."], richtig: 1, erklaerung: "Bei Mangel bieten Kaufwillige mehr: Der Preis steigt Richtung CHF 2.50." },
+          { typ: "offen", punkte: 1, frage: "c) Fall Kaffee (vereinfacht, nach AB 4): In Brasilien war es sehr trocken, die Kaffee-Ernte war schlecht. Die Röstereien wollten gleich viel kaufen wie vorher. Erkläre mit dem Begriff Nachfrageüberhang, warum der Kaffeepreis stieg.", satzanfang: "Beim alten Preis … Das ist ein Nachfrageüberhang, darum …",
+            muster: "Beim alten Preis wollten die Röstereien mehr Kaffee kaufen, als angeboten wurde: **Nachfrageüberhang**. Wer Kaffee wollte, bot mehr. Der **Preis stieg**, bis ein neues Gleichgewicht erreicht war.",
+            kriterien: [{ text: "Begriff Nachfrageüberhang richtig angewendet (Nachfrage grösser als Angebot beim alten Preis)", punkte: 0.5 }, { text: "Preisfolge begründet (Kaufwillige bieten mehr, der Preis steigt)", punkte: 0.5 }] }] },
+      { nr: "7", lz: "LZ3", afb: "II", kurz: "Preise in Prozent und Preisarten", auftrag: "Löse a) und b).",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Ein Hotelzimmer kostet im November CHF 150 pro Nacht, über Neujahr CHF 240. Um wie viele Franken ist es teurer?", loesung: 90, toleranz: 0.001, vor: "CHF", rechenweg: "240 - 150 = CHF 90", erklaerung: "Zuerst die Differenz." },
+          { typ: "zahl", punkte: 0.5, frage: "a) Um wie viel Prozent ist der Preis gestiegen?", loesung: 60, toleranz: 0.05, einheit: "%", rechenweg: "90 : 150 × 100 = 60 %", erklaerung: "Differenz durch den alten Preis, mal 100." },
+          { typ: "mc", punkte: 0.5, frage: "b) Ein Onlineshop zeigt Personen, die schon oft teure Produkte gekauft haben, für dieselben Kopfhörer einen höheren Preis. Wie heisst diese Preisart?", antworten: ["personalisierter Preis", "dynamischer Preis", "Saisonpreis", "Lockangebot"], richtig: 1, erklaerung: "Der Preis richtet sich nach der Person (Kaufverlauf), nicht nach dem Zeitpunkt." }] },
+      { nr: "8", lz: "LZ4", afb: "II", kurz: "Eingriffe des Staates", auftrag: "Lies die Fälle. Löse a) und b).",
+        material: [{ typ: "info", text: "**Stell dir vor**: Der Bund verlangt einen hohen Zoll auf importierte Äpfel, damit die Schweizer Obstbetriebe ihre Äpfel zu guten Preisen verkaufen können." }],
+        teile: [
+          { typ: "offen", punkte: 1, frage: "a) Nenne eine Gruppe, die gewinnt, und eine, die bezahlt. Begründe je kurz.", satzanfang: "Es gewinnt …, weil … Es bezahlt …, weil …",
+            muster: "**Gewinnt**: Schweizer Obstbetriebe, weil sie ihre Äpfel zu guten Preisen verkaufen (auch: der Bund, Zolleinnahmen). **Bezahlt**: die Kundschaft, weil die Äpfel im Laden teurer werden (auch: Importfirmen und Obstbetriebe im Ausland, die weniger verkaufen).",
+            kriterien: [{ text: "Gewinner genannt und begründet", punkte: 0.5 }, { text: "Zahler genannt und begründet", punkte: 0.5 }] },
+          { typ: "zahl", punkte: 0.5, frage: "b) Eine Familie mit 3 Personen heizt mit Öl und bezahlt CHF 450 CO2-Abgabe im Jahr. 2027 erhält sie CHF 57 pro Person zurück. Wie gross ist ihr Saldo? (Minuszeichen, wenn sie draufzahlt)", loesung: -279, toleranz: 0, vor: "CHF", rechenweg: "3 × 57 - 450 = 171 - 450 = CHF -279", erklaerung: "Wer viel heizt, zahlt drauf: Das lenkt." },
+          { typ: "mc", punkte: 0.5, frage: "b) Warum verlangt der Staat die CO2-Abgabe? Welche Erklärung verwendet den Begriff externe Kosten richtig?", antworten: ["CO2 verursacht Klimaschäden, die nicht der Verursacher, sondern die Allgemeinheit trägt; die Abgabe rechnet sie in den Preis ein.", "Heizöl ist im Ausland teurer als in der Schweiz.", "Der Staat braucht Geld für die Krankenkassen.", "Die Abgabe macht Heizöl günstiger, damit alle warm haben."], richtig: 1, erklaerung: "Externe Kosten: nicht im Preis enthalten, getragen von der Allgemeinheit (SE 4, SE 7)." }] },
+      { nr: "9", lz: "LZ5", afb: "II", kurz: "Handelsspanne, Import und Export", auftrag: "Löse a) und b).",
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Ein Buchladen kauft ein Buch für CHF 26.00 ein und verkauft es für CHF 40.00. Berechne die Handelsspanne in Franken.", loesung: 14, toleranz: 0.001, vor: "CHF", rechenweg: "40.00 - 26.00 = CHF 14.00", erklaerung: "Verkaufspreis minus Einstandspreis." },
+          { typ: "zahl", punkte: 0.5, frage: "a) Berechne die Handelsspanne in Prozent des Verkaufspreises.", loesung: 35, toleranz: 0.05, einheit: "%", rechenweg: "14.00 : 40.00 × 100 = 35 %", erklaerung: "Die Spanne deckt Löhne, Miete, Lager; erst der Rest ist Gewinn (SE 5)." },
+          { typ: "mc", punkte: 0.5, frage: "b) Eine Schulklasse aus St. Gallen macht eine Skiwoche in Österreich und bezahlt dort das Hotel. Ist das für die Schweiz ein Import oder ein Export?", antworten: ["Import (einer Dienstleistung)", "Export (einer Dienstleistung)", "Binnenhandel", "weder noch, weil keine Ware über die Grenze geht"], richtig: 1, mischen: false, erklaerung: "Die Schweiz kauft eine Leistung im Ausland ein." },
+          { typ: "mc", punkte: 0.5, frage: "b) Wähle die passende Begründung.", antworten: ["Die Leistung kommt aus dem Ausland, das Geld fliesst aus der Schweiz ins Ausland.", "Die Klasse kommt wieder in die Schweiz zurück.", "Das Geld fliesst in die Schweiz.", "Nur Waren können importiert werden."], richtig: 1, erklaerung: "Auch Dienstleistungen werden importiert und exportiert (AB 8, Knacknuss)." }] },
+      { nr: "10", lz: "LZ7", afb: "II", kurz: "Regeln an der Grenze", auftrag: "Lies die Regeln im Kasten. Löse a) bis c).",
+        material: [{ typ: "info", text: "**Regeln an der Grenze (Stand Dezember 2026)**: Auf Waren aus dem Ausland verlangt die Schweiz 8.1 % Mehrwertsteuer (MWST). · Online bestellt: Beträgt die MWST höchstens CHF 5.00, wird sie nicht erhoben. · Im Ausland selbst eingekauft und mitgenommen: frei bis CHF 150 pro Person und Tag. Darüber ist die MWST auf dem ganzen Betrag geschuldet." }],
+        teile: [
+          { typ: "zahl", punkte: 0.5, frage: "a) Ein Jugendlicher kauft allein in Lörrach Velozubehör für CHF 210.00 und nimmt es selbst mit. Berechne die MWST.", loesung: 17.01, toleranz: 0.011, vor: "CHF", rechenweg: "210.00 × 0.081 = CHF 17.01", erklaerung: "MWST auf dem ganzen Betrag." },
+          { typ: "mc", punkte: 0.5, frage: "a) Muss er sie bezahlen?", antworten: ["Ja, weil er über CHF 150 eingekauft hat; die MWST gilt auf dem ganzen Betrag.", "Ja, aber nur auf CHF 60 (210 - 150).", "Nein, weil er unter CHF 300 bleibt.", "Nein, weil er es selbst mitnimmt."], richtig: 1, erklaerung: "Anmelden, z.B. mit QuickZoll." },
+          { typ: "mc", punkte: 0.5, frage: "b) Eine Kundin bestellt online Kopfhörer aus Grossbritannien für CHF 58.00 inklusive Versand. Wird MWST erhoben?", antworten: ["Nein: 58.00 × 0.081 = CHF 4.70, das ist nicht mehr als CHF 5.00.", "Ja: 58.00 × 0.081 = CHF 4.70 muss man immer bezahlen.", "Ja: 58.00 × 0.081 = CHF 47.00.", "Nein: Online-Bestellungen sind bis CHF 150 frei."], richtig: 1, erklaerung: "Steuerbeträge bis CHF 5.00 werden nicht erhoben." },
+          { typ: "mc", punkte: 0.5, frage: "c) Warum verlangt die Schweiz auf importierte Waren MWST?", antworten: ["Damit Waren aus dem Ausland gleich besteuert werden wie Waren aus Schweizer Läden; sonst wären Schweizer Geschäfte benachteiligt.", "Damit Pakete schneller ankommen.", "Damit niemand mehr im Ausland einkauft.", "Weil Waren aus dem Ausland gefährlich sind."], richtig: 1, erklaerung: "Faire Konkurrenz. Auch richtig: Einnahmen für den Staat." }] },
+      { nr: "11", lz: "LZ7", afb: "II", kurz: "Transport und Emissionen", auftrag: "Lies den Fall. Löse a) bis c).",
+        material: [{ typ: "info", text: "Ein Kleidergeschäft in Basel bestellt **2.5 Tonnen T-Shirts** in Mumbai (Indien) für die Saison in fünf Monaten. Richtwerte: Containerschiff 17 g CO2e pro tkm, Seeweg Mumbai-Rotterdam rund 11'800 km; Flugzeug 946 g CO2e pro tkm, Flug Mumbai-Zürich rund 6'600 km. Weitertransport in Europa nicht rechnen." }],
+        teile: [
+          { typ: "mc", punkte: 0.5, frage: "a) Wähle die Transportart.", antworten: ["Containerschiff", "Flugzeug"], richtig: 1, mischen: false, erklaerung: "Grosse Menge, keine Eile." },
+          { typ: "multi", punkte: 0.5, frage: "a) Welche zwei Kriterien begründen deine Wahl?", antworten: ["grosse Menge", "keine Eile (fünf Monate)", "am schnellsten", "bis vor die Tür ohne Umladen"], richtig: [1, 2], erklaerung: "Auch richtig: günstig pro Stück, viel weniger CO2." },
+          { typ: "zahl", punkte: 0.5, frage: "b) Berechne die Emissionen des Containerschiffs in kg CO2e.", loesung: 501.5, toleranz: 0.1, einheit: "kg", rechenweg: "2.5 × 11'800 × 17 g = 501'500 g = 501.5 kg", erklaerung: "Tonnen × km × g pro tkm, durch 1000." },
+          { typ: "zahl", punkte: 0.5, frage: "b) Berechne die Emissionen des Flugzeugs in kg CO2e.", loesung: 15609, toleranz: 1, einheit: "kg", rechenweg: "2.5 × 6'600 × 946 g = 15'609'000 g = 15'609 kg", erklaerung: "Der Flug ist kürzer, aber der Faktor ist über 50-mal grösser." },
+          { typ: "zahl", punkte: 0.5, frage: "c) Wie viel Mal mehr verursacht das Flugzeug? (ganze Zahl)", loesung: 31, toleranz: 0.6, einheit: "-mal", rechenweg: "15'609 : 501.5 = rund 31-mal", erklaerung: "Folgefehler werden in der LK nur einmal abgezogen." },
+          { typ: "mc", punkte: 0.5, frage: "c) Welcher Nachteil hat das Containerschiff?", antworten: ["Die Reise dauert mehrere Wochen, und das Schiff fährt nur bis zum Hafen.", "Es verursacht am meisten CO2.", "Es kann nur kleine Mengen laden.", "Es ist die teuerste Transportart."], richtig: 1, erklaerung: "Langsam und nur bis zum Hafen; danach braucht es Bahn, Rheinschiff oder Lastwagen." }] },
+      { nr: "12", lz: "LZ8", afb: "III", kurz: "Globale Arbeitsteilung abwägen", auftrag: "Lies den Fall. Wäge Vor- und Nachteile der globalen Arbeitsteilung ab.",
+        material: [{ typ: "info", text: "**Avocados aus Peru (vereinfachter Fall)**: In der Schweiz gibt es Avocados das ganze Jahr. Sie kommen mit dem Kühlschiff aus Peru. Avocados brauchen sehr viel Wasser; in trockenen Gebieten fehlt es dann für die Menschen. Auf den Plantagen haben viele Menschen Arbeit, die Löhne sind aber tief. Für Peru sind Avocados ein wichtiges Exportprodukt." }],
+        teile: [
+          { typ: "offen", punkte: 2, frage: "a) Nenne zwei Vorteile und zwei Nachteile. Wähle mindestens drei verschiedene Sichten: Konsumentin, Arbeiterin, Anbauland, Umwelt oder Unternehmen.", satzanfang: "Vorteil 1: … (Sicht …) · Vorteil 2: … · Nachteil 1: … · Nachteil 2: …",
+            muster: "**Vorteile**: Avocados gibt es das ganze Jahr (Konsumentin in der Schweiz); viele Menschen haben Arbeit, Peru verdient mit dem Export Geld (Anbauland). Auch: Händler, Reedereien und Läden haben Arbeit (Unternehmen). **Nachteile**: tiefe Löhne (Arbeiterinnen und Arbeiter); Wasser fehlt für die Menschen und die Natur, der lange Transport verursacht CO2 (Umwelt, Anbauland).",
+            kriterien: [{ text: "Vorteil 1 mit passender Sicht", punkte: 0.5 }, { text: "Vorteil 2 mit passender Sicht", punkte: 0.5 }, { text: "Nachteil 1 mit passender Sicht", punkte: 0.5 }, { text: "Nachteil 2 mit passender Sicht, insgesamt mindestens drei verschiedene Sichten", punkte: 0.5 }] },
+          { typ: "offen", punkte: 1, frage: "b) Ziehe ein Fazit: Überwiegen für dich die Vor- oder die Nachteile? Begründe deine Gewichtung.", satzanfang: "Für mich überwiegen …, weil …",
+            muster: "Beispiel: Für mich überwiegen die Nachteile, weil das Wasser für die Menschen in Peru ein Grundbedürfnis ist und Avocados für uns kein Grundnahrungsmittel sind. Auch richtig: Die Vorteile überwiegen, weil viele Familien dank dem Export Arbeit haben. Jede Position ist richtig, wenn sie begründet ist.",
+            kriterien: [{ text: "Fazit mit klarer Gewichtung", punkte: 0.5 }, { text: "Begründung mit Bezug auf die eigenen Argumente", punkte: 0.5 }] }] },
+      { nr: "13", lz: "LZ9", afb: "III", kurz: "Ein unbekannter Markt", auftrag: "Lies die Kurzmeldung und die Tabelle. Löse a) und b).",
+        material: [{ typ: "info", text: "**Kurzmeldung (erfunden): Christbäume im Dezember.** Ende November beginnt der Verkauf. Ein Herbststurm hat in vielen Ostschweizer Christbaumkulturen Bäume beschädigt. Viele Familien wollen dieses Jahr wieder einen echten Baum statt einen aus Plastik. Ein Grossverteiler kündigt günstige Bäume aus Dänemark an. Nach dem 24. Dezember will kaum noch jemand einen Baum." },
+          { typ: "tabelle", titel: "Christbaumverkauf «Tannenhof» (erfunden, Modellzahlen)", kopf: ["Dezember", "1.-7.", "8.-14.", "15.-21."], zeilen: [["verkaufte Bäume", "20", "45", "rund 80 (erwartet)"], ["Preis pro Baum (Durchschnitt)", "CHF 55.00", "CHF 58.00", "?"]] }],
+        teile: [
+          { typ: "tabelle", punkte: 2, frage: "a) Wie wirkt jeder Einfluss aus der Meldung? Wähle pro Zeile.", spalten: ["Angebot steigt", "Angebot sinkt", "Nachfrage steigt", "Nachfrage sinkt"], zeilen: [
+            { text: "Herbststurm beschädigt Christbaumkulturen", richtig: 2 }, { text: "viele wollen wieder einen echten Baum", richtig: 3 },
+            { text: "Grossverteiler bietet günstige Bäume aus Dänemark an", richtig: 1 }, { text: "nach dem 24. Dezember", richtig: 4 }], mischen: false,
+            erklaerung: "Der Grossverteiler erhöht das Angebot auf dem Markt (für den «Tannenhof» heisst das: weniger Nachfrage bei ihm). Nach dem 24. Dezember fällt die Nachfrage fast auf null." },
+          { typ: "offen", punkte: 2.5, frage: "b) Erstelle eine Preisprognose für den «Tannenhof» in der Woche vom 15. bis 21. Dezember: Steigt der Preis, sinkt er oder bleibt er etwa gleich? Begründe mit zwei Einflüssen, wäge ab, welcher stärker wirkt, und nenne eine Unsicherheit.", satzanfang: "Ich erwarte, dass der Preis … Der stärkere Einfluss ist …, weil … Dagegen wirkt … Unsicher ist …",
+            muster: "Beispiel: Ich erwarte, dass der Preis **leicht steigt** (z.B. von CHF 58.00 auf rund CHF 60.00). Wirkungskette 1: Viele wollen einen echten Baum, kurz vor Weihnachten kaufen alle (20, 45, rund 80 Bäume) → **Nachfrage steigt** → Preis ⬆. Wirkungskette 2: Der Sturm hat Bäume beschädigt → **Angebot sinkt** → Preis ⬆. **Dagegen** wirken die günstigen Bäume aus Dänemark: Wer nur einen einfachen Baum will, kauft beim Grossverteiler. Ich gewichte Nachfrage und Sturm stärker, weil sie in der letzten Woche vor Weihnachten für alle Anbieter gelten. **Unsicher** ist, wie viele Bäume der Grossverteiler hat und wie stark der Sturm die Ernte wirklich verkleinert. Jede Prognose ist richtig, wenn sie aus der Abwägung folgt.",
+            kriterien: [{ text: "Prognose eindeutig (steigt, sinkt oder bleibt)", punkte: 0.5 }, { text: "Wirkungskette 1 (Einfluss → Angebot oder Nachfrage → Preis)", punkte: 0.5 }, { text: "Wirkungskette 2 (Einfluss → Angebot oder Nachfrage → Preis)", punkte: 0.5 }, { text: "gegenläufiger Einfluss erkannt und Gewichtung begründet", punkte: 0.5 }, { text: "Unsicherheit genannt", punkte: 0.5 }] }] }
+    ]
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER - nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher (wie im Grundgeruest). Jede App hat einen eigenen Schluessel.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+const S_STAND = DATEN.app.schluessel + ":stand";
+const S_PRUEF = DATEN.app.schluessel + ":pruefung";
+let STAND = Speicher.lies(S_STAND, null) || { stationen: {}, spiele: {}, pruefungen: [] };
+function standSpeichern() { Speicher.schreib(S_STAND, STAND); }
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (w === null || w === undefined || w === false) continue;
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "disabled") k.disabled = !!w;
+    else k.setAttribute(n, w === true ? "" : w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Text mit **fett**, {{icon:name}} und Zeilenumbruch \n darstellen */
+function txt(t) {
+  const f = document.createDocumentFragment();
+  String(t == null ? "" : t).split(/(\*\*[^*]+\*\*|\{\{icon:[a-z0-9_-]+\}\}|\n)/g).forEach(teil => {
+    if (!teil) return;
+    if (teil === "\n") f.append(el("br"));
+    else if (teil.startsWith("**")) f.append(el("strong", {}, teil.slice(2, -2)));
+    else if (teil.startsWith("{{icon:")) f.append(icon(teil.slice(7, -2)));
+    else f.append(document.createTextNode(teil));
+  });
+  return f;
+}
+function nurText(t) { return String(t == null ? "" : t).replace(/\*\*/g, "").replace(/\{\{icon:([a-z0-9_-]+)\}\}/g, (m, n) => (ICON_NAME[n] || "")); }
+
+function frage(textInhalt, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog", role: "dialog" },
+    el("p", {}, textInhalt),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", type: "button", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { type: "button", onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function indizes(n) { return Array.from({ length: n }, (_, i) => i); }
+function runde05(x) { return Math.floor(x * 2 + 1e-9) / 2; }
+function pkt(x) { return (Math.round(x * 10) / 10).toString(); }
+function zahlLesen(s) {
+  const r = String(s == null ? "" : s).trim().replace(/^chf\s*/i, "").replace(/[’'\s]/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(r)) return NaN;
+  return parseFloat(r);
+}
+function uhrLesen(s) {
+  const m = String(s == null ? "" : s).trim().match(/^(\d{1,2})[.:h ](\d{2})(\s*uhr)?$/i);
+  if (!m || parseInt(m[2], 10) > 59 || parseInt(m[1], 10) > 23) return NaN;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+function uhrText(min) { const h = Math.floor(min / 60), m = min % 60; return h + "." + String(m).padStart(2, "0") + " Uhr"; }
+function normal(s) {
+  return String(s == null ? "" : s).toLowerCase().trim()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/é|è/g, "e").replace(/[^a-z0-9]/g, "");
+}
+function distanz(a, b) {
+  const d = indizes(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    let vor = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, vor + (a[i - 1] === b[j - 1] ? 0 : 1));
+      vor = t;
+    }
+  }
+  return d[b.length];
+}
+function textPasst(eingabe, loesungen) {
+  const e = normal(eingabe);
+  if (!e) return false;
+  return loesungen.some(l => {
+    const n = normal(l);
+    if (n === e) return true;
+    const erlaubt = n.length >= 9 ? 2 : (n.length >= 5 ? 1 : 0);
+    return distanz(e, n) <= erlaubt;
+  });
+}
+function sterne(anteil) { return anteil >= 0.8 ? "★★★" : anteil >= 0.6 ? "★★☆" : "★☆☆"; }
+function station(lz) { return DATEN.stationen.find(s => s.lz === lz); }
+function stationNr(lz) { return DATEN.stationen.findIndex(s => s.lz === lz) + 1; }
+function lernziel(lz) { return DATEN.lernziele.find(z => z.id === lz); }
+
+/* Aufraeumen beim Bildschirmwechsel (Timer der Spiele und der Pruefung) */
+let AUFRAEUMEN = [];
+function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
+
+/* ========================================================================
+   ICONS - Pflegesymbole und Schnittformen als eingebettetes SVG
+   (eigene Darstellung nach den Bildkarten AB 8 und den Pflegesymbol-Karten)
+   ======================================================================== */
+const ICON_NAME = {};
+const ICONS = (() => {
+  const S = 'stroke="#2b2b2b" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const kreuz = '<path d="M7 9 L57 59 M57 9 L7 59" stroke="#2b2b2b" stroke-width="3.2" stroke-linecap="round"/>';
+  const bottich = (inhalt, balken = 0) =>
+    '<path d="M6 18 q6.5 -6 13 0 t13 0 t13 0 t13 0" ' + S + '/><path d="M8 20 L14 48 H50 L56 20" ' + S + '/>' + inhalt +
+    (balken >= 1 ? '<path d="M12 54 H52" ' + S + '/>' : '') + (balken >= 2 ? '<path d="M12 60 H52" ' + S + '/>' : '');
+  const zahl = z => '<text x="32" y="42" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#2b2b2b">' + z + '</text>';
+  const hand = '<path d="M24 44 V33 M24 33 V26 M29 31 V24 M34 31 V24 M39 33 V27 M24 44 C26 47 37 47 40 43 L44 36" ' + S + '/>';
+  const punkt = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#2b2b2b"/>';
+  const tumbler = inhalt => '<rect x="8" y="8" width="48" height="48" rx="3" ' + S + '/><circle cx="32" cy="32" r="17" ' + S + '/>' + inhalt;
+  const buegel = inhalt => '<path d="M8 48 H56 L52 32 C50 24 43 21 34 21 H22 C18 28 13 37 8 48 Z" ' + S + '/><path d="M22 21 C24 14 42 14 44 22" ' + S + '/>' + inhalt;
+  const svg = (inhalt, titel) => '<svg viewBox="0 0 64 64" role="img" aria-label="' + titel + '"><title>' + titel + '</title>' + inhalt + '</svg>';
+  const o = "#c4571e", ol = "#e8a073", gr = "#5b8f3a";
+  const formen = {
+    wuerfel: '<g stroke="#333" stroke-width="1.6">' + [[14, 30], [34, 30], [24, 12], [24, 44], [44, 44]].map(([x, y]) =>
+      '<path d="M' + x + ' ' + y + ' h12 v12 h-12 z" fill="' + o + '"/><path d="M' + x + ' ' + y + ' l4 -4 h12 l-4 4 z" fill="' + ol + '"/><path d="M' + (x + 12) + ' ' + y + ' l4 -4 v12 l-4 4 z" fill="#9c4416"/>').join("") + '</g>',
+    ringe: '<g fill="none" stroke="#333" stroke-width="3"><circle cx="32" cy="22" r="13"/><circle cx="22" cy="42" r="12"/><circle cx="44" cy="42" r="11"/></g><g fill="none" stroke="#999" stroke-width="2"><circle cx="32" cy="22" r="9"/><circle cx="22" cy="42" r="8"/><circle cx="44" cy="42" r="7"/></g>',
+    staebchen: '<g fill="' + o + '" stroke="#333" stroke-width="1.5">' + [10, 19, 28, 37, 46].map((x, i) => '<rect x="' + x + '" y="' + (i % 2 ? 10 : 6) + '" width="6" height="50"/>').join("") + '</g>',
+    roeschen: '<g stroke="#333" stroke-width="1.5">' + [[32, 18], [18, 38], [46, 38]].map(([x, y]) =>
+      '<rect x="' + (x - 3) + '" y="' + (y + 6) + '" width="6" height="12" fill="#8d8d8d"/><circle cx="' + (x - 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + (x + 6) + '" cy="' + y + '" r="6" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y - 5) + '" r="6.5" fill="' + gr + '"/><circle cx="' + x + '" cy="' + (y + 2) + '" r="6" fill="' + gr + '"/>').join("") + '</g>',
+    scheiben: '<g stroke="#333" stroke-width="1.6">' + [[20, 20], [44, 20], [14, 44], [32, 46], [50, 42]].map(([x, y]) =>
+      '<circle cx="' + x + '" cy="' + y + '" r="9.5" fill="' + o + '"/><circle cx="' + x + '" cy="' + y + '" r="4.5" fill="' + ol + '" stroke="none"/>').join("") + '</g>',
+    julienne: '<g stroke="' + o + '" stroke-width="1.8">' + indizes(14).map(i => '<path d="M' + (9 + i * 3.5) + ' 58 L' + (12 + i * 3.5) + ' 6"/>').join("") + '</g>',
+    schnitze: '<g fill="#e6d6a3" stroke="#333" stroke-width="2">' + [14, 30, 46].map(y => '<path d="M12 ' + (y + 6) + ' Q32 ' + (y - 12) + ' 52 ' + (y + 6) + ' Z"/>').join("") + '</g>',
+    streifen: '<g fill="none" stroke="#b22222" stroke-width="5" stroke-linecap="round">' + [12, 24, 36, 48].map(y => '<path d="M8 ' + y + ' q12 -5 24 0 t24 0"/>').join("") + '</g>'
+  };
+  const liste = {
+    bottich60: [bottich(zahl(60)), "Waschbottich mit 60"],
+    bottich40: [bottich(zahl(40)), "Waschbottich mit 40"],
+    bottich30: [bottich(zahl(30)), "Waschbottich mit 30"],
+    bottich30b1: [bottich(zahl(30), 1), "Waschbottich mit 30, ein Balken"],
+    bottich40b1: [bottich(zahl(40), 1), "Waschbottich mit 40, ein Balken"],
+    bottich30b2: [bottich(zahl(30), 2), "Waschbottich mit 30, zwei Balken"],
+    hand: [bottich(hand), "Waschbottich mit Hand"],
+    bottichx: [bottich("") + kreuz, "Waschbottich, durchgestrichen"],
+    dreieckx: ['<path d="M32 8 L58 54 H6 Z" ' + S + '/>' + kreuz, "Dreieck, durchgestrichen"],
+    tumbler1: [tumbler(punkt(32, 32)), "Quadrat mit Kreis, ein Punkt"],
+    tumbler2: [tumbler(punkt(26, 32) + punkt(38, 32)), "Quadrat mit Kreis, zwei Punkte"],
+    tumblerx: [tumbler("") + kreuz, "Quadrat mit Kreis, durchgestrichen"],
+    buegeln1: [buegel(punkt(32, 38)), "Buegeleisen mit einem Punkt"],
+    buegeln2: [buegel(punkt(26, 38) + punkt(38, 38)), "Buegeleisen mit zwei Punkten"],
+    buegeln3: [buegel(punkt(21, 38) + punkt(32, 38) + punkt(43, 38)), "Buegeleisen mit drei Punkten"],
+    buegelnx: [buegel("") + kreuz, "Buegeleisen, durchgestrichen"],
+    kreisP: ['<circle cx="32" cy="32" r="22" ' + S + '/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#2b2b2b">P</text>', "Kreis mit P"],
+    wuerfel: [formen.wuerfel, "Bildkarte Wuerfel"], ringe: [formen.ringe, "Bildkarte Ringe"],
+    staebchen: [formen.staebchen, "Bildkarte Staebchen"], roeschen: [formen.roeschen, "Bildkarte Roeschen"],
+    scheiben: [formen.scheiben, "Bildkarte Scheiben"], julienne: [formen.julienne, "Bildkarte Julienne"],
+    schnitze: [formen.schnitze, "Bildkarte Schnitze"], streifen: [formen.streifen, "Bildkarte Streifen"]
+  };
+  const r = {};
+  for (const [n, [inhalt, titel]] of Object.entries(liste)) {
+    const t = titel.replace("Buegeleisen", "Bügeleisen").replace("Wuerfel", "Würfel").replace("Staebchen", "Stäbchen").replace("Roeschen", "Röschen");
+    r[n] = svg(inhalt, t); ICON_NAME[n] = "[" + t + "]";
+  }
+  return r;
+})();
+function icon(name, gross) {
+  const s = el("span", { class: "ico-svg" + (gross ? " gross" : "") });
+  s.innerHTML = ICONS[name] || "";
+  return s;
+}
+
+/* ========================================================================
+   AUFGABENTYPEN
+   Jeder Typ: neu(a) -> leere Antwort, fertig(a,x), anteil(a,x) -> 0..1,
+   zeichne(a, x, modus, neuZeichnen) mit modus "ueben" oder "korrektur".
+   "richtig" ist in DATEN immer ab 1 gezaehlt (1 = erste Antwort).
+   ======================================================================== */
+const BUCHST = "ABCDEFGH";
+const TYPEN = {};
+
+TYPEN.mc = {
+  neu: a => ({ ordnung: a.mischen === false ? indizes(a.antworten.length) : mischen(indizes(a.antworten.length)), wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig - 1 ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    x.ordnung.forEach((i, pos) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (i === a.richtig - 1) k += " richtig"; else if (i === x.wahl) k += " falsch"; }
+      else if (i === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-i": i,
+        onclick: () => { x.wahl = i; neu(); } }, el("span", { class: "buchst" }, BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.multi = {
+  neu: a => ({ ordnung: mischen(indizes(a.antworten.length)), wahl: [] }),
+  fertig: (a, x) => x.wahl.length > 0,
+  anteil(a, x) {
+    const r = a.richtig.map(n => n - 1);
+    const treffer = x.wahl.filter(i => r.includes(i)).length, fehl = x.wahl.filter(i => !r.includes(i)).length;
+    return Math.max(0, (treffer - fehl) / r.length);
+  },
+  zeichne(a, x, modus, neu) {
+    const r = a.richtig.map(n => n - 1);
+    const box = el("div", { class: "antworten" });
+    box.append(el("p", { class: "gedaempft" }, "Mehrere Antworten sind richtig (" + r.length + "). Tippe alle an, die stimmen."));
+    x.ordnung.forEach((i, pos) => {
+      const gew = x.wahl.includes(i);
+      let k = "antwort";
+      if (modus === "korrektur") { if (r.includes(i)) k += gew ? " richtig" : " fehlt"; else if (gew) k += " falsch"; }
+      else if (gew) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "aria-pressed": gew ? "true" : "false", "data-i": i,
+        onclick: () => { x.wahl = gew ? x.wahl.filter(j => j !== i) : x.wahl.concat(i); neu(); } },
+        el("span", { class: "buchst" }, gew ? "✓" : BUCHST[pos]), el("span", {}, txt(a.antworten[i]))));
+    });
+    return box;
+  }
+};
+
+TYPEN.wf = {
+  neu: () => ({ wahl: null }),
+  fertig: (a, x) => x.wahl !== null,
+  anteil: (a, x) => (x.wahl === a.richtig ? 1 : 0),
+  zeichne(a, x, modus, neu) {
+    const box = el("div", { class: "antworten" });
+    box.append(el("div", { class: "karte-mitte" }, txt("«" + a.aussage + "»")));
+    [[true, "✓ stimmt"], [false, "✗ stimmt nicht"]].forEach(([w, t]) => {
+      let k = "antwort";
+      if (modus === "korrektur") { if (w === a.richtig) k += " richtig"; else if (w === x.wahl) k += " falsch"; }
+      else if (w === x.wahl) k += " gewaehlt";
+      box.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", "data-w": w ? "1" : "0", onclick: () => { x.wahl = w; neu(); } }, t));
+    });
+    return box;
+  }
+};
+
+TYPEN.zuordnung = {
+  neu: a => ({ links: mischen(indizes(a.paare.length)), rechts: mischen(indizes(a.paare.length)), paar: {}, aktiv: null }),
+  fertig: (a, x) => Object.keys(x.paar).length === a.paare.length,
+  anteil: (a, x) => Object.entries(x.paar).filter(([l, r]) => +l === r).length / a.paare.length,
+  zeichne(a, x, modus, neu) {
+    if (modus === "korrektur") {
+      const t = el("div", { class: "antworten" });
+      x.links.forEach(l => {
+        const r = x.paar[l];
+        const ok = r === l;
+        t.append(el("div", { class: "antwort " + (ok ? "richtig" : "falsch") },
+          el("span", {}, txt(a.paare[l][0]), " → ", r === undefined ? "?" : txt(a.paare[r][1]),
+            ok ? null : el("span", { class: "korrektur" }, el("br"), "richtig: ", txt(a.paare[l][1])))));
+      });
+      return t;
+    }
+    const nummer = {}; x.links.forEach((l, i) => { nummer[l] = i + 1; });
+    const rechtsVon = {}; Object.entries(x.paar).forEach(([l, r]) => { rechtsVon[r] = +l; });
+    const li = el("div", { class: "spalte" }), re = el("div", { class: "spalte" });
+    x.links.forEach(l => {
+      const hat = x.paar[l] !== undefined;
+      li.append(el("button", { class: "waehlbar" + (x.aktiv === l ? " aktiv" : "") + (hat ? " gewaehlt" : ""), type: "button", "data-l": l,
+        onclick: () => { if (hat) { delete x.paar[l]; x.aktiv = l; } else x.aktiv = (x.aktiv === l ? null : l); neu(); } },
+        txt(a.paare[l][0]), hat ? el("span", { class: "nr" }, nummer[l]) : null));
+    });
+    x.rechts.forEach(r => {
+      const von = rechtsVon[r];
+      re.append(el("button", { class: "waehlbar" + (von !== undefined ? " gewaehlt" : ""), type: "button", "data-r": r,
+        onclick: () => {
+          if (x.aktiv === null) { if (von !== undefined) { delete x.paar[von]; neu(); } return; }
+          if (von !== undefined) delete x.paar[von];
+          x.paar[x.aktiv] = r; x.aktiv = null; neu();
+        } }, txt(a.paare[r][1]), von !== undefined ? el("span", { class: "nr" }, nummer[von]) : null));
+    });
+    return el("div", {},
+      el("p", { class: "gedaempft" }, "Tippe links an, dann rechts. Antippen eines Paars löst es wieder."),
+      el("div", { class: "zwei-spalten" }, li, re));
+  }
+};
+
+TYPEN.reihenfolge = {
+  neu(a) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let rest = indizes(n).slice(fix), m;
+    do { m = mischen(rest); } while (n - fix > 1 && m.every((v, i) => v === rest[i]));
+    return { ordnung: indizes(fix).concat(m) };
+  },
+  fertig: () => true,
+  anteil(a, x) {
+    const fix = a.fix || 0, n = a.schritte.length;
+    let r = 0; for (let i = fix; i < n; i++) if (x.ordnung[i] === i) r++;
+    return r / (n - fix);
+  },
+  zeichne(a, x, modus, neu) {
+    const fix = a.fix || 0;
+    const ul = el("ol", { class: "reihe" });
+    x.ordnung.forEach((s, pos) => {
+      const fest = pos < fix;
+      let k = "";
+      if (modus === "korrektur" && !fest) k = s === pos ? "richtig" : "falsch";
+      const hoch = el("button", { type: "button", "aria-label": "nach oben", disabled: modus === "korrektur" || fest || pos <= fix,
+        onclick: () => { [x.ordnung[pos - 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos - 1]]; x.beruehrt = true; neu(); } }, "▲");
+      const runter = el("button", { type: "button", "aria-label": "nach unten", disabled: modus === "korrektur" || fest || pos >= x.ordnung.length - 1,
+        onclick: () => { [x.ordnung[pos + 1], x.ordnung[pos]] = [x.ordnung[pos], x.ordnung[pos + 1]]; x.beruehrt = true; neu(); } }, "▼");
+      ul.append(el("li", { class: k, "data-s": s }, el("span", { class: "pos" }, pos + 1),
+        el("span", { class: "inhalt" }, txt(a.schritte[s]), fest ? el("span", { class: "gedaempft" }, " (vorgegeben)") : null,
+          modus === "korrektur" && s !== pos ? el("span", { class: "korrektur" }, el("br"), "gehört auf Platz " + (s + 1)) : null),
+        modus === "korrektur" ? null : hoch, modus === "korrektur" ? null : runter));
+    });
+    return el("div", {}, modus === "korrektur" ? null : el("p", { class: "gedaempft" }, "Verschiebe die Schritte mit ▲ und ▼."), ul);
+  }
+};
+
+TYPEN.luecke = {
+  neu: a => ({ wahl: a.loesungen.map(() => ""), bank: mischen(a.wortbank) }),
+  fertig: (a, x) => x.wahl.every(w => w !== ""),
+  anteil: (a, x) => x.wahl.filter((w, i) => w === a.loesungen[i]).length / a.loesungen.length,
+  zeichne(a, x, modus) {
+    const p = el("div", { class: "lueckentext" });
+    a.text.split(/(\{\{\d+\}\})/).forEach(teil => {
+      const m = teil.match(/^\{\{(\d+)\}\}$/);
+      if (!m) { p.append(txt(teil)); return; }
+      const i = +m[1];
+      const ok = x.wahl[i] === a.loesungen[i];
+      const s = el("select", { "aria-label": "Lücke " + (i + 1), disabled: modus === "korrektur",
+        class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "",
+        onchange: e => { x.wahl[i] = e.target.value; } },
+        el("option", { value: "" }, "…"), x.bank.map(w => el("option", { value: w }, w)));
+      s.value = x.wahl[i];
+      p.append(s);
+      if (modus === "korrektur" && !ok) p.append(el("span", { class: "korrektur" }, " (" + a.loesungen[i] + ") "));
+    });
+    return p;
+  }
+};
+
+TYPEN.zahl = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => { const z = zahlLesen(x.eingabe); return !isNaN(z) && Math.abs(z - a.loesung) <= (a.toleranz || 0) + 1e-9 ? 1 : 0; },
+  zeichne(a, x, modus) {
+    const ok = TYPEN.zahl.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      autocomplete: "off", "aria-label": "Ergebnis", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {},
+      el("div", { class: "zeile" }, a.vor ? el("span", { class: "einheit" }, a.vor) : null, inp, a.einheit ? el("span", { class: "einheit" }, a.einheit) : null),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || String(a.loesung) + (a.einheit ? " " + a.einheit : ""))) : null);
+  }
+};
+
+TYPEN.uhrzeit = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (uhrLesen(x.eingabe) === uhrLesen(a.loesung) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.uhrzeit.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz" + (modus === "korrektur" ? (ok ? " richtig" : " falsch") : ""),
+      placeholder: "z.B. 10.35", autocomplete: "off", "aria-label": "Uhrzeit", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, el("div", { class: "zeile" }, inp, el("span", { class: "einheit" }, "Uhr")),
+      modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: ", txt(a.rechenweg || a.loesung + " Uhr")) : null);
+  }
+};
+
+TYPEN.text = {
+  neu: () => ({ eingabe: "" }),
+  fertig: (a, x) => String(x.eingabe).trim() !== "",
+  anteil: (a, x) => (textPasst(x.eingabe, a.loesungen) ? 1 : 0),
+  zeichne(a, x, modus) {
+    const ok = TYPEN.text.anteil(a, x) === 1;
+    const inp = el("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Antwort",
+      class: modus === "korrektur" ? (ok ? "richtig" : "falsch") : "", disabled: modus === "korrektur", oninput: e => { x.eingabe = e.target.value; } });
+    inp.value = x.eingabe;
+    return el("div", {}, inp, modus === "korrektur" ? el("p", { class: "korrektur" }, "Lösung: " + a.loesungen[0]) : null);
+  }
+};
+
+TYPEN.tabelle = {
+  neu: a => ({ wahl: a.zeilen.map(() => null), ordnung: a.mischen === false ? indizes(a.zeilen.length) : mischen(indizes(a.zeilen.length)) }),
+  fertig: (a, x) => x.wahl.every(w => w !== null),
+  anteil: (a, x) => a.zeilen.filter((z, i) => x.wahl[i] === z.richtig - 1).length / a.zeilen.length,
+  zeichne(a, x, modus, neu) {
+    const t = el("table", { class: "tab-wahl" });
+    x.ordnung.forEach(i => {
+      const z = a.zeilen[i];
+      const opt = el("div", { class: "optionen" });
+      a.spalten.forEach((s, j) => {
+        let k = "waehlbar";
+        if (modus === "korrektur") { if (j === z.richtig - 1) k += x.wahl[i] === j ? " richtig" : " fehlt"; else if (x.wahl[i] === j) k += " falsch"; }
+        else if (x.wahl[i] === j) k += " gewaehlt";
+        opt.append(el("button", { class: k, type: "button", disabled: modus === "korrektur", style: "width:auto;padding-right:12px", "data-z": i, "data-s": j,
+          onclick: () => { x.wahl[i] = j; neu(); } }, s));
+      });
+      t.append(el("tr", {}, el("td", {}, txt(z.text)), el("td", {}, opt)));
+    });
+    return t;
+  }
+};
+
+TYPEN.fehlersuche = {
+  neu(a) {
+    const pool = a.saetze.filter(s => s.fehler).map(s => s.richtig_ist).concat(a.zusatz || []);
+    return { markiert: a.saetze.map(() => false), verb: a.saetze.map(() => ""), pool: mischen(pool) };
+  },
+  fertig: (a, x) => x.markiert.some(m => m) && x.markiert.every((m, i) => !m || x.verb[i] !== ""),
+  anteil(a, x) {
+    let p = 0; const n = a.saetze.filter(s => s.fehler).length;
+    a.saetze.forEach((s, i) => {
+      if (x.markiert[i] && s.fehler) { p += 0.5; if (x.verb[i] === s.richtig_ist) p += 0.5; }
+      else if (x.markiert[i] && !s.fehler) p -= 0.5;
+    });
+    return Math.max(0, p / n);
+  },
+  zeichne(a, x, modus, neu) {
+    const box = el("div", {});
+    if (modus !== "korrektur") box.append(el("p", { class: "gedaempft" }, "Tippe bei jedem falschen Satz auf «Fehler». Wähle dann, wie es richtig ist."));
+    a.saetze.forEach((s, i) => {
+      const m = x.markiert[i];
+      const zeile = el("div", { class: "satz" + (m ? " markiert" : "") }, el("span", { class: "nr" }, (i + 1) + "."));
+      const inhalt = el("div", { class: "inhalt" }, txt(s.text));
+      if (modus === "korrektur") {
+        let urteil;
+        if (s.fehler && m) urteil = el("div", { class: "korrektur" }, x.verb[i] === s.richtig_ist ? "✓ Fehler gefunden und richtig verbessert." : "✓ Fehler gefunden. Richtig ist: " + s.richtig_ist);
+        else if (s.fehler) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Hier ist ein Fehler. Richtig ist: " + s.richtig_ist);
+        else if (m) urteil = el("div", { class: "korrektur", style: "color:#8c271f" }, "✗ Dieser Satz stimmt.");
+        if (m && x.verb[i]) inhalt.append(el("div", { class: "gedaempft" }, "Deine Verbesserung: " + x.verb[i]));
+        if (urteil) inhalt.append(urteil);
+      } else if (m) {
+        const sel = el("select", { "aria-label": "So ist es richtig", onchange: e => { x.verb[i] = e.target.value; } },
+          el("option", { value: "" }, "So ist es richtig: …"), x.pool.map(v => el("option", { value: v }, v)));
+        sel.value = x.verb[i];
+        inhalt.append(el("div", { style: "margin-top:6px" }, sel));
+      }
+      zeile.append(inhalt);
+      if (modus !== "korrektur") zeile.append(el("button", { type: "button", class: m ? "primaer" : "", "data-satz": i,
+        onclick: () => { x.markiert[i] = !m; if (m) x.verb[i] = ""; neu(); } }, m ? "Fehler ✓" : "Fehler?"));
+      box.append(zeile);
+    });
+    return box;
+  }
+};
+
+TYPEN.offen = {
+  neu: a => ({ text: "", haken: a.kriterien.map(() => false) }),
+  fertig: () => true,
+  anteil(a, x) {
+    const tot = a.kriterien.reduce((s, k) => s + (k.punkte || 1), 0);
+    return a.kriterien.reduce((s, k, i) => s + (x.haken[i] ? (k.punkte || 1) : 0), 0) / tot;
+  },
+  zeichne(a, x, modus, neu, nurLesen) {
+    if (modus !== "korrektur") {
+      const ta = el("textarea", { "aria-label": "Deine Antwort", placeholder: a.satzanfang || "Schreibe deine Antwort in ganzen Sätzen.",
+        oninput: e => { x.text = e.target.value; } });
+      ta.value = x.text;
+      return el("div", {}, a.satzanfang ? el("p", { class: "gedaempft" }, "Satzanfang: " + a.satzanfang) : null, ta);
+    }
+    const box = el("div", {});
+    box.append(el("p", { class: "gedaempft" }, "Deine Antwort:"), el("div", { class: "muster", style: "border-left-color:#999;background:#fafafa" }, x.text.trim() ? x.text : "(keine Antwort)"));
+    box.append(el("p", { class: "gedaempft" }, "Musterlösung:"), el("div", { class: "muster" }, txt(a.muster)));
+    box.append(el("p", { style: "font-weight:600" }, "Hake ab, was in deiner Antwort steht:"));
+    a.kriterien.forEach((k, i) => {
+      const cb = el("input", { type: "checkbox", disabled: !!nurLesen, onchange: e => { x.haken[i] = e.target.checked; if (neu) neu(true); } });
+      cb.checked = x.haken[i];
+      box.append(el("label", { class: "kriterium" }, cb, el("span", {}, txt(k.text), k.punkte ? el("span", { class: "gedaempft" }, " (" + pkt(k.punkte) + " P.)") : null)));
+    });
+    return box;
+  }
+};
+
+function materialZeichnen(material) {
+  if (!material) return null;
+  const box = el("div", { class: "material" });
+  material.forEach(m => {
+    if (m.typ === "tabelle") {
+      const t = el("table", {});
+      if (m.kopf) t.append(el("tr", {}, m.kopf.map(k => el("th", {}, txt(k)))));
+      m.zeilen.forEach(z => t.append(el("tr", {}, z.map(c => el("td", {}, txt(c))))));
+      box.append(m.titel ? el("p", { class: "gedaempft" }, m.titel) : null, t);
+    } else if (m.typ === "info") box.append(el("div", { class: "info" }, txt(m.text)));
+    else if (m.typ === "icon") box.append(el("div", { style: "text-align:center" }, icon(m.name, true)));
+    else box.append(el("p", {}, txt(m.text)));
+  });
+  return box;
+}
+
+/* Eine Aufgabe (oder ein Teil einer Pruefungsaufgabe) zeichnen */
+function aufgabeKarte(a, x, modus, neu, nurLesen) {
+  const T = TYPEN[a.typ];
+  return el("div", {},
+    a.frage ? el("p", { class: "frage" }, txt(a.frage)) : null,
+    a.bild ? el("div", { style: "text-align:center" }, icon(a.bild, true)) : null,
+    materialZeichnen(a.material),
+    T.zeichne(a, x, modus, neu, nurLesen));
+}
+
+/* ========================================================================
+   4. ZUSTAND
+   ======================================================================== */
+const Zustand = { bildschirm: "start", station: 0, uebung: 0, antwort: null, geprueft: false, ergebnisse: [], spiel: null, pruefung: null, pruefAnsicht: 0 };
+
+/* ========================================================================
+   5. BILDSCHIRME
+   ======================================================================== */
+function gehe(bildschirm, werte = {}) {
+  Object.assign(Zustand, werte, { bildschirm });
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+function zeichnen() {
+  AUFRAEUMEN.forEach(fn => { try { fn(); } catch (e) {} });
+  AUFRAEUMEN = [];
+  buehne.replaceChildren();
+  ({ start: startBild, pfad: pfadBild, station: stationBild, uebung: uebungBild, stationEnde: stationEndeBild,
+     spiele: spieleBild, spiel: spielBild, pruefStart: pruefStartBild, pruefung: pruefungBild,
+     selbstkorrektur: selbstkorrekturBild, auswertung: auswertungBild, durchsicht: durchsichtBild }[Zustand.bildschirm])();
+}
+function kopfleiste(...rechts) {
+  return el("div", { class: "kopfleiste nicht-drucken" },
+    Zustand.bildschirm !== "start" ? el("button", { class: "zurueck klein", type: "button", onclick: () => gehe("start") }, "⌂ Start") : null,
+    el("div", { class: "titel" }, DATEN.app.kurztitel), ...rechts);
+}
+function stationAnteil(lz) {
+  const s = STAND.stationen[lz];
+  return s ? s.richtig / s.total : null;
+}
+
+function startBild() {
+  let lauf = Speicher.lies(S_PRUEF, null);
+  if (lauf && (!Array.isArray(lauf.antworten) || lauf.antworten.length !== DATEN.pruefung.aufgaben.length)) { Speicher.loesche(S_PRUEF); lauf = null; }
+  const fertig = DATEN.stationen.filter(s => STAND.stationen[s.lz]).length;
+  const letzte = STAND.pruefungen[STAND.pruefungen.length - 1];
+  buehne.append(
+    el("div", { class: "karte akzent" },
+      el("h1", {}, DATEN.app.titel),
+      el("p", {}, DATEN.app.untertitel),
+      el("h2", {}, "Das kannst du nach dem Üben"),
+      el("ul", { class: "izk" }, DATEN.lernziele.map(z => {
+        const an = stationAnteil(z.id);
+        return el("li", {}, el("span", { class: "lz" }, z.id), el("span", { style: "flex:1" }, z.text, " ",
+          el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)), an !== null ? el("span", { class: "sterne", title: "Lernpfad" }, sterne(an)) : null);
+      })),
+      el("p", { class: "gedaempft" }, "gL = grundlegendes Lernziel (für die Note 4) · aL = anspruchsvolles Lernziel (für die Noten 5 und 6)")),
+    el("div", { class: "menue" },
+      el("button", { type: "button", id: "menue-pfad", onclick: () => gehe("pfad") }, el("span", { class: "gross" }, "🧭"), el("strong", {}, "Lernpfad"),
+        el("span", { class: "gedaempft" }, DATEN.stationen.length + " Stationen · erledigt: " + fertig)),
+      el("button", { type: "button", id: "menue-spiele", onclick: () => gehe("spiele") }, el("span", { class: "gross" }, "🎮"), el("strong", {}, "Spiele"),
+        el("span", { class: "gedaempft" }, DATEN.spiele.map(s => s.titel).join(" · "))),
+      el("button", { type: "button", id: "menue-pruefung", onclick: () => gehe(lauf ? "pruefung" : "pruefStart", lauf ? { pruefung: lauf } : {}) },
+        el("span", { class: "gross" }, "📝"), el("strong", {}, lauf ? "Prüfung üben (weiter)" : "Prüfung üben"),
+        el("span", { class: "gedaempft" }, letzte ? "zuletzt: " + pkt(letzte.punkte) + " von " + pkt(letzte.max) + " Punkten" : "Probeprüfung mit Auswertung"))),
+    el("div", { class: "karte" },
+      el("h3", {}, "So übst du"),
+      el("p", {}, DATEN.app.anleitung),
+      el("div", { class: "zeile" },
+        el("button", { type: "button", class: "klein", onclick: () => frage("Willst du deinen ganzen Fortschritt auf diesem Gerät löschen?", () => {
+          STAND = { stationen: {}, spiele: {}, pruefungen: [] }; standSpeichern(); Speicher.loesche(S_PRUEF); gehe("start");
+        }, "Löschen") }, "Fortschritt löschen"),
+        el("span", { class: "gedaempft" }, Speicher.dauerhaft ? "Dein Fortschritt bleibt auf diesem Gerät gespeichert." : "In dieser Ansicht wird nichts dauerhaft gespeichert."))),
+    el("p", { class: "fuss" }, DATEN.app.fuss));
+}
+
+function pfadBild() {
+  buehne.append(kopfleiste(),
+    el("h1", {}, "🧭 Lernpfad"),
+    el("p", { class: "gedaempft" }, "Die Stationen folgen den Lernzielen. Jede Station hat eine kurze Erklärung und Übungen mit Rückmeldung."),
+    el("ol", { class: "pfad" }, DATEN.stationen.map((s, i) => {
+      const an = stationAnteil(s.lz), z = lernziel(s.lz);
+      return el("li", {}, el("span", { class: "knoten" + (an !== null ? " fertig" : "") }, an !== null ? "✓" : i + 1),
+        el("button", { type: "button", "data-station": i, onclick: () => gehe("station", { station: i }) },
+          el("span", { class: "ico" }, s.icon),
+          el("span", { style: "flex:1" }, el("strong", {}, s.titel), el("br"),
+            el("span", { class: "gedaempft" }, s.lz + " · " + s.uebungen.length + " Übungen "), el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          an !== null ? el("span", { class: "sterne" }, sterne(an)) : null));
+    })));
+}
+
+function stationBild() {
+  const s = DATEN.stationen[Zustand.station], z = lernziel(s.lz);
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("pfad") }, "Lernpfad")),
+    el("div", { class: "karte akzent" },
+      el("p", { class: "gedaempft" }, "Station " + (Zustand.station + 1) + " von " + DATEN.stationen.length + " · " + s.lz + " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+      el("h1", {}, s.icon + " " + s.titel),
+      el("p", {}, el("strong", {}, z.text)),
+      el("div", { class: "merke" }, el("h3", {}, "Das musst du wissen"), el("ul", {}, s.merke.map(m => el("li", {}, txt(m))))),
+      s.wortspeicher ? el("div", {}, el("h3", {}, "Wortspeicher"), el("div", { class: "wortspeicher" }, s.wortspeicher.map(w => el("span", {}, w)))) : null,
+      el("p", { class: "gedaempft" }, "Wo üben: " + s.wo),
+      el("div", { class: "zeile" },
+        el("button", { class: "primaer", type: "button", id: "uebungen-starten", onclick: () => uebungenStarten() }, "Übungen starten (" + s.uebungen.length + ")"))));
+}
+function uebungenStarten() {
+  const s = DATEN.stationen[Zustand.station];
+  gehe("uebung", { uebung: 0, ergebnisse: [], geprueft: false, antwort: TYPEN[s.uebungen[0].typ].neu(s.uebungen[0]) });
+}
+
+function uebungBild() {
+  const s = DATEN.stationen[Zustand.station], a = s.uebungen[Zustand.uebung], T = TYPEN[a.typ];
+  const x = Zustand.antwort;
+  const n = s.uebungen.length;
+  const karte = el("div", { class: "karte" });
+  const hinweis = el("p", { class: "gedaempft verborgen" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKarte(a, x, Zustand.geprueft ? "korrektur" : "ueben", zeichneKarte));
+    if (a.tipp && !Zustand.geprueft) karte.append(el("details", {}, el("summary", {}, "Tipp anzeigen"), el("p", {}, txt(a.tipp))));
+    if (Zustand.geprueft) {
+      const an = T.anteil(a, x);
+      const kl = a.typ === "offen" ? "" : (an === 1 ? "ok" : an >= 0.5 ? "halb" : "nein");
+      const kopf = a.typ === "offen" ? "Vergleiche mit der Musterlösung. " : (an === 1 ? "Richtig. " : an >= 0.5 ? "Teilweise richtig. " : "Noch nicht. ");
+      karte.append(el("div", { class: "rueckmeldung " + kl }, el("strong", {}, kopf), a.erklaerung ? txt(a.erklaerung) : null));
+      karte.append(el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "weiter", onclick: weiter },
+        Zustand.uebung + 1 < n ? "Weiter" : "Station abschliessen")));
+    } else {
+      karte.append(hinweis, el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "pruefen",
+        onclick: () => {
+          if (!T.fertig(a, x)) { hinweis.textContent = "Beantworte zuerst alles."; hinweis.classList.remove("verborgen"); return; }
+          Zustand.geprueft = true; zeichneKarte();
+        } }, a.typ === "offen" ? "Lösung zeigen" : "Antwort prüfen")));
+    }
+  };
+  const weiter = () => {
+    Zustand.ergebnisse.push(T.anteil(a, x));
+    if (Zustand.uebung + 1 < n) {
+      const naechste = s.uebungen[Zustand.uebung + 1];
+      gehe("uebung", { uebung: Zustand.uebung + 1, geprueft: false, antwort: TYPEN[naechste.typ].neu(naechste) });
+    } else {
+      const richtig = Zustand.ergebnisse.reduce((p, q) => p + q, 0);
+      const alt = STAND.stationen[s.lz];
+      if (!alt || richtig / n >= alt.richtig / alt.total) STAND.stationen[s.lz] = { richtig, total: n };
+      standSpeichern();
+      gehe("stationEnde");
+    }
+  };
+  zeichneKarte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("station") }, "Erklärung")),
+    el("p", { class: "gedaempft" }, s.icon + " " + s.titel + " · Übung " + (Zustand.uebung + 1) + " von " + n),
+    el("div", { class: "leiste" }, el("i", { style: "width:" + (Zustand.uebung / n * 100) + "%" })),
+    karte);
+}
+
+function stationEndeBild() {
+  const s = DATEN.stationen[Zustand.station], n = s.uebungen.length;
+  const r = Zustand.ergebnisse.reduce((p, q) => p + q, 0), an = r / n;
+  const naechste = Zustand.station + 1 < DATEN.stationen.length;
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h1", {}, an >= 0.8 ? "Super gemacht!" : an >= 0.6 ? "Gut gemacht!" : "Station geschafft"),
+      el("p", { class: "sterne", style: "font-size:2rem" }, sterne(an)),
+      el("p", {}, pkt(r) + " von " + n + " Übungen richtig."),
+      el("p", { class: "gedaempft" }, an >= 0.8 ? "Du bist bereit für dieses Lernziel." : "Übe die Station nochmals oder schau dir die Erklärung und «" + s.wo + "» an."),
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { type: "button", onclick: uebungenStarten }, "Nochmals üben"),
+        naechste ? el("button", { class: "primaer", type: "button", id: "naechste-station", onclick: () => gehe("station", { station: Zustand.station + 1 }) }, "Nächste Station") : null,
+        el("button", { type: "button", id: "zum-pfad", class: naechste ? "" : "primaer", onclick: () => gehe("pfad") }, "Zum Lernpfad"))));
+}
+
+/* ---------- Spiele ---------- */
+const SPIELE = {};
+/* Uhren der Spiele: werden beim Neustart und beim Verlassen gestoppt */
+const SpielUhr = {
+  ids: [],
+  intervall(fn, ms) { const i = setInterval(fn, ms); this.ids.push(i); return i; },
+  spaeter(fn, ms) { const i = setTimeout(fn, ms); this.ids.push(i); return i; },
+  stop() { this.ids.forEach(i => { clearInterval(i); clearTimeout(i); }); this.ids = []; }
+};
+function anzeigeFeld(text) { return el("span", {}, text); }
+function sekText(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function spieleBild() {
+  buehne.append(kopfleiste(), el("h1", {}, "🎮 Spiele"),
+    el("p", { class: "gedaempft" }, "Wiederhole spielerisch. Deine Bestwerte bleiben auf diesem Gerät."),
+    el("div", { class: "menue" }, DATEN.spiele.map((sp, i) => {
+      const best = STAND.spiele[sp.id];
+      return el("button", { type: "button", "data-spiel": sp.id, onclick: () => gehe("spiel", { spiel: i }) },
+        el("span", { class: "gross" }, sp.icon), el("strong", {}, sp.titel), el("span", { class: "gedaempft" }, sp.kurz),
+        best ? el("span", { class: "chip" }, "Bestwert: " + best.text) : null);
+    })));
+}
+function spielBild() {
+  const sp = DATEN.spiele[Zustand.spiel];
+  const flaeche = el("div", {});
+  beimVerlassen(() => SpielUhr.stop());
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("spiele") }, "Spiele")),
+    el("h1", {}, sp.icon + " " + sp.titel), flaeche);
+  const regel = () => {
+    SpielUhr.stop();
+    flaeche.replaceChildren(el("div", { class: "karte" }, el("h3", {}, "So geht es"), el("p", {}, txt(sp.regel)),
+      sp.daten.runden ? el("div", {}, el("p", { class: "gedaempft" }, "Wähle eine Runde:"),
+        el("div", { class: "zeile" }, sp.daten.runden.map((r, i) => el("button", { type: "button", class: i === 0 ? "primaer" : "", "data-runde": i,
+          onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende, i) }, r.titel))))
+        : el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "spiel-start", onclick: () => SPIELE[sp.typ].start(sp, flaeche, ende) }, "Los geht's"))));
+  };
+  /* ende(wert, text, besserAls, details): besserAls(neu, alt) entscheidet ueber den Bestwert */
+  const ende = (wert, textErgebnis, besserAls, details) => {
+    SpielUhr.stop();
+    const alt = STAND.spiele[sp.id];
+    const neu = !alt || besserAls(wert, alt.wert);
+    if (neu) { STAND.spiele[sp.id] = { wert, text: textErgebnis }; standSpeichern(); }
+    flaeche.replaceChildren(el("div", { class: "karte akzent", style: "text-align:center" },
+      el("h2", {}, "Ergebnis: " + textErgebnis),
+      neu ? el("p", {}, "🏆 Neuer Bestwert!") : el("p", { class: "gedaempft" }, "Bestwert: " + alt.text),
+      details || null,
+      el("div", { class: "zeile", style: "justify-content:center" },
+        el("button", { class: "primaer", type: "button", id: "nochmals", onclick: regel }, "Nochmals spielen"),
+        el("button", { type: "button", onclick: () => gehe("spiele") }, "Andere Spiele"))));
+  };
+  regel();
+}
+
+/* ---------- Pruefung ueben ---------- */
+const P = DATEN.pruefung;
+const P_MAX = P.aufgaben.reduce((s, a) => s + a.teile.reduce((t, x) => t + x.punkte, 0), 0);
+function pruefStartBild() {
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "📝 Prüfung üben"),
+      el("p", {}, P.einleitung),
+      el("ul", {}, el("li", {}, P.aufgaben.length + " Aufgaben, " + pkt(P_MAX) + " Punkte"), el("li", {}, "Zeit: " + P.zeit + " Minuten (die Uhr läuft mit, du darfst aber fertig machen)"),
+        el("li", {}, "Hilfsmittel: " + (P.hilfsmittel || "keine")), el("li", {}, "Am Schluss korrigierst du offene Antworten selbst mit der Musterlösung.")),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "pruefung-starten", onclick: () => {
+        const pr = { start: Date.now(), index: 0, antworten: P.aufgaben.map(a => a.teile.map(t => TYPEN[t.typ].neu(t))) };
+        Speicher.schreib(S_PRUEF, pr);
+        gehe("pruefung", { pruefung: pr });
+      } }, "Probeprüfung starten"))));
+}
+function pruefSichern() { Speicher.schreib(S_PRUEF, Zustand.pruefung); }
+function aufgabeKopf(a) {
+  const p = a.teile.reduce((t, x) => t + x.punkte, 0);
+  const lz = Array.isArray(a.lz) ? a.lz.join(", ") : a.lz;
+  return el("div", {}, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr + " · " + lz + " · " + pkt(p) + (p === 1 ? " Punkt" : " Punkte")),
+    el("h2", {}, txt(a.auftrag)), materialZeichnen(a.material));
+}
+function pruefungBild() {
+  const pr = Zustand.pruefung, a = P.aufgaben[pr.index];
+  const uhr = el("span", { class: "uhr", id: "uhr" });
+  const tick = () => {
+    const rest = P.zeit * 60 - Math.floor((Date.now() - pr.start) / 1000);
+    if (rest > 0) { uhr.textContent = "⏱ " + Math.floor(rest / 60) + ":" + String(rest % 60).padStart(2, "0"); uhr.classList.toggle("knapp", rest < 180); }
+    else { uhr.textContent = "⏱ Zeit um: mach fertig"; uhr.classList.add("knapp"); }
+  };
+  tick(); const t = setInterval(tick, 1000); beimVerlassen(() => clearInterval(t));
+  const karte = el("div", { class: "karte" });
+  const zeichneKarte = () => {
+    karte.replaceChildren(aufgabeKopf(a), ...a.teile.map((teil, i) => el("div", { style: "margin-top:12px", "data-teil": i },
+      a.teile.length > 1 ? el("p", { class: "gedaempft" }, BUCHST[i].toLowerCase() + ") " + pkt(teil.punkte) + " P.") : null,
+      aufgabeKarte(teil, pr.antworten[pr.index][i], "ueben", () => { pruefSichern(); zeichneKarte(); }))));
+  };
+  karte.addEventListener("input", pruefSichern);
+  karte.addEventListener("change", pruefSichern);
+  zeichneKarte();
+  const letzte = pr.index === P.aufgaben.length - 1;
+  const beantwortet = i => pr.antworten[i].some((x, j) => { const t = P.aufgaben[i].teile[j];
+    if (t.typ === "offen") return x.text.trim() !== ""; if (t.typ === "reihenfolge") return !!x.beruehrt; return TYPEN[t.typ].fertig(t, x); });
+  buehne.append(kopfleiste(uhr),
+    el("div", { class: "navchips nicht-drucken" }, P.aufgaben.map((b, i) => el("button", { type: "button",
+      class: (beantwortet(i) ? "beantwortet" : "") + (i === pr.index ? " aktuell" : ""), onclick: () => { pr.index = i; pruefSichern(); gehe("pruefung"); } }, b.nr))),
+    karte,
+    el("div", { class: "zeile" },
+      pr.index > 0 ? el("button", { type: "button", onclick: () => { pr.index--; pruefSichern(); gehe("pruefung"); } }, "← Zurück") : null,
+      el("span", { style: "flex:1" }),
+      letzte ? el("button", { class: "primaer", type: "button", id: "abgeben", onclick: () => frage("Willst du die Probeprüfung abgeben? Danach siehst du die Auswertung.", abgeben, "Abgeben") }, "Abgeben")
+        : el("button", { class: "primaer", type: "button", id: "p-weiter", onclick: () => { pr.index++; pruefSichern(); gehe("pruefung"); } }, "Weiter →")));
+}
+function abgeben() {
+  Zustand.pruefung.abgegeben = Date.now();
+  Speicher.loesche(S_PRUEF);
+  const offen = P.aufgaben.some(a => a.teile.some(t => t.typ === "offen"));
+  gehe(offen ? "selbstkorrektur" : "auswertung", { pruefAnsicht: 0 });
+  if (!offen) ergebnisSpeichern();
+}
+function selbstkorrekturBild() {
+  const pr = Zustand.pruefung;
+  const liste = [];
+  P.aufgaben.forEach((a, i) => a.teile.forEach((t, j) => { if (t.typ === "offen") liste.push([a, t, pr.antworten[i][j]]); }));
+  buehne.append(kopfleiste(),
+    el("h1", {}, "Selbst korrigieren"),
+    el("p", {}, "Vergleiche deine Antworten mit der Musterlösung. Hake nur ab, was wirklich in deiner Antwort steht. Jeder Haken gibt die angegebenen Punkte."),
+    ...liste.map(([a, t, x]) => el("div", { class: "karte" }, el("p", { class: "gedaempft" }, "Aufgabe " + a.nr), el("p", { class: "frage" }, txt(a.auftrag)),
+      t.frage ? el("p", {}, txt(t.frage)) : null, TYPEN.offen.zeichne(t, x, "korrektur"))),
+    el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "zur-auswertung", onclick: () => { ergebnisSpeichern(); gehe("auswertung"); } }, "Zur Auswertung")));
+}
+function pruefPunkte() {
+  const pr = Zustand.pruefung;
+  return P.aufgaben.map((a, i) => a.teile.map((t, j) => {
+    const an = TYPEN[t.typ].anteil(t, pr.antworten[i][j]);
+    return t.typ === "offen" ? Math.round(an * t.punkte * 2) / 2 : runde05(an * t.punkte);
+  }));
+}
+function proLernziel(punkte) {
+  const r = {};
+  DATEN.lernziele.forEach(z => { r[z.id] = { erreicht: 0, max: 0 }; });
+  P.aufgaben.forEach((a, i) => {
+    const lzs = Array.isArray(a.lz) ? a.lz : [a.lz];
+    const max = a.teile.reduce((s, t) => s + t.punkte, 0), err = punkte[i].reduce((s, p) => s + p, 0);
+    lzs.forEach(lz => { r[lz].erreicht += err / lzs.length; r[lz].max += max / lzs.length; });
+  });
+  return r;
+}
+function ergebnisSpeichern() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0);
+  const lz = proLernziel(p);
+  STAND.pruefungen.push({ zeit: Date.now(), punkte: tot, max: P_MAX, lz: Object.fromEntries(Object.entries(lz).map(([k, v]) => [k, Math.round(v.erreicht / v.max * 100)])) });
+  STAND.pruefungen = STAND.pruefungen.slice(-20);
+  standSpeichern();
+}
+function auswertungBild() {
+  const p = pruefPunkte(), tot = p.flat().reduce((s, x) => s + x, 0), lz = proLernziel(p);
+  const prozent = Math.round(tot / P_MAX * 100);
+  buehne.append(kopfleiste(),
+    el("div", { class: "karte akzent" },
+      el("h1", {}, "Auswertung Probeprüfung"),
+      el("p", { style: "font-size:1.3rem;font-weight:700" }, pkt(tot) + " von " + pkt(P_MAX) + " Punkten (" + prozent + " %)"),
+      el("div", { class: "leiste" }, el("i", { style: "width:" + prozent + "%" })),
+      el("p", { class: "gedaempft" }, "Zum Vergleich: In der Lernkontrolle ist sie ab 60 % genügend (Note 4). Wichtiger als die Punkte ist, was du bei jedem Lernziel schon kannst.")),
+    el("div", { class: "karte" }, el("h2", {}, "Deine Lernziele"),
+      DATEN.lernziele.map(z => {
+        const w = lz[z.id]; if (!w.max) return null;
+        const an = w.erreicht / w.max, ok = an >= 0.67, st = station(z.id);
+        return el("div", { class: "lz-zeile" },
+          el("p", {}, el("strong", {}, z.id + " "), z.text, " ", el("span", { class: "chip" + (z.art === "aL" ? " al" : "") }, z.art)),
+          el("div", { class: "leiste" }, el("i", { style: "width:" + Math.round(an * 100) + "%" })),
+          el("p", {}, el("span", { class: "status " + (ok ? "ok" : "ueben") }, ok ? "✓ Das kannst du schon. " : "↻ Das übst du noch. "),
+            el("span", { class: "gedaempft" }, pkt(w.erreicht) + " von " + pkt(w.max) + " P.")),
+          ok ? null : el("p", { class: "gedaempft" }, "Übe mit: Station " + stationNr(z.id) + " «" + st.titel + "» im Lernpfad · " + st.wo),
+          ok ? null : el("button", { type: "button", class: "klein nicht-drucken", onclick: () => gehe("station", { station: stationNr(z.id) - 1 }) }, "Zur Station " + stationNr(z.id)));
+      })),
+    el("div", { class: "karte" }, el("h2", {}, "Punkte pro Aufgabe"),
+      el("table", { class: "auswertung" }, el("tr", {}, el("th", {}, "Aufgabe"), el("th", {}, "Lernziel"), el("th", {}, "Punkte")),
+        P.aufgaben.map((a, i) => el("tr", {}, el("td", {}, a.nr + " " + nurText(a.kurz || "")), el("td", {}, Array.isArray(a.lz) ? a.lz.join(", ") : a.lz),
+          el("td", {}, pkt(p[i].reduce((s, x) => s + x, 0)) + " / " + pkt(a.teile.reduce((s, t) => s + t.punkte, 0))))))),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", type: "button", id: "durchsicht", onclick: () => gehe("durchsicht", { pruefAnsicht: 0 }) }, "Aufgaben mit Lösungen anschauen"),
+      el("button", { type: "button", onclick: () => window.print() }, "Auswertung drucken"),
+      el("button", { type: "button", onclick: () => gehe("pruefStart") }, "Neue Probeprüfung")));
+}
+function durchsichtBild() {
+  const pr = Zustand.pruefung, p = pruefPunkte();
+  buehne.append(kopfleiste(el("button", { class: "klein", type: "button", onclick: () => gehe("auswertung") }, "Auswertung")),
+    el("h1", {}, "Aufgaben mit Lösungen"),
+    ...P.aufgaben.map((a, i) => el("div", { class: "karte" }, aufgabeKopf(a),
+      a.teile.map((t, j) => el("div", { style: "margin-top:10px" },
+        el("p", { class: "gedaempft" }, (a.teile.length > 1 ? BUCHST[j].toLowerCase() + ") " : "") + pkt(p[i][j]) + " von " + pkt(t.punkte) + " P."),
+        aufgabeKarte(t, pr.antworten[i][j], "korrektur", null, true),
+        t.erklaerung ? el("div", { class: "rueckmeldung" }, txt(t.erklaerung)) : null)))),
+    el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", onclick: () => gehe("auswertung") }, "Zurück zur Auswertung")));
+}
+
+/* SPIEL Rechenstation: Rechnungen mit wechselnden Zahlen, Rechenweg nach jeder Aufgabe.
+   Platzhalter im Text: {a} Zahl, {a:chf} mit 2 Stellen, {a:uhr} Minuten als Uhrzeit, {erg} Ergebnis. */
+SPIELE.rechnen = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const anzahl = d.anzahl || 8;
+    let vorlagen = [];
+    while (vorlagen.length < anzahl) vorlagen = vorlagen.concat(mischen(d.aufgaben));
+    vorlagen = vorlagen.slice(0, anzahl);
+    let n = 0, punkte = 0, serie = 0;
+    const fehler = [];
+    const stand = anzeigeFeld("⭐ 0"), ser = anzeigeFeld("🔥 0"), nr = anzeigeFeld("1 / " + anzahl);
+    const karte = el("div", { class: "karte" });
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, nr, stand, ser)), karte);
+    const fmt = (w, art) => {
+      if (typeof w === "string") return w;
+      if (art === "chf") return w.toFixed(2);
+      if (art === "uhr") return uhrText(Math.round(w)).replace(" Uhr", "");
+      if (art === "prozent") return (Math.round(w * 10) / 10).toFixed(1);
+      return String(Math.round(w * 1000) / 1000).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    };
+    const fuellen = (t, werte, erg, art) => t.replace(/\{(\w+)(?::(\w+))?\}/g, (m, k, f) => k === "erg" ? fmt(erg, f || art) : fmt(werte[k], f));
+    const zeigen = () => {
+      const v = vorlagen[n];
+      const werte = {};
+      if (v.kombis) Object.assign(werte, mischen(v.kombis)[0]);
+      else Object.entries(v.vars).forEach(([k, liste]) => { werte[k] = mischen(liste)[0]; });
+      const namen = Object.keys(werte).filter(k => typeof werte[k] === "number");
+      const erg = new Function(...namen, "return (" + v.formel + ");")(...namen.map(k => werte[k]));
+      const art = v.format || "zahl";
+      const tol = v.toleranz !== undefined ? v.toleranz : (art === "chf" ? 0.011 : art === "prozent" ? 0.15 : 0.001);
+      const inp = el("input", { type: "text", inputmode: "decimal", class: "kurz", autocomplete: "off", id: "rechnen-eingabe", "aria-label": "Ergebnis",
+        placeholder: art === "uhr" ? "z.B. 10.35" : "" });
+      const rueck = el("div", {});
+      const pruef = el("button", { class: "primaer", type: "button", id: "rechnen-pruefen", onclick: () => {
+        const ein = art === "uhr" ? uhrLesen(inp.value) : zahlLesen(inp.value);
+        if (isNaN(ein)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, art === "uhr" ? "Schreibe die Uhrzeit so: 10.35" : "Schreibe eine Zahl, z.B. 0.45")); return; }
+        const ok = Math.abs(ein - erg) <= tol;
+        pruef.disabled = true; inp.disabled = true; inp.classList.add(ok ? "richtig" : "falsch");
+        if (ok) { serie++; punkte += serie >= 3 ? 2 : 1; } else { serie = 0; fehler.push(fuellen(v.text, werte, erg, art)); }
+        stand.textContent = "⭐ " + punkte; ser.textContent = "🔥 " + serie;
+        rueck.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "ok" : "nein") }, el("strong", {}, ok ? (serie >= 3 ? "Richtig, Serienbonus! " : "Richtig! ") : "Noch nicht. "),
+          "Rechenweg: ", txt(fuellen(v.rechenweg, werte, erg, art))),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "rechnen-weiter", onclick: () => { n++; if (n >= anzahl) schluss(); else zeigen(); } },
+            n + 1 < anzahl ? "Nächste Rechnung" : "Zum Ergebnis")));
+      } }, "Prüfen");
+      nr.textContent = (n + 1) + " / " + anzahl;
+      karte.replaceChildren(el("p", { class: "gedaempft" }, v.thema || "Rechnung"), el("p", { class: "frage" }, txt(fuellen(v.text, werte, erg, art))),
+        el("div", { class: "zeile" }, v.vor ? el("span", { class: "einheit" }, v.vor) : null, inp, v.einheit ? el("span", { class: "einheit" }, v.einheit) : null, pruef), rueck);
+      inp._erg = erg; /* fuer den automatischen Test */
+      inp.focus();
+    };
+    const schluss = () => ende(punkte, punkte + " Punkte", (a, b) => a > b,
+      fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Rechnungen übst du noch:"), el("ul", {}, fehler.map(f => el("li", {}, txt(f))))) : el("p", {}, "Alle Rechnungen richtig!"));
+    zeigen();
+  }
+};
+
+/* SPIEL Kategorien-Rennen: Begriffe so schnell wie moeglich der richtigen Kategorie zuordnen */
+SPIELE.kategorien = {
+  start(sp, flaeche, ende, rundeNr = 0) {
+    SpielUhr.stop();
+    const R = sp.daten.runden[rundeNr];
+    const dauer = R.zeit || sp.daten.zeit || 75;
+    const items = mischen(R.items);
+    let i = 0, punkte = 0, rest = dauer, gesperrt = false;
+    const fehler = [];
+    const uhr = anzeigeFeld("⏱ " + sekText(rest)), stand = anzeigeFeld("⭐ 0"), noch = anzeigeFeld("noch " + items.length);
+    const mitte = el("div", { class: "karte karte-mitte", id: "kat-item", "aria-live": "polite" });
+    const rueck = el("p", { class: "gedaempft", style: "min-height:3em" });
+    const knoepfe = R.kategorien.map((k, j) => el("button", { type: "button", "data-kat": j, onclick: () => tippen(j) }, txt(k)));
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("strong", {}, R.titel), el("div", { class: "anzeige" }, uhr, stand, noch)),
+      mitte, el("div", { class: "kat-knoepfe" }, knoepfe), rueck);
+    const zeigen = () => { mitte.replaceChildren(txt(items[i].text)); noch.textContent = "noch " + (items.length - i); };
+    const fertig = () => ende(punkte, punkte + " von " + items.length + " (" + R.titel + ")", (n, a) => n > a,
+      fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Das übst du noch:"),
+        el("ul", {}, fehler.map(f => el("li", {}, txt(f.text), " → ", el("strong", {}, txt(R.kategorien[f.kat - 1])), f.erklaerung ? el("span", { class: "gedaempft" }, " (", txt(f.erklaerung), ")") : null))))
+        : el("p", {}, "Alles richtig zugeordnet!"));
+    SpielUhr.intervall(() => {
+      rest--; uhr.textContent = "⏱ " + sekText(Math.max(0, rest));
+      if (rest <= 0) fertig();
+    }, 1000);
+    function tippen(j) {
+      if (gesperrt) return;
+      const it = items[i];
+      if (j === it.kat - 1) {
+        punkte++; stand.textContent = "⭐ " + punkte;
+        mitte.classList.remove("blinken-ok"); void mitte.offsetWidth; mitte.classList.add("blinken-ok");
+        rueck.textContent = "✓ richtig";
+        weiter(0);
+      } else {
+        fehler.push(it);
+        mitte.classList.remove("blinken-nein"); void mitte.offsetWidth; mitte.classList.add("blinken-nein");
+        rueck.replaceChildren(el("strong", {}, "✗ Richtig ist: "), txt(R.kategorien[it.kat - 1]));
+        if (it.erklaerung) rueck.append(el("span", {}, " · ", txt(it.erklaerung)));
+        weiter(1600);
+      }
+    }
+    function weiter(ms) {
+      gesperrt = ms > 0;
+      const los = () => { gesperrt = false; i++; if (i >= items.length) fertig(); else zeigen(); };
+      if (ms) SpielUhr.spaeter(los, ms); else los();
+    }
+    zeigen();
+  }
+};
+
+/* SPIEL Escape-Raetsel: drei Schloesser, je drei Fragen. Jede Antwort hat eine Ziffer;
+   die Ziffern der richtigen Antworten ergeben den Code des Schlosses. */
+SPIELE.escape = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const start = Date.now();
+    let s = 0, fehlversuche = 0;
+    const uhr = anzeigeFeld("⏱ 0:00"), fv = anzeigeFeld("Fehlversuche: 0");
+    const schlossAnz = anzeigeFeld("🔒 1 / " + d.schloesser.length);
+    const flaecheInnen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, schlossAnz, uhr, fv)), flaecheInnen);
+    SpielUhr.intervall(() => { uhr.textContent = "⏱ " + sekText(Math.floor((Date.now() - start) / 1000)); }, 1000);
+    const einleitung = () => flaecheInnen.replaceChildren(el("div", { class: "karte" }, el("p", {}, txt(d.einleitung)),
+      el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "escape-los", onclick: schloss }, "Zum ersten Schloss"))));
+    function schloss() {
+      const S = d.schloesser[s];
+      schlossAnz.textContent = "🔒 " + (s + 1) + " / " + d.schloesser.length;
+      let versucheHier = 0;
+      const fragen = S.fragen.map(f => {
+        const ziffern = mischen(indizes(10)).slice(0, f.antworten.length);
+        return { f, ordnung: mischen(indizes(f.antworten.length)), ziffern, wahl: null };
+      });
+      const codeAnz = el("span", { class: "uhr", style: "font-size:1.3rem" });
+      const rueck = el("div", {});
+      const fragenBox = el("div", {});
+      const codeZeigen = () => { codeAnz.textContent = "Code: " + fragen.map(q => q.wahl === null ? "_" : q.ziffern[q.wahl]).join(" "); };
+      const zeichneFragen = () => fragenBox.replaceChildren(...fragen.map((q, k) => el("div", { class: "karte" },
+        el("p", { class: "frage" }, (k + 1) + ". ", txt(q.f.frage)),
+        el("div", { class: "antworten" }, q.ordnung.map(i => el("button", { type: "button", class: "antwort" + (q.wahl === i ? " gewaehlt" : ""), "data-richtig": i === q.f.richtig - 1 ? "1" : "0",
+          onclick: () => { q.wahl = i; zeichneFragen(); codeZeigen(); } }, el("span", { class: "buchst" }, q.ziffern[i]), el("span", {}, txt(q.f.antworten[i]))))))));
+      const oeffnen = el("button", { class: "primaer", type: "button", id: "escape-oeffnen", onclick: () => {
+        if (fragen.some(q => q.wahl === null)) { rueck.replaceChildren(el("p", { class: "gedaempft" }, "Beantworte zuerst alle drei Fragen.")); return; }
+        const falsch = fragen.map((q, k) => (q.wahl === q.f.richtig - 1 ? null : k + 1)).filter(Boolean);
+        if (!falsch.length) {
+          rueck.replaceChildren(el("div", { class: "rueckmeldung ok" }, el("strong", {}, "🔓 Das Schloss ist offen! "), txt(S.offen || "")),
+            el("ul", {}, fragen.map(q => q.f.erklaerung ? el("li", {}, txt(q.f.erklaerung)) : null)),
+            el("div", { class: "zeile" }, el("button", { class: "primaer", type: "button", id: "escape-weiter", onclick: () => { s++; if (s >= d.schloesser.length) fertig(); else schloss(); } },
+              s + 1 < d.schloesser.length ? "Zum nächsten Schloss" : "Hinaus!")));
+          oeffnen.disabled = true;
+        } else {
+          fehlversuche++; versucheHier++; fv.textContent = "Fehlversuche: " + fehlversuche;
+          flaecheInnen.classList.remove("wackeln"); void flaecheInnen.offsetWidth; flaecheInnen.classList.add("wackeln");
+          rueck.replaceChildren(el("div", { class: "rueckmeldung nein" }, el("strong", {}, "Das Schloss bleibt zu. "),
+            versucheHier >= 2 ? "Tipp: Prüfe Frage " + falsch.join(" und ") + "." : "Mindestens eine Antwort stimmt nicht."));
+        }
+      } }, "Schloss öffnen");
+      zeichneFragen(); codeZeigen();
+      flaecheInnen.replaceChildren(el("div", { class: "karte akzent" }, el("div", { class: "schloss" }, el("span", { class: "zu" }, S.icon || "🔒"), el("strong", {}, S.titel)),
+        el("p", {}, txt(S.text || ""))), fragenBox, el("div", { class: "karte" }, el("div", { class: "zeile" }, codeAnz, oeffnen), rueck));
+      window.scrollTo(0, 0);
+    }
+    function fertig() {
+      const sek = Math.floor((Date.now() - start) / 1000);
+      ende(sek + 30 * fehlversuche, sekText(sek) + " Min., " + fehlversuche + " Fehlversuche", (a, b) => a < b, el("p", {}, txt(d.schluss || "")));
+    }
+    einleitung();
+  }
+};
+
+/* SPIEL Marktprognose (Kurven verschieben): Zu einem Ereignis in vier Schritten voraussagen,
+   welche Kurve sich verschiebt, in welche Richtung und was mit Preis und Menge geschieht.
+   Pro Ereignis: kurve "A" oder "N", richtung "rechts" oder "links". Preis und Menge folgen daraus. */
+function kurvenDiagramm(kurve, dx) {
+  const k = 160 / 220;
+  const linie = (x1, y1, x2, y2, farbe, strich) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + farbe + '" stroke-width="3.5"' + (strich ? ' stroke-dasharray="9 6"' : '') + ' stroke-linecap="round"/>';
+  const punkt = (x, y, farbe) => '<line x1="40" y1="' + y + '" x2="' + x + '" y2="' + y + '" stroke="' + farbe + '" stroke-width="1.5" stroke-dasharray="3 4"/>' +
+    '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="200" stroke="' + farbe + '" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="' + x + '" cy="' + y + '" r="6" fill="' + farbe + '"/>';
+  let s = '<svg viewBox="0 0 320 226" role="img" aria-label="Diagramm mit Angebots- und Nachfragekurve">' +
+    '<defs><clipPath id="kurven-feld"><rect x="41" y="8" width="279" height="191"/></clipPath></defs><path d="M40 14 V200 H290" fill="none" stroke="#333" stroke-width="2"/><path d="M34 22 L40 10 L46 22 M282 194 L294 200 L282 206" fill="none" stroke="#333" stroke-width="2"/>' +
+    '<text x="48" y="16" font-size="13" fill="#333">Preis</text><text x="246" y="220" font-size="13" fill="#333">Menge</text>' +
+    linie(40, 30, 260, 190, "#2b5fae") + '<text x="262" y="186" font-size="15" font-weight="700" fill="#2b5fae">N</text>' +
+    linie(40, 190, 260, 30, "#b4532a") + '<text x="262" y="36" font-size="15" font-weight="700" fill="#b4532a">A</text>' +
+    punkt(150, 110, "#555");
+  if (kurve) {
+    const x = 150 + dx / 2;
+    if (kurve === "N") {
+      s += '<g clip-path="url(#kurven-feld)">' + linie(40 + dx, 30, 260 + dx, 190, "#2b5fae", true) + '</g><text x="' + (242 + dx) + '" y="176" font-size="14" font-weight="700" fill="#2b5fae">N′</text>';
+      s += punkt(x, 190 - (x - 40) * k, "#1e7f4f");
+    } else {
+      s += '<g clip-path="url(#kurven-feld)">' + linie(40 + dx, 190, 260 + dx, 30, "#b4532a", true) + '</g><text x="' + (238 + dx) + '" y="22" font-size="14" font-weight="700" fill="#b4532a">A′</text>';
+      s += punkt(x, 30 + (x - 40) * k, "#1e7f4f");
+    }
+  }
+  s += '</svg>';
+  const box = el("div", { class: "diagramm" });
+  box.innerHTML = s;
+  return box;
+}
+
+SPIELE.kurven = {
+  start(sp, flaeche, ende) {
+    SpielUhr.stop();
+    const d = sp.daten;
+    const items = mischen(d.items).slice(0, d.anzahl || 6);
+    let i = 0, punkte = 0;
+    const fehler = [];
+    const stand = anzeigeFeld("⭐ 0 / " + items.length * 4), nr = anzeigeFeld("Ereignis 1 / " + items.length);
+    const innen = el("div", {});
+    flaeche.replaceChildren(el("div", { class: "spielkopf" }, el("div", { class: "anzeige" }, nr, stand)), innen);
+    const SCHRITTE = [
+      { frage: "1. Welche Kurve verschiebt sich?", optionen: [["A", "Angebot"], ["N", "Nachfrage"]], loesung: it => it.kurve },
+      { frage: "2. In welche Richtung?", optionen: [["rechts", "nach rechts (bei jedem Preis mehr)"], ["links", "nach links (bei jedem Preis weniger)"]], loesung: it => it.richtung },
+      { frage: "3. Was geschieht mit dem Preis?", optionen: [["steigt", "Preis steigt ⬆"], ["sinkt", "Preis sinkt ⬇"]],
+        loesung: it => ((it.kurve === "N") === (it.richtung === "rechts") ? "steigt" : "sinkt") },
+      { frage: "4. Was geschieht mit der Menge?", optionen: [["steigt", "Menge steigt ⬆"], ["sinkt", "Menge sinkt ⬇"]],
+        loesung: it => (it.richtung === "rechts" ? "steigt" : "sinkt") }
+    ];
+    function ereignis() {
+      const it = items[i];
+      nr.textContent = "Ereignis " + (i + 1) + " / " + items.length;
+      let schritt = 0, fehlerHier = 0;
+      const diagrammPlatz = el("div", {}, kurvenDiagramm(null, 0));
+      const schrittBox = el("div", {});
+      const rueck = el("div", {});
+      innen.replaceChildren(
+        el("div", { class: "karte akzent" }, el("p", { class: "gedaempft" }, "Ereignis"), el("p", { class: "frage", id: "kurven-ereignis" }, txt(it.text))),
+        el("div", { class: "karte" }, diagrammPlatz, rueck, schrittBox));
+      const zeigeSchritt = () => {
+        const S = SCHRITTE[schritt], richtig = S.loesung(it);
+        const knoepfe = S.optionen.map(([wert, text]) => el("button", { type: "button", class: "antwort", "data-richtig": wert === richtig ? "1" : "0",
+          onclick: () => antwort(wert, richtig, knoepfe) }, text));
+        schrittBox.replaceChildren(el("p", { class: "frage" }, S.frage), el("div", { class: "schritt-knoepfe" }, knoepfe));
+      };
+      const antwort = (wert, richtig, knoepfe) => {
+        knoepfe.forEach(b => { b.disabled = true; if (b.dataset.richtig === "1") b.classList.add("richtig"); else if (b.textContent && wert !== richtig && b.dataset.richtig === "0") b.classList.add("falsch"); });
+        if (wert === richtig) punkte++; else fehlerHier++;
+        stand.textContent = "⭐ " + punkte + " / " + items.length * 4;
+        const fertigeAntwort = el("p", { class: wert === richtig ? "korrektur" : "korrektur nein-text" },
+          (wert === richtig ? "✓ " : "✗ richtig: ") + SCHRITTE[schritt].optionen.find(o => o[0] === richtig)[1]);
+        rueck.append(fertigeAntwort);
+        if (schritt === 1) diagrammPlatz.replaceChildren(kurvenDiagramm(it.kurve, it.richtung === "rechts" ? 50 : -50));
+        schritt++;
+        if (schritt < SCHRITTE.length) { SpielUhr.spaeter(zeigeSchritt, wert === richtig ? 350 : 900); return; }
+        if (fehlerHier) fehler.push(it);
+        const letzte = i + 1 >= items.length;
+        schrittBox.replaceChildren(
+          el("div", { class: "rueckmeldung " + (fehlerHier ? (fehlerHier <= 1 ? "halb" : "nein") : "ok") },
+            el("strong", {}, fehlerHier ? (4 - fehlerHier) + " von 4 Schritten richtig. " : "Alle 4 Schritte richtig! "), txt(it.erklaerung || "")),
+          el("div", { class: "zeile rechts" }, el("button", { class: "primaer", type: "button", id: "kurven-weiter",
+            onclick: () => { i++; if (i >= items.length) schluss(); else ereignis(); } }, letzte ? "Zum Ergebnis" : "Nächstes Ereignis")));
+      };
+      zeigeSchritt();
+      window.scrollTo(0, 0);
+    }
+    function schluss() {
+      ende(punkte, punkte + " von " + items.length * 4 + " Schritten", (a, b) => a > b,
+        fehler.length ? el("div", { style: "text-align:left" }, el("p", { class: "gedaempft" }, "Diese Ereignisse übst du noch:"),
+          el("ul", {}, fehler.map(f => el("li", {}, txt(f.text), " → ", el("strong", {}, (f.kurve === "A" ? "Angebot" : "Nachfrage") + " nach " + f.richtung)))))
+          : el("p", {}, "Alle Prognosen richtig!"));
+    }
+    ereignis();
+  }
+};
+
+/* ========================================================================
+   6. START
+   ======================================================================== */
+document.title = DATEN.app.titel;
+zeichnen();
+</script>
+</body>
+</html>
