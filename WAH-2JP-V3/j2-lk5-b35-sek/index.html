@@ -428,7 +428,7 @@ const DATEN = {
       ] },
 
     { lz: "LZ5", titel: "Hygiene in der Lagerküche", icon: "🧼",
-      wo: "AB 69 und AB 70 Hygiene-Check (Ordner B32\\V3); J+S-Merkblatt S. 1-2",
+      wo: "AB 69 und AB 70 Hygiene-Check (Ordner B32\\V3); J+S-Merkblatt S. 2-3",
       merke: [
         "{{icon:thermo}}",
         "Keime vermehren sich am schnellsten in der **Gefahrenzone zwischen 5 °C und 75 °C**: kalt bleibt kalt, heiss bleibt heiss.",
@@ -439,7 +439,7 @@ const DATEN = {
       uebungen: [
         { typ: "luecke", frage: "Ergänze die Regeln.", text: "Verderbliches kommt nach dem Einkauf sofort in den Kühlschrank, damit die {{0}} nicht unterbrochen wird. Gekochtes hältst du bis zum Servieren über {{1}} °C warm. Lappen und Tücher wäschst du bei mindestens {{2}} °C. Rohmilch musst du vor dem Trinken {{3}}.",
           loesungen: ["Kühlkette", "75", "60", "abkochen"], wortbank: ["Kühlkette", "75", "60", "abkochen", "Lieferkette", "40", "einfrieren"],
-          erklaerung: "Kühlkette, 75 °C, 60 °C, Rohmilch abkochen (J+S-Merkblatt S. 1-2)." },
+          erklaerung: "Kühlkette, 75 °C, 60 °C, Rohmilch abkochen (J+S-Merkblatt S. 2-3)." },
         { typ: "tabelle", frage: "Welche Lagerregel wurde verletzt? Wähle pro Fall.", spalten: ["1 sofort kühlen", "2 heiss halten", "3 Reste rasch kühlen", "4 durchgaren", "5 roh und gekocht trennen"], zeilen: [
           { text: "Die Taschen mit Grillgut stehen zwei Stunden im warmen Bus.", richtig: 1 },
           { text: "Das Risotto steht eine Stunde auf der ausgeschalteten Platte, bis gegessen wird.", richtig: 2 },
@@ -458,7 +458,7 @@ const DATEN = {
         { typ: "mc", frage: "Die Poulet-Curry-Reste standen eine Nacht lauwarm auf dem Herd. Warum werft ihr sie weg, statt sie gut aufzuwärmen?", antworten: ["Die Keime haben sich in der Gefahrenzone stark vermehrt; Aufwärmen macht die Reste nicht mehr sicher.", "Weil aufgewärmtes Curry nicht mehr schmeckt.", "Weil man Reste im Lager nie essen darf.", "Weil Poulet beim Aufwärmen zäh wird."], richtig: 1,
           erklaerung: "AB 70, Fallkarte 1: Dieses Curry wegwerfen. Künftig Reste sofort in flachen Dosen kühlen und vor dem Essen gut durcherhitzen." },
         { typ: "offen", frage: "Fall: Für das Abschlussfest will das Küchenteam ein Tiramisu mit rohen Eiern machen. Nenne den Fehler, erkläre, warum er gefährlich ist, und sage, wie es richtig geht.", satzanfang: "Fehler: … Gefährlich, weil … Richtig: …",
-          muster: "**Fehler**: Ein Dessert mit rohen Eiern. **Gefährlich**, weil rohe Eier Salmonellen enthalten können; das Dessert wird nicht erhitzt, und viele Personen essen davon. **Richtig**: Ein Dessert ohne rohe Eier, z.B. Beerenquark oder Fruchtsalat mit Sommerfrüchten (J+S-Merkblatt S. 2).",
+          muster: "**Fehler**: Ein Dessert mit rohen Eiern. **Gefährlich**, weil rohe Eier Salmonellen enthalten können; das Dessert wird nicht erhitzt, und viele Personen essen davon. **Richtig**: Ein Dessert ohne rohe Eier, z.B. Beerenquark oder Fruchtsalat mit Sommerfrüchten (J+S-Merkblatt S. 3).",
           kriterien: [{ text: "Fehler: rohe Eier im Dessert" }, { text: "Begründung: Salmonellen, wird nicht erhitzt" }, { text: "richtige Lösung: Dessert ohne rohe Eier" }] },
         { typ: "wf", aussage: "Wer Fieber hat, darf in der Lagerküche helfen, wenn er Handschuhe trägt.", richtig: false,
           erklaerung: "Wer Durchfall oder Fieber hat, arbeitet nicht in der Küche (SGE-Merkblatt Hygiene, S. 2)." }
@@ -651,10 +651,10 @@ const DATEN = {
       { nr: "7", lz: "LZ5", afb: "II", kurz: "Hygienefehler finden", auftrag: "Lies die zwei Fälle aus der Lagerküche.",
         teile: [
           { typ: "offen", punkte: 1.5, frage: "Fall 1: Am Grillabend sind die Hackfleisch-Burger aussen dunkelbraun. Innen sind sie noch rosa, und es läuft roter Saft heraus. Weil alle Hunger haben, werden sie trotzdem serviert. Nenne den Fehler, erkläre, warum er gefährlich ist, und sage, wie es richtig geht.", satzanfang: "Fehler: … Gefährlich, weil … Richtig: …",
-            muster: "**Fehler**: Die Burger sind nicht durchgegart. **Gefährlich**, weil im Hackfleisch Keime auch im Innern sind; sie sterben nur, wenn das Fleisch ganz durchgegart ist. **Richtig**: Burger flacher formen und länger grillieren, eine Probe aufschneiden: kein roter Saft, keine roten Stellen (J+S-Merkblatt S. 2).",
+            muster: "**Fehler**: Die Burger sind nicht durchgegart. **Gefährlich**, weil im Hackfleisch Keime auch im Innern sind; sie sterben nur, wenn das Fleisch ganz durchgegart ist. **Richtig**: Burger flacher formen und länger grillieren, eine Probe aufschneiden: kein roter Saft, keine roten Stellen (J+S-Merkblatt S. 3).",
             kriterien: [{ text: "Fehler: nicht durchgegart", punkte: 0.5 }, { text: "Begründung: Keime im Innern des Hackfleischs, sterben nur beim Durchgaren", punkte: 0.5 }, { text: "Richtig: durchgaren, kein roter Saft (Probe aufschneiden)", punkte: 0.5 }] },
           { typ: "offen", punkte: 1, frage: "Fall 2: Der Bauer neben dem Lagerhaus schenkt euch eine Kanne frische Milch direkt von der Kuh. Ihr stellt sie kalt zum Zmorge auf den Tisch. Nenne den Fehler und sage, wie es richtig geht.", satzanfang: "Fehler: … Richtig: …",
-            muster: "**Fehler**: Rohmilch kann krankmachende Keime enthalten und wird roh getrunken. **Richtig**: Die Milch zuerst abkochen, abkühlen und kühl lagern, oder pasteurisierte Milch kaufen (J+S-Merkblatt S. 2).",
+            muster: "**Fehler**: Rohmilch kann krankmachende Keime enthalten und wird roh getrunken. **Richtig**: Die Milch zuerst abkochen, abkühlen und kühl lagern, oder pasteurisierte Milch kaufen (J+S-Merkblatt S. 3).",
             kriterien: [{ text: "Fehler: Rohmilch mit möglichen Keimen roh serviert", punkte: 0.5 }, { text: "Richtig: abkochen oder pasteurisierte Milch", punkte: 0.5 }] }] },
       { nr: "8", lz: "LZ1", afb: "I", kurz: "Werbung untersuchen", auftrag: "Untersuche die Werbung. Löse a) bis c).",
         material: [{ typ: "info", text: "**Outdoorshop (erfundenes Beispiel)**: Zelt «Basecamp 2» · CHF 149.00 statt CHF 229.00 · «Nur noch 2 Stück!» · «12 Personen schauen sich dieses Zelt gerade an» · «Jetzt kaufen, in 4 Raten bezahlen» · Gewicht 2.4 kg" }],
@@ -837,7 +837,7 @@ function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
 
 /* ========================================================================
    ICONS - eigene Darstellungen als eingebettetes SVG (vereinfacht):
-   thermo = Temperaturzonen der Lagerkueche (J+S-Merkblatt «Kochen im Lager», S. 1),
+   thermo = Temperaturzonen der Lagerkueche (J+S-Merkblatt «Kochen im Lager», S. 2),
    wagen = Einkaufswagen
    ======================================================================== */
 const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenzone, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
