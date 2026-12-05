@@ -1082,7 +1082,7 @@ BILDER.pruefStart = () => {
       el("label", { class: "zeile", for: "mitZeit" }, zeitWahl, `Zeit anzeigen (${DATEN.lk.minuten} Minuten)`),
       el("div", { class: "zeile" }, el("button", { class: "primaer pruef-start", type: "button", onclick: () => gehe("pruefung", { zeit: zeitWahl.checked }) }, "Probeprüfung starten"))),
     STAND.pruefungen.length ? el("div", { class: "karte" }, el("h2", {}, "Deine letzten Probeprüfungen"),
-      el("ul", {}, STAND.pruefungen.slice(-5).reverse().map(p => el("li", {}, `${new Date(p.zeit).toLocaleDateString("de-CH")}: ${p.punkte} von ${p.max} Punkten`)))) : null);
+      el("ul", {}, STAND.pruefungen.slice(-5).reverse().map(p => el("li", {}, `${new Date(p.zeit).toLocaleDateString("de-CH")}: ${p.punkte} von ${p.max} Punkten`)))) : "");
 };
 
 BILDER.pruefung = (opt) => {
