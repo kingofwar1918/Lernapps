@@ -432,7 +432,7 @@ const DATEN = {
       wo: "AB 69 und AB 70 Hygiene-Check (Ordner B32\\V3); J+S-Merkblatt S. 2-3",
       merke: [
         "{{icon:thermo}}",
-        "🦠 **Keime** vermehren sich am schnellsten zwischen **5 °C und 75 °C** (**Gefahrenzone**). Kalt bleibt kalt, heiss bleibt heiss.",
+        "🦠 **Keime** vermehren sich am schnellsten zwischen **5 °C und 65 °C** (**Gefahrenbereich**). Im Lager gilt nach J+S erst über 75 °C als sicher. Kalt bleibt kalt, heiss bleibt heiss.",
         "1 ❄️ **Sofort kühlen**: Fleisch und Milchprodukte nach dem Einkauf sofort in den Kühlschrank. Die **Kühlkette** nicht unterbrechen.",
         "2 🔥 **Heiss halten**: Gekochtes bis zum Servieren **über 75 °C** warmhalten.",
         "3 🥡 **Reste rasch kühlen**: in flachen, verschlossenen Dosen rasch **unter 5 °C**; vor dem Essen gut durcherhitzen.",
@@ -440,11 +440,11 @@ const DATEN = {
         "5 🔪 **Roh und gekocht trennen**: eigene Bretter für Fleisch und Gemüse; Lappen oft wechseln und bei **60 °C** waschen.",
         "Ausserdem: 🥛 Rohmilch zuerst abkochen · 🥚 keine Speisen mit rohen Eiern · 🧼 vor dem Kochen Hände waschen · 🤒 Wer krank ist, arbeitet nicht in der Küche."
       ],
-      wortspeicher: ["Keime", "Gefahrenzone", "Kühlkette", "kühlen", "warmhalten", "durchgaren", "Brett", "Lappen", "5 °C", "75 °C", "60 °C"],
+      wortspeicher: ["Keime", "Gefahrenbereich", "Kühlkette", "kühlen", "warmhalten", "durchgaren", "Brett", "Lappen", "5 °C", "75 °C", "60 °C"],
       uebungen: [
-        { typ: "luecke", frage: "Ergänze die Regeln.", text: "Im Kühlschrank ist es kälter als {{0}} °C. Gekochtes hältst du bis zum Servieren über {{1}} °C warm. Lappen wäschst du bei mindestens {{2}} °C. Zwischen 5 °C und 75 °C ist die {{3}}.",
-          loesungen: ["5", "75", "60", "Gefahrenzone"], wortbank: ["5", "75", "60", "Gefahrenzone", "20", "100", "Kühlkette"],
-          erklaerung: "Unter 5 °C und über 75 °C ist es sicher. Dazwischen vermehren sich Keime." },
+        { typ: "luecke", frage: "Ergänze die Regeln.", text: "Im Kühlschrank ist es kälter als {{0}} °C. Gekochtes hältst du bis zum Servieren über {{1}} °C warm. Lappen wäschst du bei mindestens {{2}} °C. Zwischen 5 °C und 65 °C ist der {{3}}.",
+          loesungen: ["5", "75", "60", "Gefahrenbereich"], wortbank: ["5", "75", "60", "Gefahrenbereich", "20", "100", "Kühlkette"],
+          erklaerung: "Gefahrenbereich 5 bis 65 °C (Haushalt). Im Lager mit grossen Mengen gilt nach J+S: unter 5 °C und über 75 °C ist es sicher." },
         { typ: "tabelle", frage: "Sicher oder gefährlich? Wähle pro Situation.", spalten: ["✅ sicher", "⚠️ gefährlich"], zeilen: [
           { text: "Die Reste kommen sofort in flachen Dosen in den Kühlschrank.", richtig: 1 },
           { text: "Das Poulet-Curry steht über Nacht auf dem ausgeschalteten Herd.", richtig: 2 },
@@ -452,7 +452,7 @@ const DATEN = {
           { text: "Der Burger ist innen noch rosa.", richtig: 2 },
           { text: "Die Taschen mit Milch und Fleisch stehen zwei Stunden im warmen Bus.", richtig: 2 },
           { text: "Vor dem Kochen waschen alle die Hände.", richtig: 1 }],
-          erklaerung: "Gefährlich ist, was lange lauwarm steht (Gefahrenzone), nicht durchgegart ist oder die Kühlkette unterbricht." },
+          erklaerung: "Gefährlich ist, was lange lauwarm steht (Gefahrenbereich), nicht durchgegart ist oder die Kühlkette unterbricht." },
         { typ: "mc", frage: "🔪 Auf dem Brett, auf dem rohes Poulet lag, schneidet jemand Gurken für den Salat. Was ist das Risiko?", antworten: ["Keime vom rohen Poulet kommen an den Salat. Der Salat wird nicht mehr erhitzt.", "Die Gurken werden zu warm.", "Das Messer wird stumpf.", "Es gibt kein Risiko, wenn man das Brett kurz abspült."], richtig: 1,
           erklaerung: "Regel 5: Roh und gekocht trennen. Eigenes Brett für Fleisch, Brett und Messer heiss mit Abwaschmittel waschen." },
         { typ: "zuordnung", frage: "Was macht ihr richtig? Verbinde den Fall mit der Handlung.", paare: [
@@ -460,7 +460,7 @@ const DATEN = {
           ["🛒 Einkauf mit Fleisch und Joghurt", "sofort in den Kühlschrank"], ["🧽 Lappen nach dem Abwasch", "täglich wechseln, bei 60 °C waschen"]],
           erklaerung: "Rohmilch kann Keime enthalten. Hackfleisch hat Keime auch innen. Die Kühlkette nicht unterbrechen. Im feuchten Lappen vermehren sich Bakterien." },
         { typ: "mc", frage: "🍲 Das Risotto ist um 17.30 Uhr fertig. Gegessen wird um 18.30 Uhr. Was macht ihr?", antworten: ["Zugedeckt auf kleiner Stufe über 75 °C heiss halten oder später mit Kochen beginnen", "Die Pfanne auf der ausgeschalteten Platte stehen lassen", "Das Risotto offen auf den Tisch stellen", "Das Risotto in den Kühlschrank stellen und kalt servieren"], richtig: 1,
-          erklaerung: "Regel 2: Gekochtes bis zum Servieren über 75 °C warmhalten. Sonst kühlt es in die Gefahrenzone ab." },
+          erklaerung: "Regel 2: Gekochtes bis zum Servieren über 75 °C warmhalten. Sonst kühlt es in die Gefahrenbereich ab." },
         { typ: "wf", aussage: "Ein Dessert mit rohen Eiern ist im Lager kein Problem, wenn es kühl steht.", richtig: false,
           erklaerung: "Rohe Eier können Salmonellen enthalten. Im Lager gibt es keine Speisen mit rohen Eiern (J+S-Merkblatt S. 3)." }
       ] },
@@ -543,7 +543,7 @@ const DATEN = {
             { bez: "So ist es sicher", icon: "✅", info: "Regel eingehalten" }, { bez: "Gefahr: so nicht", icon: "⚠️", info: "Keime können sich vermehren" }],
           items: [
             { text: "Die Gemüsesuppe bleibt zugedeckt auf kleiner Stufe heiss.", korb: 1, erklaerung: "Über 75 °C warmhalten ist sicher." },
-            { text: "Die Hörnli-Reste stehen über Nacht in der Pfanne.", korb: 2, erklaerung: "Stundenlang lauwarm: Gefahrenzone. Wegwerfen." },
+            { text: "Die Hörnli-Reste stehen über Nacht in der Pfanne.", korb: 2, erklaerung: "Stundenlang lauwarm: Gefahrenbereich. Wegwerfen." },
             { text: "Nach dem Einkauf räumt ihr zuerst den Kühlschrank ein, dann geht ihr baden.", korb: 1, erklaerung: "Kühlkette nicht unterbrochen." },
             { text: "Das Tiramisu wird mit rohen Eiern gemacht.", korb: 2, erklaerung: "Rohe Eier können Salmonellen enthalten." },
             { text: "Die Poulet-Spiesse sind innen noch rosa.", korb: 2, erklaerung: "Geflügel ganz durchgaren." },
@@ -573,7 +573,7 @@ const DATEN = {
       daten: { anzahl: 6, paare: [
         ["📦 Verknappung", "«Nur noch 2 an Lager!»"], ["⏱️ Zeitdruck", "«Angebot endet in 00:14:59»"], ["✂️ Streichpreis", "«CHF 24.90 statt CHF 39.90»"],
         ["👥 sozialer Druck", "«23 Personen sehen sich das gerade an»"], ["🔋 graue Energie", "Energie für Rohstoffe, Herstellung, Transport und Entsorgung"],
-        ["🌡️ Gefahrenzone", "zwischen 5 °C und 75 °C"], ["🧊 Kühlschrank", "kälter als 5 °C"], ["🔥 warmhalten", "über 75 °C"], ["🧽 Lappen waschen", "bei mindestens 60 °C"],
+        ["🌡️ Gefahrenbereich", "zwischen 5 °C und 65 °C"], ["🧊 Kühlschrank", "kälter als 5 °C"], ["🔥 warmhalten", "über 75 °C"], ["🧽 Lappen waschen", "bei mindestens 60 °C"],
         ["✖️ Faktor 6.25", "Rezept von 4 auf 25 Personen"], ["📦 aufrunden", "immer ganze Packungen kaufen"], ["🏷️ Grundpreis", "Preis pro kg oder pro Liter"],
         ["💰 Lagerbudget", "CHF 8.00 pro Person und Tag"], ["⚖️ Punkte", "Gewicht × Bewertung"], ["🔧 reparieren", "statt neu kaufen: Velo, Rucksack"], ["📍 regional", "in der Nähe produziert"]
       ] } }
@@ -627,8 +627,8 @@ const DATEN = {
             muster: "**Fehler**: Keime vom rohen Poulet kommen an die fertigen Spiesse; diese werden nicht mehr erhitzt. **Richtig**: Für Gegrilltes eine saubere Platte nehmen (roh und gekocht trennen); die Platte vom rohen Fleisch heiss mit Abwaschmittel waschen.",
             kriterien: [{ text: "Fehler: Keime vom rohen Poulet auf die fertigen Spiesse (roh und gekocht nicht getrennt)", punkte: 0.5 }, { text: "Richtig: saubere, eigene Platte für Gegrilltes; Platte heiss waschen", punkte: 0.5 }] },
           { typ: "offen", punkte: 1, frage: "Fall 2: Die Gemüsesuppe ist um 17.00 Uhr fertig. Gegessen wird erst um 18.30 Uhr. So lange steht die Pfanne lauwarm auf der ausgeschalteten Platte.", satzanfang: "Fehler: … Richtig: …",
-            muster: "**Fehler**: Die Suppe kühlt in die Gefahrenzone (zwischen 5 °C und 75 °C) ab; Keime vermehren sich. **Richtig**: Zugedeckt auf kleiner Stufe über 75 °C heiss halten oder später mit Kochen beginnen (rückwärts planen).",
-            kriterien: [{ text: "Fehler: lauwarm, Gefahrenzone 5 bis 75 °C", punkte: 0.5 }, { text: "Richtig: über 75 °C heiss halten oder später kochen", punkte: 0.5 }] }] },
+            muster: "**Fehler**: Die Suppe kühlt in den Gefahrenbereich (zwischen 5 °C und 65 °C) ab; Keime vermehren sich. **Richtig**: Zugedeckt auf kleiner Stufe über 75 °C heiss halten oder später mit Kochen beginnen (rückwärts planen).",
+            kriterien: [{ text: "Fehler: lauwarm, Gefahrenbereich 5 bis 65 °C", punkte: 0.5 }, { text: "Richtig: über 75 °C heiss halten oder später kochen", punkte: 0.5 }] }] },
       { nr: "8", lz: "LZ1", afb: "I", kurz: "Werbung untersuchen", auftrag: "Lies die Werbung und löse a) und b).",
         material: [{ typ: "info", text: "**Campingshop (erfundenes Beispiel)**: Schlafsack «Nordlicht» · CHF 59.90 statt CHF 99.90 · «Nur noch 4 Stück an Lager!» · «Angebot endet in 03:12:45» · Gewicht 1.2 kg" }],
         teile: [
@@ -806,7 +806,7 @@ function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
    thermo = Temperaturzonen der Lagerkueche (J+S-Merkblatt «Kochen im Lager», S. 2),
    wagen = Einkaufswagen
    ======================================================================== */
-const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenzone, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
+const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenbereich, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
 const ICON_BREIT = { thermo: true };
 const ICONS = (() => {
   const t = (x, y, s, f, w) => '<text x="' + x + '" y="' + y + '" font-family="Arial,sans-serif" font-size="' + s + '" font-weight="' + (w || 400) + '" fill="' + (f || "#1b2430") + '">';
@@ -819,7 +819,7 @@ const ICONS = (() => {
     '<path d="M66 49 H84 M66 117 H84" stroke="#3b3b3b" stroke-width="2"/>' +
     t(88, 54, 15, "#3b3b3b", 700) + '75 °C</text>' + t(88, 122, 15, "#3b3b3b", 700) + '5 °C</text>' +
     t(140, 28, 15, "#a02c20", 700) + '🔥 heiss: sicher</text>' + t(140, 46, 13) + 'über 75 °C warmhalten</text>' +
-    t(140, 80, 15, "#9a5b07", 700) + '⚠️ Gefahrenzone</text>' + t(140, 98, 13) + 'Keime vermehren sich</text>' +
+    t(140, 80, 15, "#9a5b07", 700) + '⚠️ Gefahrenbereich</text>' + t(140, 98, 13) + 'Keime vermehren sich</text>' +
     t(140, 140, 15, "#1f4f86", 700) + '❄️ kalt: sicher</text>' + t(140, 158, 13) + 'unter 5 °C kühlen</text>' +
     '</svg>';
   const wagen = '<svg viewBox="0 0 64 64" role="img" aria-label="' + ICON_NAME.wagen + '"><title>' + ICON_NAME.wagen + '</title>' +

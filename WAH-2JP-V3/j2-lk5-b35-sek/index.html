@@ -431,10 +431,10 @@ const DATEN = {
       wo: "AB 69 und AB 70 Hygiene-Check (Ordner B32\\V3); J+S-Merkblatt S. 2-3",
       merke: [
         "{{icon:thermo}}",
-        "Keime vermehren sich am schnellsten in der **Gefahrenzone zwischen 5 °C und 75 °C**: kalt bleibt kalt, heiss bleibt heiss.",
+        "Keime vermehren sich am schnellsten in der **Gefahrenbereich zwischen 5 °C und 75 °C**: kalt bleibt kalt, heiss bleibt heiss.",
         "Fünf Lagerregeln: 1 **sofort kühlen** (Kühlkette nicht unterbrechen) · 2 **heiss halten** über 75 °C · 3 **Reste rasch kühlen** in flachen Dosen unter 5 °C, vor dem Essen gut durcherhitzen · 4 **durchgaren** (Hackfleisch, Geflügel: kein roter Saft) · 5 **roh und gekocht trennen** (eigene Bretter, Lappen oft wechseln, bei 60 °C waschen)",
         "Ausserdem: Rohmilch abkochen · keine Speisen mit rohen Eiern · Hände waschen · wer Durchfall oder Fieber hat, arbeitet nicht in der Küche.",
-        "Fallanalyse in drei Schritten: **Fehler** (was ist passiert?) · **warum gefährlich** (Keime, Gefahrenzone) · **richtig** (Regel und konkrete Handlung)."
+        "Fallanalyse in drei Schritten: **Fehler** (was ist passiert?) · **warum gefährlich** (Keime, Gefahrenbereich) · **richtig** (Regel und konkrete Handlung)."
       ],
       uebungen: [
         { typ: "luecke", frage: "Ergänze die Regeln.", text: "Verderbliches kommt nach dem Einkauf sofort in den Kühlschrank, damit die {{0}} nicht unterbrochen wird. Gekochtes hältst du bis zum Servieren über {{1}} °C warm. Lappen und Tücher wäschst du bei mindestens {{2}} °C. Rohmilch musst du vor dem Trinken {{3}}.",
@@ -446,7 +446,7 @@ const DATEN = {
           { text: "Die Curry-Reste bleiben bis 23 Uhr auf dem Herd.", richtig: 3 },
           { text: "Die Burger sind innen noch rosa.", richtig: 4 },
           { text: "Gurken werden auf dem Brett vom rohen Poulet geschnitten.", richtig: 5 }],
-          erklaerung: "Die Fallkarten von AB 70: Jede Regel verhindert, dass Keime ins Essen kommen oder sich in der Gefahrenzone vermehren." },
+          erklaerung: "Die Fallkarten von AB 70: Jede Regel verhindert, dass Keime ins Essen kommen oder sich in der Gefahrenbereich vermehren." },
         { typ: "fehlersuche", frage: "Prüfe den Hygieneplan einer Gruppe. Finde die drei Fehler und verbessere sie.", saetze: [
           { text: "Einkäufe kommen nach jedem Einkauf sofort in Kühlschrank und Tiefkühler.", fehler: false },
           { text: "Der Kühlschrank ist richtig eingestellt, wenn das Thermometer 8 °C zeigt.", fehler: true, richtig_ist: "Der Kühlschrank muss kälter als 5 °C sein." },
@@ -455,7 +455,7 @@ const DATEN = {
           { text: "Lappen und Tücher wechseln wir einmal pro Woche.", fehler: true, richtig_ist: "Lappen und Tücher täglich wechseln und bei 60 °C waschen." }],
           zusatz: ["Der Kühlschrank muss kälter als 10 °C sein.", "Gekochtes über 100 °C warmhalten."],
           erklaerung: "Richtig: unter 5 °C, über 75 °C, Lappen täglich wechseln und bei 60 °C waschen (AB 70, Teil B)." },
-        { typ: "mc", frage: "Die Poulet-Curry-Reste standen eine Nacht lauwarm auf dem Herd. Warum werft ihr sie weg, statt sie gut aufzuwärmen?", antworten: ["Die Keime haben sich in der Gefahrenzone stark vermehrt; Aufwärmen macht die Reste nicht mehr sicher.", "Weil aufgewärmtes Curry nicht mehr schmeckt.", "Weil man Reste im Lager nie essen darf.", "Weil Poulet beim Aufwärmen zäh wird."], richtig: 1,
+        { typ: "mc", frage: "Die Poulet-Curry-Reste standen eine Nacht lauwarm auf dem Herd. Warum werft ihr sie weg, statt sie gut aufzuwärmen?", antworten: ["Die Keime haben sich im Gefahrenbereich stark vermehrt; Aufwärmen macht die Reste nicht mehr sicher.", "Weil aufgewärmtes Curry nicht mehr schmeckt.", "Weil man Reste im Lager nie essen darf.", "Weil Poulet beim Aufwärmen zäh wird."], richtig: 1,
           erklaerung: "AB 70, Fallkarte 1: Dieses Curry wegwerfen. Künftig Reste sofort in flachen Dosen kühlen und vor dem Essen gut durcherhitzen." },
         { typ: "offen", frage: "Fall: Für das Abschlussfest will das Küchenteam ein Tiramisu mit rohen Eiern machen. Nenne den Fehler, erkläre, warum er gefährlich ist, und sage, wie es richtig geht.", satzanfang: "Fehler: … Gefährlich, weil … Richtig: …",
           muster: "**Fehler**: Ein Dessert mit rohen Eiern. **Gefährlich**, weil rohe Eier Salmonellen enthalten können; das Dessert wird nicht erhitzt, und viele Personen essen davon. **Richtig**: Ein Dessert ohne rohe Eier, z.B. Beerenquark oder Fruchtsalat mit Sommerfrüchten (J+S-Merkblatt S. 3).",
@@ -581,7 +581,7 @@ const DATEN = {
         { frage: "Ihr braucht 2.3 Packungen. Wie viele kauft ihr?", antworten: ["3", "2", "2.3", "4"], richtig: 1, erklaerung: "Immer aufrunden." },
         { frage: "Rest 500 g, gekauft 2000 g. Restanteil?", antworten: ["25 %", "20 %", "40 %", "4 %"], richtig: 1, erklaerung: "500 : 2000 × 100 = 25 %" },
         { frage: "Verpflegungsbudget pro Tag für 25 Personen?", antworten: ["CHF 200.00", "CHF 800.00", "CHF 8.00", "CHF 250.00"], richtig: 1, erklaerung: "25 × CHF 8.00" },
-        { frage: "Wo liegt die Gefahrenzone?", antworten: ["zwischen 5 °C und 75 °C", "unter 5 °C", "über 75 °C", "zwischen 60 °C und 100 °C"], richtig: 1, erklaerung: "Dort vermehren sich Keime am schnellsten." },
+        { frage: "Wo liegt der Gefahrenbereich (Haushalt, Kochtag 1)?", antworten: ["zwischen 5 °C und 65 °C", "unter 5 °C", "über 75 °C", "zwischen 60 °C und 100 °C"], richtig: 1, erklaerung: "Dort vermehren sich Keime am schnellsten." },
         { frage: "Bei wie viel Grad wäschst du Lappen mindestens?", antworten: ["60 °C", "30 °C", "40 °C", "90 °C"], richtig: 1, erklaerung: "J+S-Merkblatt S. 2" },
         { frage: "Was gehört im Lager zu den fixen Kosten?", antworten: ["Pauschale für das Lagerhaus", "Verpflegung pro Person", "Eintritt in die Badi", "Zvieri pro Person"], richtig: 1, erklaerung: "Fix: unabhängig von der Personenzahl." },
         { frage: "3 Personen sagen ab. Die Kosten pro Person …", antworten: ["steigen", "sinken", "bleiben gleich", "fallen weg"], richtig: 1, erklaerung: "Fixe Kosten verteilen sich auf weniger Personen." },
@@ -627,7 +627,7 @@ const DATEN = {
       { nr: "4", lz: "LZ5", afb: "I", kurz: "Hygieneregeln (Lücken)", auftrag: "Ergänze die vier Lücken.",
         teile: [{ typ: "luecke", punkte: 2, text: "Nach dem Einkauf kommen Fleisch und Joghurt sofort in den Kühlschrank: So wird die {{0}} nicht unterbrochen. Reste kühlst du in flachen Dosen rasch unter {{1}} °C. Hackfleisch garst du, bis kein {{2}} Saft mehr austritt. Zwischen 5 °C und {{3}} °C vermehren sich Keime am schnellsten.",
           loesungen: ["Kühlkette", "5", "roter", "75"], wortbank: ["Kühlkette", "5", "roter", "75", "Lieferkette", "60", "klarer"],
-          erklaerung: "Kühlkette, unter 5 °C, durchgaren ohne roten Saft, Gefahrenzone 5 bis 75 °C (AB 70)." }] },
+          erklaerung: "Kühlkette, unter 5 °C, durchgaren ohne roten Saft, Gefahrenbereich 5 bis 65 °C (AB 70)." }] },
       { nr: "5", lz: "LZ3", afb: "II", kurz: "Mengen, Restanteil, Zuschlag", auftrag: "Berechne die Mengen ohne Taschenrechner.",
         teile: [
           { typ: "zahl", punkte: 0.5, frage: "a) Polenta für 4 Personen: 360 g Maisgriess. Berechne die Menge für 25 Personen (Faktor 6.25).", loesung: 2250, einheit: "g", rechenweg: "360 g × 6.25 = 2250 g", erklaerung: "× 6 = 2160 g, dazu einen Viertel (90 g)." },
@@ -840,7 +840,7 @@ function beimVerlassen(fn) { AUFRAEUMEN.push(fn); }
    thermo = Temperaturzonen der Lagerkueche (J+S-Merkblatt «Kochen im Lager», S. 2),
    wagen = Einkaufswagen
    ======================================================================== */
-const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenzone, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
+const ICON_NAME = { thermo: "[Thermometer: unter 5 °C sicher, 5 bis 75 °C Gefahrenbereich, über 75 °C sicher]", wagen: "[Einkaufswagen]" };
 const ICON_BREIT = { thermo: true };
 const ICONS = (() => {
   const t = (x, y, s, f, w) => '<text x="' + x + '" y="' + y + '" font-family="Arial,sans-serif" font-size="' + s + '" font-weight="' + (w || 400) + '" fill="' + (f || "#1b2430") + '">';
@@ -853,7 +853,7 @@ const ICONS = (() => {
     '<path d="M66 49 H84 M66 117 H84" stroke="#3b3b3b" stroke-width="2"/>' +
     t(88, 54, 15, "#3b3b3b", 700) + '75 °C</text>' + t(88, 122, 15, "#3b3b3b", 700) + '5 °C</text>' +
     t(140, 28, 15, "#a02c20", 700) + '🔥 heiss: sicher</text>' + t(140, 46, 13) + 'über 75 °C warmhalten</text>' +
-    t(140, 80, 15, "#9a5b07", 700) + '⚠️ Gefahrenzone</text>' + t(140, 98, 13) + 'Keime vermehren sich</text>' +
+    t(140, 80, 15, "#9a5b07", 700) + '⚠️ Gefahrenbereich</text>' + t(140, 98, 13) + 'Keime vermehren sich</text>' +
     t(140, 140, 15, "#1f4f86", 700) + '❄️ kalt: sicher</text>' + t(140, 158, 13) + 'unter 5 °C kühlen</text>' +
     '</svg>';
   const wagen = '<svg viewBox="0 0 64 64" role="img" aria-label="' + ICON_NAME.wagen + '"><title>' + ICON_NAME.wagen + '</title>' +

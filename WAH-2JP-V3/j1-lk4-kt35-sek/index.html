@@ -448,7 +448,7 @@ const DATEN = {
     { lz: "LZ8", titel: "Meal Prep und Kühlkette", icon: "🥡",
       wo: "AB 55 Aufgaben 1-4, Etiketten (Ordner KT33\\V3), SE 33 Aufgaben 1-2 (KT33\\V3); TT S. 5, 12-13",
       merke: [
-        "Bakterien vermehren sich zwischen etwa **5 und 60 °C** (Gefahrenbereich). Gekochtes soll diesen Bereich **rasch** durchlaufen.",
+        "Bakterien vermehren sich zwischen etwa **5 und 65 °C** (Gefahrenbereich). Gekochtes soll diesen Bereich **rasch** durchlaufen.",
         "**Flache Dosen** haben im Verhältnis zur Menge mehr Oberfläche, die Wärme hat einen kurzen Weg nach aussen. Ein **kaltes Wasserbad** leitet Wärme viel besser ab als Luft.",
         "**Etikette**: Inhalt, Portionen, Datum · **Kühlschrank**: oberstes Fach, innert 1-3 Tagen essen (Reis, Teigwaren 1-2 Tage)",
         "**Tiefkühler** -18 °C: Bakterien vermehren sich nicht mehr, werden aber **nicht abgetötet**. Darum im **Kühlschrank auftauen**, nur **einmal** auftauen, auf mindestens **70 °C** aufwärmen.",
@@ -456,7 +456,7 @@ const DATEN = {
       ],
       uebungen: [
         { typ: "luecke", frage: "Ergänze die Regeln zur Kühlkette.", text: "Bakterien vermehren sich zwischen etwa 5 und {{0}} °C. Gekochtes soll diesen Bereich darum {{1}} durchlaufen. Im Tiefkühler bei -18 °C werden Bakterien {{2}}. Nach dem Auftauen werden sie wieder {{3}}.", loesungen: ["60", "rasch", "nicht abgetötet", "aktiv"], wortbank: ["60", "100", "rasch", "langsam", "nicht abgetötet", "alle abgetötet", "aktiv", "unschädlich"], erklaerung: "Darum: rasch abkühlen, im Kühlschrank auftauen, auf mindestens 70 °C aufwärmen (SE 33)." },
-        { typ: "mc", frage: "SE 33: Ein grosser Topf Chili ist nach etwa 90 Minuten unter 60 °C, Chili in flachen Dosen im Wasserbad nach etwa 7 Minuten. Welche Erklärung stimmt?", antworten: ["Flache Dosen haben im Verhältnis zur Menge mehr Oberfläche, und kaltes Wasser leitet Wärme besser ab als Luft.", "In flachen Dosen ist das Chili weniger heiss gekocht.", "Kunststoff kühlt von selbst.", "Im grossen Topf entstehen keine Bakterien."], richtig: 1, erklaerung: "Oberfläche und Wasserbad sorgen dafür, dass das Chili nur kurz im Gefahrenbereich bleibt." },
+        { typ: "mc", frage: "SE 33: Ein grosser Topf Chili ist nach etwa 75 Minuten unter 65 °C, Chili in flachen Dosen im Wasserbad nach etwa 6 Minuten. Welche Erklärung stimmt?", antworten: ["Flache Dosen haben im Verhältnis zur Menge mehr Oberfläche, und kaltes Wasser leitet Wärme besser ab als Luft.", "In flachen Dosen ist das Chili weniger heiss gekocht.", "Kunststoff kühlt von selbst.", "Im grossen Topf entstehen keine Bakterien."], richtig: 1, erklaerung: "Oberfläche und Wasserbad sorgen dafür, dass das Chili nur kurz im Gefahrenbereich bleibt." },
         { typ: "zuordnung", frage: "Warum eignet sich das weniger zum Vorkochen?", paare: [
           ["Grüner Salat mit Sauce", "welkt"], ["Gurkensalat", "wird wässrig"], ["Gekochte Eier", "das Eiweiss wird zäh"], ["Sauerrahm als Garnitur", "flockt aus"]],
           erklaerung: "Gut geeignet sind Suppen, Saucen und Eintöpfe (AB 55)." },
@@ -549,7 +549,7 @@ const DATEN = {
         schluss: "Du hast alle drei Codes geknackt und bist draussen!",
         schloesser: [
           { titel: "Schloss 1: die Vorratskammer", icon: "🥡", text: "An der Tür klebt ein Zettel mit drei Fragen zu Meal Prep, Teller-Check und Gästen.", offen: "In der Vorratskammer liegt ein Kassenbon: «Weiter zur Kasse».", fragen: [
-            { frage: "In welchem Temperaturbereich vermehren sich Bakterien besonders?", antworten: ["etwa zwischen 5 und 60 °C", "unter -18 °C", "über 70 °C", "nur genau bei 0 °C"], richtig: 1, erklaerung: "Darum soll Gekochtes diesen Bereich rasch durchlaufen (SE 33)." },
+            { frage: "In welchem Temperaturbereich vermehren sich Bakterien besonders?", antworten: ["etwa zwischen 5 und 65 °C", "unter -18 °C", "über 70 °C", "nur genau bei 0 °C"], richtig: 1, erklaerung: "Darum soll Gekochtes diesen Bereich rasch durchlaufen (SE 33)." },
             { frage: "Ein Gast hat Zöliakie und verträgt kein Gluten. Was passt?", antworten: ["Reis oder Kartoffeln statt Teigwaren aus Weizen", "Vollkornbrot", "Couscous", "Dinkelteigwaren"], richtig: 1, erklaerung: "Weizen und Dinkel enthalten Gluten, Reis und Kartoffeln nicht." },
             { frage: "Vegetarische Gemüse-Paella: nur Reis und Gemüse, die Meeresfrüchte sind weggefallen. Welche Verbesserung ist am besten begründet?", antworten: ["Kichererbsen oder weisse Bohnen dazu: Sie ersetzen das Eiweiss.", "Mehr Reis, damit alle satt werden.", "Mehr Safran für die Farbe.", "Ein Stück Brot dazu."], richtig: 1, erklaerung: "Rot fehlt; Hülsenfrüchte ersetzen die Eiweissquelle." }] },
           { titel: "Schloss 2: die Kasse", icon: "🧾", text: "Die Kasse öffnet sich nur, wenn die Abrechnung stimmt.", offen: "In der Kasse liegt eine Gewürzdose mit einem Zettel: «Weiter zum Gewürzregal».", fragen: [
@@ -616,7 +616,7 @@ const DATEN = {
           erklaerung: "AB 55 und SE 33." }] },
       { nr: "5b", lz: "LZ8", afb: "II", kurz: "Auftauen erklären", auftrag: "Erkläre, warum man Gefrorenes im Kühlschrank und nicht auf dem Küchentisch auftaut.",
         teile: [{ typ: "offen", punkte: 1, satzanfang: "Im Tiefkühler … Auf dem Küchentisch …",
-          muster: "Im Tiefkühler werden Bakterien nicht abgetötet, nach dem Auftauen vermehren sie sich wieder. Auf dem Küchentisch erwärmt sich die Oberfläche in den Gefahrenbereich (etwa 5-60 °C), während das Innere noch gefroren ist. Im Kühlschrank bleibt das Essen kühl, die Bakterien vermehren sich kaum.",
+          muster: "Im Tiefkühler werden Bakterien nicht abgetötet, nach dem Auftauen vermehren sie sich wieder. Auf dem Küchentisch erwärmt sich die Oberfläche in den Gefahrenbereich (etwa 5-65 °C), während das Innere noch gefroren ist. Im Kühlschrank bleibt das Essen kühl, die Bakterien vermehren sich kaum.",
           kriterien: [{ text: "Bakterien werden beim Gefrieren nicht abgetötet und werden nach dem Auftauen wieder aktiv.", punkte: 0.5 }, { text: "Auf dem Tisch erwärmt sich das Essen in den Gefahrenbereich, im Kühlschrank nicht.", punkte: 0.5 }] }] },
       { nr: "6a", lz: "LZ1", afb: "II", kurz: "Mengen umrechnen und runden", auftrag: "Rezept Kartoffel-Gemüse-Curry für 4 Personen. Rechne für 9 Personen und runde sinnvoll.",
         material: [{ typ: "tabelle", kopf: ["Zutat", "4 Personen"], zeilen: [["Kartoffeln", "600 g"], ["Zwiebeln", "2 Stück"], ["Gemüsebouillon", "6 dl"]] }],
