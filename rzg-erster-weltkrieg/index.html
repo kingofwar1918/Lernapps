@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lernapp Erster Weltkrieg</title>
+<style>
+:root{
+  --bg:#f4f6f9; --karte:#ffffff; --text:#1b2430; --gedaempft:#4f5b6d;
+  --akzent:#5a4632; --akzent-hell:#7d7a2e; --rand:#cfd7e2;
+  --richtig:#1e7f4f; --falsch:#b3352c; --hinweis:#8a6d1f; --mut:#9a5b00;
+  --radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+     background:var(--bg);color:var(--text);font-size:19px;line-height:1.5}
+.huelle{max-width:860px;margin:0 auto;padding:16px 16px 72px}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+h1{font-size:1.45rem;margin:.2em 0}
+h2{font-size:1.25rem;margin:.5em 0 .3em}
+h3{font-size:1.08rem;margin:.6em 0 .3em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+button{font:inherit;min-height:var(--tap);min-width:var(--tap);padding:10px 18px;border-radius:10px;
+       border:2px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.leise{background:transparent;border-color:transparent;color:var(--akzent);text-decoration:underline;padding:10px 8px}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.gedaempft{color:var(--gedaempft);font-size:.9rem}
+.klein{font-size:.85rem}
+.verborgen{display:none !important}
+.status{font-size:.85rem;padding:4px 10px;border-radius:99px;background:#e7ebf1;color:var(--gedaempft);white-space:nowrap}
+.status.on{background:#e3f3ea;color:var(--richtig)}
+.status.warn{background:#fdf1dc;color:var(--mut)}
+.status.err{background:#fbeceb;color:var(--falsch)}
+.leiste{height:10px;background:#e2e7ee;border-radius:99px;overflow:hidden;margin:8px 0}
+.leiste > i{display:block;height:100%;background:var(--akzent-hell);width:0;transition:width .25s}
+/* Uebersicht */
+.kachel{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:12px;border-radius:var(--radius);background:var(--karte)}
+.kachel strong{display:block;font-size:1.08rem}
+.kachel.fokus{border-color:var(--akzent);box-shadow:0 0 0 3px var(--akzent-hell)}
+.banner{background:#fff8e6;border:2px solid #e9c46a;border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;font-weight:600}
+.merksatz{background:#eef3fa;border-left:6px solid var(--akzent);border-radius:10px;padding:12px 14px;margin:10px 0}
+.schwer{background:#f3eef7;border-left:6px solid #6d4c8d;border-radius:10px;padding:10px 14px;margin:10px 0}
+.baustein{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px}
+.baustein .sym{display:inline-block;width:2em;text-align:center;font-weight:700;color:var(--akzent)}
+.marke{font-size:.85rem;padding:3px 10px;border-radius:99px;background:#e7ebf1;white-space:nowrap}
+.marke.ok{background:#e3f3ea;color:var(--richtig)}
+.vorschlaege{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+/* Antworten */
+.antworten{display:grid;gap:10px;margin:14px 0}
+.antwort{text-align:left;width:100%}
+.richtig{background:#e6f4ec !important;border-color:var(--richtig) !important;color:#145c38 !important;font-weight:600}
+.falsch{background:#fbeceb !important;border-color:var(--falsch) !important;color:#8e2620 !important}
+.gewaehlt{border-color:var(--akzent) !important;background:#e8f0fb !important;font-weight:600}
+.rueckmeldung{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f0f3f7}
+.rueckmeldung.ok{background:#e6f4ec;color:#145c38}
+.rueckmeldung.nein{background:#fbeceb;color:#8e2620}
+.beleg{display:block;margin-top:6px;font-size:.82rem;color:var(--gedaempft)}
+.tipp{background:#fff8e6;border-radius:10px;padding:10px 14px;margin:8px 0}
+/* Zuordnen */
+.spalten{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.spalte{display:grid;gap:10px;align-content:start}
+.spalte button{text-align:left;width:100%}
+@media (max-width:560px){.spalten{grid-template-columns:1fr}}
+/* Ordnen */
+.ordnen-liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.ordnen-liste li{display:flex;align-items:center;gap:10px;background:var(--karte);border:2px solid var(--rand);border-radius:12px;padding:8px 10px}
+.ordnen-liste .nr{font-weight:700;min-width:1.6em;text-align:center}
+.ordnen-liste .txt{flex:1}
+.ordnen-liste .datum{display:block;font-size:.85rem;color:var(--gedaempft)}
+.ordnen-liste .pfeile{display:flex;gap:8px}
+.ordnen-liste .pfeile button{padding:0;width:52px;height:52px;font-size:1.2rem}
+/* Einordnen */
+.element{border:2px solid var(--rand);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--karte)}
+.element .wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.element .erkl{margin-top:8px;font-size:.92rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{font-size:.9rem;color:var(--gedaempft)}
+.tabelle-huelle{overflow-x:auto}
+input[type=text],input[type=password]{font:inherit;min-height:var(--tap);padding:10px 12px;border:2px solid var(--rand);
+  border-radius:10px;width:100%;background:#fff;color:var(--text)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+.nur-druck{display:none}
+@media print{
+  body{background:#fff;font-size:12pt}
+  button,.nicht-drucken,.status{display:none !important}
+  .nur-druck{display:block}
+  .karte,.element{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+  .merksatz{border-left:4px solid #333}
+}
+</style>
+</head>
+<body>
+<div class="huelle">
+  <header class="nicht-drucken">
+    <div>
+      <h1 id="titel">Lernapp</h1>
+      <p class="gedaempft" id="untertitel"></p>
+    </div>
+    <span id="status" class="status" role="status" aria-live="polite">nur dieses Gerät</span>
+  </header>
+  <main id="buehne"></main>
+</div>
+
+<!-- Firebase-Konfiguration: Datei firebase-config.js im selben Ordner (siehe README.md).
+     Fehlt sie, läuft die App lokal auf dem Gerät. -->
+<script src="firebase-config.js"></script>
+<script>
+/* ========================================================================
+   1. INHALT (DATEN). Nur dieser Block enthält Fragen und Texte.
+   Format pro Abschnitt (Kapitel bzw. Modul):
+     merksatz, wortspeicher [[Begriff, Bedeutung]], daten [[Datum, Ereignis]],
+     bausteine: zuordnen {paare:[[links, rechts]]}
+                ordnen   {elemente:[[Text, Datum]]}   (in richtiger Reihenfolge)
+                einordnen{kategorien:[...], elemente:[[Text, Kategorie-Nr, Erklärung]]}
+                quiz/mut {fragen:[{frage, antworten, richtig, erklaerung, hinweis}]}
+   «beleg» = Seite im Dossier (wird in der Rückmeldung angezeigt).
+   ======================================================================== */
+const DATEN = {
+ "titel": "Lernapp Erster Weltkrieg",
+ "untertitel": "RZG 9KK · Kapitel 1 bis 5 · Übe so oft du willst.",
+ "appId": "wk1-lernapp",
+ "abschnittWort": "Kapitel",
+ "teams": [],
+ "abschnitte": [
+  {
+   "id": "k1",
+   "nr": "1",
+   "titel": "Ein Schuss, ein Weltkrieg?",
+   "dl": "DL 1",
+   "lz": [
+    "EZ1"
+   ],
+   "merksatz": "1914 gibt es in Europa zwei Bündnisse. Nach dem Attentat entscheiden sich die Regierungen für den Krieg und helfen ihren Partnern. So wird aus einem Schuss ein Weltkrieg.",
+   "dossier": "Dossier Teil 1, Kapitel 1 (S. 5 bis 10)",
+   "wortspeicher": [
+    [
+     "Bündnis",
+     "Länder versprechen einander Hilfe im Krieg."
+    ],
+    [
+     "Mittelmächte",
+     "das Deutsche Reich und Österreich-Ungarn"
+    ],
+    [
+     "Entente",
+     "Frankreich, Russland und Grossbritannien"
+    ],
+    [
+     "Balkan",
+     "Gebiet im Südosten von Europa, zum Beispiel Serbien und Bosnien"
+    ],
+    [
+     "Thronfolger",
+     "Er soll später Kaiser oder König werden."
+    ],
+    [
+     "Attentat",
+     "Mordanschlag auf eine wichtige Person"
+    ],
+    [
+     "Kriegserklärung",
+     "Ein Land sagt offiziell: Jetzt ist Krieg."
+    ]
+   ],
+   "daten": [
+    [
+     "28.06.1914",
+     "Attentat in Sarajevo"
+    ],
+    [
+     "28.07.1914",
+     "Österreich-Ungarn erklärt Serbien den Krieg."
+    ],
+    [
+     "01.08.1914",
+     "Das Deutsche Reich erklärt Russland den Krieg."
+    ],
+    [
+     "03.08.1914",
+     "Das Deutsche Reich erklärt Frankreich den Krieg."
+    ],
+    [
+     "04.08.1914",
+     "Grossbritannien erklärt dem Deutschen Reich den Krieg."
+    ]
+   ],
+   "bausteine": [
+    {
+     "typ": "zuordnen",
+     "titel": "Begriffe zuordnen",
+     "paare": [
+      [
+       "Bündnis",
+       "Länder versprechen einander Hilfe im Krieg."
+      ],
+      [
+       "Mittelmächte",
+       "das Deutsche Reich und Österreich-Ungarn"
+      ],
+      [
+       "Entente",
+       "Frankreich, Russland und Grossbritannien"
+      ],
+      [
+       "Balkan",
+       "Gebiet im Südosten von Europa"
+      ],
+      [
+       "Thronfolger",
+       "Er soll später Kaiser oder König werden."
+      ],
+      [
+       "Attentat",
+       "Mordanschlag auf eine wichtige Person"
+      ]
+     ]
+    },
+    {
+     "typ": "ordnen",
+     "titel": "Julikrise ordnen",
+     "anleitung": "Bring die Ereignisse von 1914 in die richtige Reihenfolge. Das erste Ereignis kommt nach oben.",
+     "elemente": [
+      [
+       "Attentat in Sarajevo",
+       "28.06.1914"
+      ],
+      [
+       "Österreich-Ungarn erklärt Serbien den Krieg.",
+       "28.07.1914"
+      ],
+      [
+       "Das Deutsche Reich erklärt Russland den Krieg.",
+       "01.08.1914"
+      ],
+      [
+       "Das Deutsche Reich erklärt Frankreich den Krieg.",
+       "03.08.1914"
+      ],
+      [
+       "Grossbritannien erklärt dem Deutschen Reich den Krieg.",
+       "04.08.1914"
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 7"
+    },
+    {
+     "typ": "quiz",
+     "titel": "Wissensquiz",
+     "fragen": [
+      {
+       "frage": "Welche Länder sind 1914 die Mittelmächte?",
+       "antworten": [
+        "das Deutsche Reich und Österreich-Ungarn",
+        "Frankreich und Russland",
+        "Grossbritannien und Serbien",
+        "Russland und Österreich-Ungarn"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Mittelmächte sind das Deutsche Reich und Österreich-Ungarn. Frankreich, Russland und Grossbritannien sind die Entente.",
+       "hinweis": "Die Mittelmächte liegen in der Mitte von Europa.",
+       "beleg": "Dossier Teil 1, S. 6"
+      },
+      {
+       "frage": "In welcher Stadt geschieht das Attentat am 28. Juni 1914?",
+       "antworten": [
+        "Sarajevo",
+        "Wien",
+        "Berlin",
+        "Paris"
+       ],
+       "richtig": 0,
+       "erklaerung": "Das Attentat geschieht in Sarajevo. Die Stadt liegt in Bosnien. Bosnien gehört damals zu Österreich-Ungarn.",
+       "hinweis": "Die Stadt liegt in Bosnien.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Wer wird beim Attentat erschossen?",
+       "antworten": [
+        "der Thronfolger Franz Ferdinand und seine Frau Sophie",
+        "der deutsche Kaiser",
+        "Gavrilo Princip",
+        "der König von Serbien"
+       ],
+       "richtig": 0,
+       "erklaerung": "Gavrilo Princip erschiesst den Thronfolger Franz Ferdinand und seine Frau Sophie.",
+       "hinweis": "Er soll später Kaiser von Österreich-Ungarn werden.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Wer ist Gavrilo Princip?",
+       "antworten": [
+        "ein 19-jähriger bosnischer Serbe, der das Attentat begeht",
+        "der Thronfolger von Österreich-Ungarn",
+        "ein General aus Frankreich",
+        "der Kaiser von Russland"
+       ],
+       "richtig": 0,
+       "erklaerung": "Gavrilo Princip ist 19 Jahre alt. Er ist ein bosnischer Serbe.",
+       "hinweis": "Er ist der Täter.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Warum nennt man den Balkan das «Pulverfass» Europas?",
+       "antworten": [
+        "Dort gibt es viel Streit. Ein Funke genügt, und alles explodiert.",
+        "Dort stehen viele Fabriken für Schiesspulver.",
+        "Dort gibt es 1914 einen Vulkanausbruch.",
+        "Dort lagert die Armee ihre Munition."
+       ],
+       "richtig": 0,
+       "erklaerung": "«Pulverfass» ist ein Bild: Auf dem Balkan gibt es viel Streit. Ein kleiner Funke kann einen grossen Krieg auslösen.",
+       "hinweis": "Es ist ein Bild, kein echtes Fass.",
+       "beleg": "Dossier Teil 1, S. 6"
+      },
+      {
+       "frage": "Welches Land stellt sich hinter Serbien?",
+       "antworten": [
+        "Russland",
+        "das Deutsche Reich",
+        "Österreich-Ungarn",
+        "Belgien"
+       ],
+       "richtig": 0,
+       "erklaerung": "Russland stellt sich hinter Serbien. Darum erklärt das Deutsche Reich Russland den Krieg.",
+       "hinweis": "Das Land gehört zur Entente.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Warum erklärt Grossbritannien dem Deutschen Reich am 4. August 1914 den Krieg?",
+       "antworten": [
+        "Deutsche Truppen marschieren durch das neutrale Belgien.",
+        "Deutsche Truppen greifen London an.",
+        "Grossbritannien ist ein Partner von Österreich-Ungarn.",
+        "Grossbritannien will Serbien besetzen."
+       ],
+       "richtig": 0,
+       "erklaerung": "Deutsche Truppen marschieren durch das neutrale Belgien. Darum tritt Grossbritannien in den Krieg ein.",
+       "hinweis": "Denk an ein neutrales Land zwischen Deutschland und Frankreich.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Welches Land ist der Partner von Russland?",
+       "antworten": [
+        "Frankreich",
+        "Österreich-Ungarn",
+        "das Deutsche Reich",
+        "Italien"
+       ],
+       "richtig": 0,
+       "erklaerung": "Frankreich ist der Partner von Russland. Am 3. August erklärt das Deutsche Reich auch Frankreich den Krieg.",
+       "hinweis": "Das Land gehört auch zur Entente.",
+       "beleg": "Dossier Teil 1, S. 7"
+      }
+     ]
+    },
+    {
+     "typ": "mut",
+     "titel": "Mut-Runde",
+     "fragen": [
+      {
+       "frage": "Was gilt für Italien?",
+       "antworten": [
+        "Es ist mit dem Deutschen Reich verbündet, kämpft ab 1915 aber auf der Seite der Entente.",
+        "Es kämpft von Anfang an für die Mittelmächte.",
+        "Es ist im ganzen Krieg neutral.",
+        "Es erklärt 1914 Serbien den Krieg."
+       ],
+       "richtig": 0,
+       "erklaerung": "Italien ist zuerst mit dem Deutschen Reich verbündet. Ab 1915 kämpft es aber auf der Seite der Entente.",
+       "hinweis": "Italien wechselt die Seite.",
+       "beleg": "Dossier Teil 1, S. 6"
+      },
+      {
+       "frage": "Warum wird aus einem Schuss ein Weltkrieg?",
+       "antworten": [
+        "Die Regierungen entscheiden sich für den Krieg und helfen ihren Partnern.",
+        "Princip greift danach mehrere Länder an.",
+        "Alle Länder wollen Serbien besetzen.",
+        "Der Kaiser von Russland wird ermordet."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Regierungen entscheiden sich für den Krieg und helfen ihren Partnern. Ein Land nach dem anderen tritt in den Krieg ein, wie Dominosteine.",
+       "hinweis": "Denk an die Dominosteine.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Wie viel Zeit liegt zwischen dem Attentat und der Kriegserklärung an Serbien?",
+       "antworten": [
+        "genau ein Monat",
+        "ein Tag",
+        "ein Jahr",
+        "eine Woche"
+       ],
+       "richtig": 0,
+       "erklaerung": "Das Attentat ist am 28. Juni 1914. Die Kriegserklärung an Serbien kommt am 28. Juli 1914.",
+       "hinweis": "Vergleiche die zwei Daten.",
+       "beleg": "Dossier Teil 1, S. 7"
+      },
+      {
+       "frage": "Was beschliesst der Bundesrat am 1. August 1914?",
+       "antworten": [
+        "die Mobilmachung der Armee",
+        "den Kriegseintritt der Schweiz",
+        "einen Streik",
+        "die Rationierung von Brot"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 1. August 1914 beschliesst der Bundesrat die Mobilmachung. Die Schweiz bleibt neutral.",
+       "hinweis": "Die Soldaten rücken ein.",
+       "beleg": "Dossier Teil 1, S. 5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "nr": "2",
+   "titel": "Im Schützengraben",
+   "dl": "DL 2",
+   "lz": [
+    "EZ2"
+   ],
+   "merksatz": "Ab Herbst 1914 erstarrt die Front im Westen. Die Soldaten leben in Schützengräben. Neue Waffen töten sehr viele Menschen.",
+   "dossier": "Dossier Teil 1, Kapitel 2 (S. 11 bis 16)",
+   "wortspeicher": [
+    [
+     "Schlieffenplan",
+     "Plan des Deutschen Reichs: zuerst Frankreich schnell besiegen, dann gegen Russland kämpfen"
+    ],
+    [
+     "Stellungskrieg",
+     "Die Front bewegt sich kaum. Die Soldaten bleiben in ihren Gräben."
+    ],
+    [
+     "Schützengraben",
+     "langer, tiefer Graben in der Erde. Dort leben und kämpfen die Soldaten."
+    ],
+    [
+     "Niemandsland",
+     "Gebiet zwischen den Gräben. Es gehört niemandem."
+    ],
+    [
+     "Maschinengewehr",
+     "Gewehr, das sehr schnell sehr viele Schüsse abgibt"
+    ],
+    [
+     "Giftgas",
+     "giftige Luft als Waffe"
+    ],
+    [
+     "Panzer",
+     "Fahrzeug mit Stahlwänden und Kanonen"
+    ],
+    [
+     "Materialschlacht",
+     "Schlacht mit sehr vielen Waffen und Granaten"
+    ]
+   ],
+   "daten": [
+    [
+     "1905",
+     "Schlieffenplan"
+    ],
+    [
+     "06.09. bis 12.09.1914",
+     "Kämpfe an der Marne, danach Stellungskrieg"
+    ],
+    [
+     "22.04.1915",
+     "Giftgas bei Ypern"
+    ],
+    [
+     "21.02.1916",
+     "Beginn der Schlacht um Verdun"
+    ],
+    [
+     "01.07. bis 18.11.1916",
+     "Schlacht an der Somme"
+    ],
+    [
+     "15.09.1916",
+     "erste britische Panzer an der Somme"
+    ]
+   ],
+   "bausteine": [
+    {
+     "typ": "zuordnen",
+     "titel": "Begriffe zuordnen",
+     "paare": [
+      [
+       "Schlieffenplan",
+       "zuerst Frankreich schnell besiegen, dann gegen Russland kämpfen"
+      ],
+      [
+       "Stellungskrieg",
+       "Die Front bewegt sich kaum."
+      ],
+      [
+       "Schützengraben",
+       "langer, tiefer Graben in der Erde"
+      ],
+      [
+       "Niemandsland",
+       "Gebiet zwischen den Gräben"
+      ],
+      [
+       "Maschinengewehr",
+       "gibt sehr schnell sehr viele Schüsse ab"
+      ],
+      [
+       "Giftgas",
+       "giftige Luft als Waffe"
+      ],
+      [
+       "Panzer",
+       "Fahrzeug mit Stahlwänden und Kanonen"
+      ],
+      [
+       "Materialschlacht",
+       "Schlacht mit sehr vielen Waffen und Granaten"
+      ]
+     ]
+    },
+    {
+     "typ": "ordnen",
+     "titel": "Ereignisse ordnen",
+     "anleitung": "Bring die Ereignisse in die richtige Reihenfolge. Das älteste Ereignis kommt nach oben.",
+     "elemente": [
+      [
+       "Das Deutsche Reich macht den Schlieffenplan.",
+       "1905"
+      ],
+      [
+       "Kämpfe an der Marne: Der schnelle Sieg scheitert.",
+       "September 1914"
+      ],
+      [
+       "Deutsche Truppen setzen bei Ypern Giftgas ein.",
+       "22.04.1915"
+      ],
+      [
+       "Die Schlacht um Verdun beginnt.",
+       "21.02.1916"
+      ],
+      [
+       "Die Schlacht an der Somme beginnt.",
+       "01.07.1916"
+      ],
+      [
+       "Die ersten britischen Panzer fahren an der Somme.",
+       "15.09.1916"
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 14"
+    },
+    {
+     "typ": "quiz",
+     "titel": "Wissensquiz",
+     "fragen": [
+      {
+       "frage": "Was will das Deutsche Reich mit dem Schlieffenplan?",
+       "antworten": [
+        "zuerst Frankreich schnell besiegen, dann gegen Russland kämpfen",
+        "zuerst Russland besiegen, dann Frankreich",
+        "nur die eigene Grenze verteidigen",
+        "zuerst Grossbritannien angreifen"
+       ],
+       "richtig": 0,
+       "erklaerung": "Der Schlieffenplan von 1905 sagt: zuerst Frankreich schnell besiegen. Danach gegen Russland kämpfen.",
+       "hinweis": "Zuerst der Westen, dann der Osten.",
+       "beleg": "Dossier Teil 1, S. 12"
+      },
+      {
+       "frage": "Wo stoppen französische und britische Truppen im September 1914 die Deutschen?",
+       "antworten": [
+        "an der Marne",
+        "bei Verdun",
+        "an der Somme",
+        "in Sarajevo"
+       ],
+       "richtig": 0,
+       "erklaerung": "Vom 6. bis 12. September 1914 kämpfen die Armeen an der Marne. Der Plan vom schnellen Sieg ist gescheitert.",
+       "hinweis": "Es ist ein Fluss in Frankreich.",
+       "beleg": "Dossier Teil 1, S. 12"
+      },
+      {
+       "frage": "Was ist das Niemandsland?",
+       "antworten": [
+        "das Gebiet zwischen den Gräben",
+        "ein neutrales Land wie die Schweiz",
+        "ein Lager hinter der Front",
+        "das Land der Kriegsgegner"
+       ],
+       "richtig": 0,
+       "erklaerung": "Das Niemandsland liegt zwischen den Gräben. Dort sind Stacheldraht und Maschinengewehre.",
+       "hinweis": "Es gehört niemandem.",
+       "beleg": "Dossier Teil 1, S. 12"
+      },
+      {
+       "frage": "Wie weit reichen die Schützengräben im Westen?",
+       "antworten": [
+        "vom Ärmelkanal bis an die Schweizer Grenze",
+        "von Berlin bis Paris",
+        "von Sarajevo bis Wien",
+        "von der Nordsee bis nach Russland"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Gräben reichen vom Ärmelkanal bis an die Schweizer Grenze.",
+       "hinweis": "Die Front endet bei einem neutralen Land.",
+       "beleg": "Dossier Teil 1, S. 12"
+      },
+      {
+       "frage": "Was setzen deutsche Truppen am 22. April 1915 bei Ypern ein?",
+       "antworten": [
+        "Giftgas",
+        "Panzer",
+        "U-Boote",
+        "Flugzeuge"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 22. April 1915 setzen deutsche Truppen bei Ypern Giftgas ein. Ypern liegt in Belgien.",
+       "hinweis": "Die Waffe ist giftige Luft.",
+       "beleg": "Dossier Teil 1, S. 14"
+      },
+      {
+       "frage": "Wie viele britische Soldaten sterben am ersten Tag an der Somme?",
+       "antworten": [
+        "fast 20'000",
+        "etwa 2'000",
+        "etwa 200'000",
+        "fast 2 Millionen"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 1. Juli 1916 sterben fast 20'000 britische Soldaten. Alle Zahlen sind Schätzungen.",
+       "hinweis": "Schau in die Tabelle zu Verdun und Somme.",
+       "beleg": "Dossier Teil 1, S. 15"
+      },
+      {
+       "frage": "Wie viele Soldaten sterben bei Verdun etwa?",
+       "antworten": [
+        "zusammen rund 300'000 Deutsche und Franzosen",
+        "zusammen etwa 2'500",
+        "nur Franzosen, etwa 25'000",
+        "genau 1 Million Deutsche"
+       ],
+       "richtig": 0,
+       "erklaerung": "Bei Verdun sterben zusammen rund 300'000 deutsche und französische Soldaten. Das ist eine Schätzung.",
+       "hinweis": "Die Zahl gilt für beide Seiten zusammen.",
+       "beleg": "Dossier Teil 1, S. 15"
+      },
+      {
+       "frage": "Wie leben die Soldaten im Graben?",
+       "antworten": [
+        "in nassen, schlammigen Gräben mit Ungeziefer",
+        "in warmen Häusern hinter der Front",
+        "in Zelten am Strand",
+        "in Kasernen in der Stadt"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Gräben sind nass und schlammig. Die Soldaten schlafen in Unterständen in der Erde. Viele bekommen Ungeziefer.",
+       "hinweis": "Denk an Regen und Erde.",
+       "beleg": "Dossier Teil 1, S. 12"
+      }
+     ]
+    },
+    {
+     "typ": "mut",
+     "titel": "Mut-Runde",
+     "fragen": [
+      {
+       "frage": "Warum bewegt sich die Front kaum?",
+       "antworten": [
+        "Wer angreift, muss über offenes Gelände mit Stacheldraht und Maschinengewehren rennen.",
+        "Die Soldaten dürfen die Gräben nicht verlassen.",
+        "Es gibt keine Waffen mehr.",
+        "Die Generäle machen eine Pause."
+       ],
+       "richtig": 0,
+       "erklaerung": "Im Niemandsland sind Stacheldraht und Maschinengewehre. Angreifer werden schnell getroffen.",
+       "hinweis": "Denk an das Niemandsland.",
+       "beleg": "Dossier Teil 1, S. 12"
+      },
+      {
+       "frage": "Was hören Schweizer Soldaten im Jura und in der Nordwestschweiz?",
+       "antworten": [
+        "den Kanonendonner aus dem Elsass",
+        "Flugzeuge über Bern",
+        "Schiffe auf dem Rhein",
+        "nichts, die Front ist zu weit weg"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Front endet an der Schweizer Grenze. Im Jura und in der Nordwestschweiz hört man den Kanonendonner.",
+       "hinweis": "Die Front ist nah an der Schweiz.",
+       "beleg": "Dossier Teil 1, S. 16"
+      },
+      {
+       "frage": "Wie lange dauert die Schlacht um Verdun ungefähr?",
+       "antworten": [
+        "etwa 10 Monate",
+        "etwa 10 Tage",
+        "etwa 10 Jahre",
+        "etwa 1 Monat"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Schlacht beginnt am 21. Februar 1916 und dauert bis Dezember 1916. Das sind etwa 10 Monate.",
+       "hinweis": "Von Februar bis Dezember.",
+       "beleg": "Dossier Teil 1, S. 15"
+      },
+      {
+       "frage": "Was bedeutet «Materialschlacht»?",
+       "antworten": [
+        "Hunderttausende sterben, aber die Front bewegt sich kaum.",
+        "Die Armeen tauschen Material aus.",
+        "Fabriken streiken für mehr Lohn.",
+        "Die Soldaten bauen neue Gräben."
+       ],
+       "richtig": 0,
+       "erklaerung": "In einer Materialschlacht kämpfen die Armeen mit sehr vielen Waffen und Granaten. Hunderttausende sterben, die Front bewegt sich kaum.",
+       "hinweis": "Denk an Verdun und an die Somme.",
+       "beleg": "Dossier Teil 1, S. 15"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k3",
+   "nr": "3",
+   "titel": "Menschen im Krieg",
+   "dl": "DL 3",
+   "lz": [
+    "EZ2"
+   ],
+   "merksatz": "Feldpostbriefe sind Quellen aus der Zeit damals. Sie zeigen, wie Menschen den Krieg erlebten. Ein Musikvideo von heute ist eine Darstellung.",
+   "dossier": "Dossier Teil 1, Kapitel 3 (S. 17 bis 27)",
+   "wortspeicher": [
+    [
+     "Feldpost",
+     "Briefe und Pakete zwischen Front und Zuhause"
+    ],
+    [
+     "Kurrentschrift",
+     "alte deutsche Handschrift"
+    ],
+    [
+     "Transkript",
+     "Ein Brief in Handschrift wird abgetippt. So kann man ihn leichter lesen."
+    ],
+    [
+     "Quelle",
+     "etwas aus der Zeit damals, zum Beispiel ein Brief oder ein Foto"
+    ],
+    [
+     "Darstellung",
+     "etwas, das später über die Zeit gemacht wird, zum Beispiel ein Film"
+    ],
+    [
+     "Heimatfront",
+     "das Leben der Menschen zuhause im Krieg"
+    ]
+   ],
+   "daten": [
+    [
+     "Dezember 1914 bis Januar 1916",
+     "Kämpfe am Hartmannswillerkopf (Exkurs)"
+    ],
+    [
+     "09.01.1916",
+     "Hauptmann Josef Iten hört in der Ajoie die Geschütze (Exkurs)"
+    ]
+   ],
+   "bausteine": [
+    {
+     "typ": "zuordnen",
+     "titel": "Begriffe zuordnen",
+     "paare": [
+      [
+       "Feldpost",
+       "Briefe und Pakete zwischen Front und Zuhause"
+      ],
+      [
+       "Kurrentschrift",
+       "alte deutsche Handschrift"
+      ],
+      [
+       "Transkript",
+       "abgetippter Text eines Briefes in Handschrift"
+      ],
+      [
+       "Quelle",
+       "etwas aus der Zeit damals"
+      ],
+      [
+       "Darstellung",
+       "etwas, das später über die Zeit gemacht wird"
+      ],
+      [
+       "Heimatfront",
+       "das Leben der Menschen zuhause im Krieg"
+      ]
+     ]
+    },
+    {
+     "typ": "einordnen",
+     "titel": "Quelle oder Darstellung?",
+     "anleitung": "Tippe bei jedem Beispiel: Ist es eine Quelle oder eine Darstellung?",
+     "kategorien": [
+      "Quelle",
+      "Darstellung"
+     ],
+     "elemente": [
+      [
+       "Feldpostbrief eines Soldaten, 1914",
+       0,
+       "Der Brief stammt aus der Zeit damals."
+      ],
+      [
+       "Foto von Soldaten im Schützengraben, 1916",
+       0,
+       "Das Foto stammt aus der Zeit damals."
+      ],
+      [
+       "Erklärvideo der Band Kanonenfieber, 2026",
+       1,
+       "Das Video ist von heute. Es erzählt die Geschichte neu."
+      ],
+      [
+       "dieses Dossier, 2026",
+       1,
+       "Das Dossier ist von heute."
+      ],
+      [
+       "Kriegspostkarte, 1915",
+       0,
+       "Die Postkarte stammt aus der Zeit damals."
+      ],
+      [
+       "Spielfilm von heute über den Ersten Weltkrieg",
+       1,
+       "Ein Film von heute ist eine Darstellung."
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 22"
+    },
+    {
+     "typ": "einordnen",
+     "titel": "Front oder Zuhause?",
+     "anleitung": "Tippe bei jedem Satz: Passiert das an der Front oder zuhause?",
+     "kategorien": [
+      "Front",
+      "Zuhause"
+     ],
+     "elemente": [
+      [
+       "Frauen arbeiten in Fabriken.",
+       1,
+       "Viele Männer sind an der Front. Frauen arbeiten nun in Fabriken."
+      ],
+      [
+       "Soldaten schlafen in Unterständen in der Erde.",
+       0,
+       "Das ist der Alltag im Schützengraben."
+      ],
+      [
+       "Kinder stricken Sachen für die Soldaten.",
+       1,
+       "Auch Kinder helfen zuhause mit."
+      ],
+      [
+       "Im Graben gibt es Ungeziefer.",
+       0,
+       "Viele Soldaten bekommen Ungeziefer."
+      ],
+      [
+       "Eine Familie wartet lange auf einen Brief.",
+       1,
+       "Familien warten oft lange auf einen Brief."
+      ],
+      [
+       "Familien schicken Pakete mit Essen und Kleidern.",
+       1,
+       "Die Pakete gehen von zuhause an die Front."
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 21"
+    },
+    {
+     "typ": "quiz",
+     "titel": "Wissensquiz",
+     "fragen": [
+      {
+       "frage": "Was ist Feldpost?",
+       "antworten": [
+        "Briefe und Pakete zwischen Front und Zuhause",
+        "Zeitungen über den Krieg",
+        "Befehle der Generäle",
+        "Briefmarken mit Soldaten"
+       ],
+       "richtig": 0,
+       "erklaerung": "Soldaten und Familien schreiben sehr viele Briefe. Familien schicken auch Pakete. Das nennt man Feldpost.",
+       "hinweis": "Es geht hin und her.",
+       "beleg": "Dossier Teil 1, S. 18"
+      },
+      {
+       "frage": "Warum braucht man für viele Feldpostbriefe ein Transkript?",
+       "antworten": [
+        "Viele Briefe sind in Kurrentschrift geschrieben. Die alte Handschrift ist schwer zu lesen.",
+        "Die Briefe sind auf Französisch geschrieben.",
+        "Die Briefe sind geheim.",
+        "Die Briefe sind verbrannt."
+       ],
+       "richtig": 0,
+       "erklaerung": "Viele Briefe sind in Kurrentschrift geschrieben. Eine Abschrift heisst Transkript.",
+       "hinweis": "Denk an die alte deutsche Handschrift.",
+       "beleg": "Dossier Teil 1, S. 18"
+      },
+      {
+       "frage": "Wer sammelt heute in Berlin viele Feldpostbriefe?",
+       "antworten": [
+        "die Museumsstiftung Post und Telekommunikation",
+        "die Band Kanonenfieber",
+        "die Schweizer Armee",
+        "der Völkerbund"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Museumsstiftung Post und Telekommunikation in Berlin sammelt solche Briefe.",
+       "hinweis": "Es hat mit der Post zu tun.",
+       "beleg": "Dossier Teil 1, S. 18"
+      },
+      {
+       "frage": "Was zeigen Feldpostbriefe besonders gut?",
+       "antworten": [
+        "wie einzelne Menschen den Krieg erlebt haben",
+        "die genaue Zahl der Toten",
+        "die Pläne der Generäle",
+        "was Menschen heute über den Krieg denken"
+       ],
+       "richtig": 0,
+       "erklaerung": "Feldpostbriefe sind wichtige Quellen. Sie zeigen, wie einzelne Menschen den Krieg erlebt haben.",
+       "hinweis": "Ein Brief erzählt von einer Person.",
+       "beleg": "Dossier Teil 1, S. 18"
+      },
+      {
+       "frage": "Was bedeutet «Heimatfront»?",
+       "antworten": [
+        "das Leben der Menschen zuhause im Krieg",
+        "die Front an der Schweizer Grenze",
+        "ein Graben in der Nähe vom Dorf",
+        "der Weg von zuhause an die Front"
+       ],
+       "richtig": 0,
+       "erklaerung": "Auch zuhause spüren die Menschen den Krieg. Das Leben zuhause im Krieg nennt man Heimatfront.",
+       "hinweis": "Es geht um die Menschen zuhause.",
+       "beleg": "Dossier Teil 1, S. 21"
+      },
+      {
+       "frage": "Ein Foto von 1916 aus dem Schützengraben ist ...",
+       "antworten": [
+        "eine Quelle",
+        "eine Darstellung"
+       ],
+       "richtig": 0,
+       "fest": true,
+       "erklaerung": "Eine Quelle stammt aus der Zeit, über die wir lernen. Das Foto ist von 1916.",
+       "hinweis": "Wann ist das Foto entstanden?",
+       "beleg": "Dossier Teil 1, S. 22"
+      }
+     ]
+    },
+    {
+     "typ": "mut",
+     "titel": "Mut-Runde",
+     "fragen": [
+      {
+       "frage": "Ein Film von heute zeigt einen echten Brief von 1915. Was ist der Film?",
+       "antworten": [
+        "eine Darstellung, denn er erzählt die Geschichte neu",
+        "eine Quelle, denn er zeigt einen echten Brief",
+        "beides gleichzeitig",
+        "weder Quelle noch Darstellung"
+       ],
+       "richtig": 0,
+       "erklaerung": "Eine Darstellung kann Quellen zeigen, zum Beispiel einen Brief. Sie erzählt die Geschichte aber neu.",
+       "hinweis": "Wann wurde der Film gemacht?",
+       "beleg": "Dossier Teil 1, S. 22"
+      },
+      {
+       "frage": "Wie viele Soldaten sterben am Hartmannswillerkopf?",
+       "antworten": [
+        "Man weiss es nicht genau. Die Schätzungen reichen von 7'000 bis 30'000.",
+        "genau 7'000",
+        "genau 30'000",
+        "niemand"
+       ],
+       "richtig": 0,
+       "erklaerung": "Wie viele Soldaten dort sterben, weiss man nicht genau. Darum gibt es nur Schätzungen.",
+       "hinweis": "Es gibt zwei Zahlen.",
+       "beleg": "Dossier Teil 1, S. 24"
+      },
+      {
+       "frage": "Welchen Beinamen bekommt der Hartmannswillerkopf?",
+       "antworten": [
+        "«Menschenfresser»",
+        "«Friedensberg»",
+        "«Pulverfass»",
+        "«Niemandsland»"
+       ],
+       "richtig": 0,
+       "erklaerung": "Der Gipfel wechselt mehrmals den Besitzer. Der Berg bekommt den Beinamen «Menschenfresser».",
+       "hinweis": "Der Name klingt gefährlich.",
+       "beleg": "Dossier Teil 1, S. 24"
+      },
+      {
+       "frage": "Wofür stehen die Masken der Band Kanonenfieber laut der Band?",
+       "antworten": [
+        "für den «unbekannten Soldaten»",
+        "für die Generäle",
+        "für die Feinde",
+        "für die Fans"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Band sagt: Die Masken stehen für den «unbekannten Soldaten». Kritiker fragen, ob die Show den Krieg cool macht.",
+       "hinweis": "Es geht um einen Soldaten ohne Namen.",
+       "beleg": "Dossier Teil 1, S. 25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k4",
+   "nr": "4",
+   "titel": "Die Schweiz im Krieg und im Streik",
+   "dl": "DL 4",
+   "lz": [
+    "EZ3"
+   ],
+   "merksatz": "Die Schweiz kämpft nicht mit. Trotzdem leiden viele Menschen unter Not und Grippe. 1918 streiken rund 250'000 Menschen.",
+   "dossier": "Dossier Teil 1, Kapitel 4 (S. 28 bis 34)",
+   "wortspeicher": [
+    [
+     "neutral",
+     "Ein Land kämpft in keinem Krieg mit."
+    ],
+    [
+     "Mobilmachung",
+     "Die Armee wird zusammengerufen. Die Soldaten rücken ein."
+    ],
+    [
+     "Lohnersatz",
+     "Geld für Soldaten, weil sie im Dienst nicht arbeiten können. Im Ersten Weltkrieg gibt es das nicht."
+    ],
+    [
+     "Teuerung",
+     "Die Preise steigen."
+    ],
+    [
+     "Rationierung",
+     "Jede Person bekommt nur eine kleine Menge, zum Beispiel Brot."
+    ],
+    [
+     "Spanische Grippe",
+     "gefährliche Krankheit 1918 und 1919"
+    ],
+    [
+     "Oltener Aktionskomitee",
+     "Gruppe von Arbeiterführern. Sie organisiert 1918 den Streik."
+    ],
+    [
+     "Landesstreik",
+     "Viele Menschen in der ganzen Schweiz hören auf zu arbeiten, um etwas zu fordern."
+    ]
+   ],
+   "daten": [
+    [
+     "01.08.1914",
+     "Der Bundesrat beschliesst die Mobilmachung."
+    ],
+    [
+     "03.08.1914",
+     "Ulrich Wille wird General. Rund 220'000 Mann rücken ein."
+    ],
+    [
+     "Oktober 1917",
+     "Brot wird rationiert."
+    ],
+    [
+     "1918",
+     "Spanische Grippe: in der Schweiz rund 25'000 Tote"
+    ],
+    [
+     "12.11. bis 14.11.1918",
+     "Landesstreik mit rund 250'000 Streikenden"
+    ]
+   ],
+   "bausteine": [
+    {
+     "typ": "zuordnen",
+     "titel": "Begriffe zuordnen",
+     "paare": [
+      [
+       "neutral",
+       "Ein Land kämpft in keinem Krieg mit."
+      ],
+      [
+       "Mobilmachung",
+       "Die Armee wird zusammengerufen."
+      ],
+      [
+       "Lohnersatz",
+       "Geld für Soldaten, die im Dienst nicht arbeiten können"
+      ],
+      [
+       "Teuerung",
+       "Die Preise steigen."
+      ],
+      [
+       "Rationierung",
+       "Jede Person bekommt nur eine kleine Menge."
+      ],
+      [
+       "Spanische Grippe",
+       "gefährliche Krankheit 1918 und 1919"
+      ],
+      [
+       "Oltener Aktionskomitee",
+       "Arbeiterführer, die 1918 den Streik organisieren"
+      ],
+      [
+       "Landesstreik",
+       "Streik in der ganzen Schweiz"
+      ]
+     ]
+    },
+    {
+     "typ": "ordnen",
+     "titel": "Ereignisse ordnen",
+     "anleitung": "Bring die Ereignisse in der Schweiz in die richtige Reihenfolge. Das älteste kommt nach oben.",
+     "elemente": [
+      [
+       "Der Bundesrat beschliesst die Mobilmachung.",
+       "01.08.1914"
+      ],
+      [
+       "Das Parlament wählt Ulrich Wille zum General.",
+       "03.08.1914"
+      ],
+      [
+       "Auch Brot ist jetzt rationiert.",
+       "Oktober 1917"
+      ],
+      [
+       "Der Landesstreik beginnt.",
+       "12.11.1918"
+      ],
+      [
+       "Das Komitee bricht den Streik ab. In Grenchen sterben drei Arbeiter.",
+       "14.11.1918"
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 32"
+    },
+    {
+     "typ": "einordnen",
+     "titel": "Forderungen von 1918: Gibt es das heute?",
+     "anleitung": "Das Oltener Aktionskomitee stellte 1918 neun Forderungen. Gibt es das heute in der Schweiz?",
+     "kategorien": [
+      "Ja, heute gibt es das.",
+      "Nein"
+     ],
+     "elemente": [
+      [
+       "Wahl des Nationalrats nach Proporz",
+       0,
+       "Ja, seit 1919."
+      ],
+      [
+       "Frauenstimmrecht",
+       0,
+       "Ja, seit 1971 dürfen Frauen in der Schweiz wählen."
+      ],
+      [
+       "Alters- und Invalidenversicherung",
+       0,
+       "Ja, heute gibt es die AHV und die IV."
+      ],
+      [
+       "Arbeitspflicht für alle",
+       1,
+       "Nein, eine Arbeitspflicht für alle gibt es nicht."
+      ]
+     ],
+     "beleg": "Dossier Teil 1, Lösungen zu Auftrag 4.3 (S. 33)"
+    },
+    {
+     "typ": "quiz",
+     "titel": "Wissensquiz",
+     "fragen": [
+      {
+       "frage": "Was bedeutet «neutral»?",
+       "antworten": [
+        "Ein Land kämpft in keinem Krieg mit.",
+        "Ein Land hat keine Armee.",
+        "Ein Land hilft immer dem Stärkeren.",
+        "Ein Land darf keinen Handel treiben."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Schweiz ist neutral. Sie kämpft in keinem Krieg mit. Sie bewacht aber ihre Grenze.",
+       "hinweis": "Die Schweiz ist neutral.",
+       "beleg": "Dossier Teil 1, S. 29"
+      },
+      {
+       "frage": "Wie viele Soldaten rücken ab dem 3. August 1914 in der Schweiz ein?",
+       "antworten": [
+        "rund 220'000",
+        "rund 2'200",
+        "rund 22'000",
+        "rund 2,2 Millionen"
+       ],
+       "richtig": 0,
+       "erklaerung": "Ab dem 3. August rücken rund 220'000 Mann ein. Sie bewachen die Grenze.",
+       "hinweis": "Die Zahl hat sechs Stellen.",
+       "beleg": "Dossier Teil 1, S. 29"
+      },
+      {
+       "frage": "Wen wählt das Parlament am 3. August 1914 zum General?",
+       "antworten": [
+        "Ulrich Wille",
+        "Henri Guisan",
+        "Robert Grimm",
+        "Josef Iten"
+       ],
+       "richtig": 0,
+       "erklaerung": "Ulrich Wille wird General. Viele halten ihn für deutschfreundlich.",
+       "hinweis": "Henri Guisan ist erst 1939 General.",
+       "beleg": "Dossier Teil 1, S. 29"
+      },
+      {
+       "frage": "Was ist der «Graben» zwischen Deutschschweiz und Westschweiz?",
+       "antworten": [
+        "Ein Bild für den Streit: Viele Deutschschweizer halten zu Deutschland, viele Westschweizer zu Frankreich.",
+        "ein echter Schützengraben an der Sprachgrenze",
+        "ein neuer Kanal zwischen Bern und Genf",
+        "eine Grenze, die man nicht überqueren darf"
+       ],
+       "richtig": 0,
+       "erklaerung": "Der Krieg spaltet auch die Schweiz. Der «Graben» ist ein Bild für den Streit zwischen den Landesteilen.",
+       "hinweis": "Es ist kein echter Graben.",
+       "beleg": "Dossier Teil 1, S. 29"
+      },
+      {
+       "frage": "Wie stark steigen die Preise in der Schweiz bis 1918?",
+       "antworten": [
+        "Sie verdoppeln sich etwa.",
+        "Sie bleiben gleich.",
+        "Sie sinken stark.",
+        "Sie werden zehnmal höher."
+       ],
+       "richtig": 0,
+       "erklaerung": "Bis 1918 verdoppeln sich die Preise etwa. Das nennt man Teuerung.",
+       "hinweis": "Das Wort heisst Teuerung.",
+       "beleg": "Dossier Teil 1, S. 30"
+      },
+      {
+       "frage": "Wie viele Menschen sterben in der Schweiz an der Spanischen Grippe?",
+       "antworten": [
+        "rund 25'000",
+        "rund 250",
+        "rund 2'500",
+        "rund 250'000"
+       ],
+       "richtig": 0,
+       "erklaerung": "1918 kommt die Spanische Grippe. In der Schweiz sterben rund 25'000 Menschen, oft junge Erwachsene.",
+       "hinweis": "Die Zahl ist zehnmal kleiner als die Zahl der Streikenden.",
+       "beleg": "Dossier Teil 1, S. 30"
+      },
+      {
+       "frage": "Wie viele Menschen streiken beim Landesstreik vom 12. bis 14. November 1918?",
+       "antworten": [
+        "rund 250'000",
+        "rund 2'500",
+        "rund 25'000",
+        "rund 2,5 Millionen"
+       ],
+       "richtig": 0,
+       "erklaerung": "Vom 12. bis 14. November 1918 streiken rund 250'000 Menschen.",
+       "hinweis": "Die Zahl steht im Merksatz.",
+       "beleg": "Dossier Teil 1, S. 32"
+      },
+      {
+       "frage": "Wer leitet das Oltener Aktionskomitee?",
+       "antworten": [
+        "Robert Grimm",
+        "Ulrich Wille",
+        "Gavrilo Princip",
+        "Franz Ferdinand"
+       ],
+       "richtig": 0,
+       "erklaerung": "Robert Grimm leitet das Oltener Aktionskomitee. Das Komitee ruft zum Streik auf.",
+       "hinweis": "Er ist ein Arbeiterführer.",
+       "beleg": "Dossier Teil 1, S. 32"
+      }
+     ]
+    },
+    {
+     "typ": "mut",
+     "titel": "Mut-Runde",
+     "fragen": [
+      {
+       "frage": "Warum geraten viele Soldatenfamilien in Not?",
+       "antworten": [
+        "Die Soldaten bekommen wenig Sold und keinen Lohnersatz.",
+        "Die Soldaten müssen ihre Waffen selber kaufen.",
+        "Die Familien müssen Steuern für den Krieg zahlen.",
+        "Die Familien dürfen nicht arbeiten."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Soldaten bekommen nur wenig Sold. Einen Lohnersatz gibt es nicht. Viele Familien geraten in Not.",
+       "hinweis": "Denk an das Wort Lohnersatz.",
+       "beleg": "Dossier Teil 1, S. 30"
+      },
+      {
+       "frage": "Wie viel weniger können Arbeiterinnen und Arbeiter 1918 mit ihrem Lohn kaufen?",
+       "antworten": [
+        "25 bis 30 Prozent weniger",
+        "gleich viel wie 1914",
+        "doppelt so viel",
+        "90 Prozent weniger"
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Preise steigen stark, die Löhne kaum. Mit dem Lohn kann man 25 bis 30 Prozent weniger kaufen.",
+       "hinweis": "Es ist eine Spanne.",
+       "beleg": "Dossier Teil 1, S. 30"
+      },
+      {
+       "frage": "Was passiert am 14. November 1918 in Grenchen?",
+       "antworten": [
+        "Soldaten erschiessen drei junge Arbeiter.",
+        "Der Streik beginnt.",
+        "General Wille wird gewählt.",
+        "Die Grippe ist vorbei."
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 14. November bricht das Komitee den Streik ab. Am selben Tag erschiessen Soldaten in Grenchen drei junge Arbeiter.",
+       "hinweis": "Es ist der letzte Tag des Streiks.",
+       "beleg": "Dossier Teil 1, S. 32"
+      },
+      {
+       "frage": "Familie Keller aus Gossau ist erfunden. Warum steht sie trotzdem im Dossier?",
+       "antworten": [
+        "Ihre Geschichte zeigt, was viele Familien erlebten.",
+        "Sie ist eine berühmte Familie.",
+        "Sie hat den Streik organisiert.",
+        "Sie hat einen echten Feldpostbrief geschrieben."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Familie Keller hat es nicht gegeben. Ihre Geschichte zeigt aber, was viele Familien erlebten.",
+       "hinweis": "Es ist ein Fallbeispiel.",
+       "beleg": "Dossier Teil 1, S. 31"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k5",
+   "nr": "5",
+   "titel": "Wie hört ein Krieg auf?",
+   "dl": "DL 5",
+   "lz": [
+    "EZ4"
+   ],
+   "merksatz": "Am 11. November 1918 endet der Krieg mit einem Waffenstillstand. Im Versailler Vertrag verliert Deutschland Land und muss zahlen. Viele Deutsche nennen den Vertrag ein Diktat.",
+   "dossier": "Dossier Teil 1, Kapitel 5 (S. 35 bis 39)",
+   "wortspeicher": [
+    [
+     "Waffenstillstand",
+     "Die Armeen hören auf zu kämpfen."
+    ],
+    [
+     "Friedensvertrag",
+     "Vertrag, der einen Krieg offiziell beendet"
+    ],
+    [
+     "Versailler Vertrag",
+     "Friedensvertrag mit Deutschland, unterschrieben am 28.06.1919 in Versailles bei Paris"
+    ],
+    [
+     "Gebietsverlust",
+     "Ein Land muss ein Stück Land abgeben."
+    ],
+    [
+     "Reparationen",
+     "Zahlungen für die Schäden im Krieg"
+    ],
+    [
+     "Kriegsschuld",
+     "Wer ist schuld am Krieg? Artikel 231 sagt: Deutschland und seine Verbündeten."
+    ],
+    [
+     "Völkerbund",
+     "Bund der Staaten für den Frieden, Sitz in Genf"
+    ],
+    [
+     "Diktat",
+     "Befehl, bei dem man nicht mitreden darf"
+    ]
+   ],
+   "daten": [
+    [
+     "06.04.1917",
+     "Die USA treten in den Krieg ein."
+    ],
+    [
+     "03.03.1918",
+     "Frieden von Brest-Litowsk"
+    ],
+    [
+     "11.11.1918, 11 Uhr",
+     "Waffenstillstand von Compiègne"
+    ],
+    [
+     "28.06.1919",
+     "Versailler Vertrag im Spiegelsaal von Versailles"
+    ]
+   ],
+   "bausteine": [
+    {
+     "typ": "zuordnen",
+     "titel": "Begriffe zuordnen",
+     "paare": [
+      [
+       "Waffenstillstand",
+       "Die Armeen hören auf zu kämpfen."
+      ],
+      [
+       "Friedensvertrag",
+       "Vertrag, der einen Krieg offiziell beendet"
+      ],
+      [
+       "Gebietsverlust",
+       "Ein Land muss ein Stück Land abgeben."
+      ],
+      [
+       "Reparationen",
+       "Zahlungen für die Schäden im Krieg"
+      ],
+      [
+       "Kriegsschuld",
+       "Artikel 231: Deutschland und seine Verbündeten sind schuld."
+      ],
+      [
+       "Völkerbund",
+       "Bund der Staaten für den Frieden, Sitz in Genf"
+      ],
+      [
+       "Diktat",
+       "Befehl, bei dem man nicht mitreden darf"
+      ],
+      [
+       "Versailler Vertrag",
+       "Friedensvertrag mit Deutschland von 1919"
+      ]
+     ]
+    },
+    {
+     "typ": "zuordnen",
+     "titel": "Gebiete 1919 zuordnen",
+     "anleitung": "Deutschland muss 1919 Gebiete abgeben. Wohin kommt jedes Gebiet?",
+     "paare": [
+      [
+       "Elsass-Lothringen",
+       "Frankreich"
+      ],
+      [
+       "Eupen-Malmedy",
+       "Belgien"
+      ],
+      [
+       "Nordschleswig",
+       "Dänemark"
+      ],
+      [
+       "Westpreussen und Posen",
+       "Polen"
+      ],
+      [
+       "Danzig",
+       "Freie Stadt (Völkerbund)"
+      ]
+     ],
+     "beleg": "Dossier Teil 1, Lösungen zu Auftrag 5.2 (S. 38); DB-I S. 37 (M3); KT S. 19"
+    },
+    {
+     "typ": "ordnen",
+     "titel": "Vom Anfang bis zum Ende",
+     "anleitung": "Bring die Ereignisse von 1914 bis 1919 in die richtige Reihenfolge. Das älteste kommt nach oben.",
+     "elemente": [
+      [
+       "Attentat in Sarajevo",
+       "28.06.1914"
+      ],
+      [
+       "Kämpfe an der Marne",
+       "September 1914"
+      ],
+      [
+       "Die USA treten in den Krieg ein.",
+       "06.04.1917"
+      ],
+      [
+       "Frieden von Brest-Litowsk",
+       "03.03.1918"
+      ],
+      [
+       "Waffenstillstand von Compiègne",
+       "11.11.1918"
+      ],
+      [
+       "Deutschland unterschreibt den Versailler Vertrag.",
+       "28.06.1919"
+      ]
+     ],
+     "beleg": "Dossier Teil 1, S. 36"
+    },
+    {
+     "typ": "quiz",
+     "titel": "Wissensquiz",
+     "fragen": [
+      {
+       "frage": "Wann schweigen im Ersten Weltkrieg die Waffen?",
+       "antworten": [
+        "am 11. November 1918 um 11 Uhr",
+        "am 28. Juni 1914",
+        "am 6. April 1917",
+        "am 28. Juni 1919"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 11. November 1918 unterschreibt das Deutsche Reich bei Compiègne einen Waffenstillstand. Um 11 Uhr schweigen die Waffen.",
+       "hinweis": "Die Zahl 11 kommt mehrmals vor.",
+       "beleg": "Dossier Teil 1, S. 36"
+      },
+      {
+       "frage": "Wann treten die USA in den Krieg ein?",
+       "antworten": [
+        "am 6. April 1917",
+        "am 4. August 1914",
+        "am 11. November 1918",
+        "am 3. März 1918"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 6. April 1917 treten die USA in den Krieg ein.",
+       "hinweis": "Im gleichen Jahr gibt es in Russland eine Revolution.",
+       "beleg": "Dossier Teil 1, S. 36"
+      },
+      {
+       "frage": "Wo unterschreibt Deutschland den Versailler Vertrag?",
+       "antworten": [
+        "im Spiegelsaal von Versailles",
+        "im Eisenbahnwagen von Compiègne",
+        "in Genf",
+        "in Berlin"
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 28. Juni 1919 unterschreibt Deutschland im Spiegelsaal von Versailles den Vertrag.",
+       "hinweis": "Der Name steckt im Vertrag.",
+       "beleg": "Dossier Teil 1, S. 37"
+      },
+      {
+       "frage": "Wie gross darf die deutsche Armee nach dem Vertrag höchstens sein?",
+       "antworten": [
+        "100'000 Mann",
+        "1 Million Mann",
+        "10'000 Mann",
+        "Sie darf beliebig gross sein."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Armee darf nur noch 100'000 Mann haben. Panzer und Flugzeuge sind verboten.",
+       "hinweis": "Die Zahl hat sechs Stellen.",
+       "beleg": "Dossier Teil 1, S. 37"
+      },
+      {
+       "frage": "Was sagt Artikel 231 des Versailler Vertrags?",
+       "antworten": [
+        "Deutschland und seine Verbündeten sind schuld an allen Schäden.",
+        "Frankreich ist schuld am Krieg.",
+        "Niemand ist schuld am Krieg.",
+        "Die Schweiz muss Reparationen zahlen."
+       ],
+       "richtig": 0,
+       "erklaerung": "Artikel 231 sagt: Deutschland und seine Verbündeten sind schuld an allen Schäden. Das ist die Kriegsschuld.",
+       "hinweis": "Es geht um die Kriegsschuld.",
+       "beleg": "Dossier Teil 1, S. 37"
+      },
+      {
+       "frage": "Wo hat der Völkerbund seinen Sitz?",
+       "antworten": [
+        "in Genf",
+        "in Paris",
+        "in Berlin",
+        "in New York"
+       ],
+       "richtig": 0,
+       "erklaerung": "Der Völkerbund hat seinen Sitz in Genf. Er soll neue Kriege verhindern.",
+       "hinweis": "Die Stadt liegt in der Schweiz.",
+       "beleg": "Dossier Teil 1, S. 39"
+      },
+      {
+       "frage": "Warum nennen viele Deutsche den Vertrag ein «Diktat»?",
+       "antworten": [
+        "Sie durften nicht mitverhandeln.",
+        "Der Vertrag wurde diktiert und darum falsch geschrieben.",
+        "Deutschland bekam neue Gebiete.",
+        "Die Schweiz hat den Vertrag geschrieben."
+       ],
+       "richtig": 0,
+       "erklaerung": "Deutschland durfte nicht mitverhandeln. Besonders ungerecht finden viele die Kriegsschuld und die Gebietsverluste.",
+       "hinweis": "Ein Diktat ist ein Befehl ohne Mitreden.",
+       "beleg": "Dossier Teil 1, S. 39"
+      },
+      {
+       "frage": "Wie viele Soldaten sterben im Ersten Weltkrieg?",
+       "antworten": [
+        "8,5 bis knapp 10 Millionen",
+        "rund 25'000",
+        "genau 1 Million",
+        "55 bis 70 Millionen"
+       ],
+       "richtig": 0,
+       "erklaerung": "Im Ersten Weltkrieg sterben 8,5 bis knapp 10 Millionen Soldaten. Das sind Schätzungen.",
+       "hinweis": "Es ist eine Spanne in Millionen.",
+       "beleg": "Dossier Teil 1, S. 36"
+      }
+     ]
+    },
+    {
+     "typ": "mut",
+     "titel": "Mut-Runde",
+     "fragen": [
+      {
+       "frage": "Wie viel Prozent seines Gebiets verliert Deutschland 1919?",
+       "antworten": [
+        "13 Prozent",
+        "3 Prozent",
+        "50 Prozent",
+        "100 Prozent"
+       ],
+       "richtig": 0,
+       "erklaerung": "Deutschland verliert 13 Prozent seines Gebiets, zum Beispiel Elsass-Lothringen an Frankreich.",
+       "hinweis": "Es ist etwa ein Achtel.",
+       "beleg": "Dossier Teil 1, S. 37"
+      },
+      {
+       "frage": "Was ist der Frieden von Brest-Litowsk?",
+       "antworten": [
+        "Russland schliesst 1918 mit den Mittelmächten Frieden.",
+        "Frankreich und Deutschland schliessen Frieden.",
+        "Die Schweiz beendet den Landesstreik.",
+        "Die USA treten in den Krieg ein."
+       ],
+       "richtig": 0,
+       "erklaerung": "Am 3. März 1918 schliesst Russland mit den Mittelmächten Frieden. Russland steigt aus dem Krieg aus.",
+       "hinweis": "Denk an die Revolution 1917.",
+       "beleg": "Dossier Teil 1, S. 36"
+      },
+      {
+       "frage": "Warum gibt es bei den toten Zivilpersonen nur eine grosse Spanne (6 bis 13 Millionen)?",
+       "antworten": [
+        "Die Zahlen sind sehr unsicher. Man kann nur schätzen.",
+        "Die Zahlen sind geheim.",
+        "Niemand hat je gezählt.",
+        "Die Zahl ändert sich jedes Jahr."
+       ],
+       "richtig": 0,
+       "erklaerung": "Niemand kennt die genaue Zahl. Darum nennt man eine Spanne. Die Zahl der Zivilpersonen ist sehr unsicher.",
+       "hinweis": "Schau in die Tabelle mit den Toten.",
+       "beleg": "Dossier Teil 1, S. 36"
+      },
+      {
+       "frage": "Was müssen die Sieger tun, damit Deutschland den Vertrag unterschreibt?",
+       "antworten": [
+        "Sie drohen, Deutschland zu besetzen.",
+        "Sie bezahlen Deutschland Geld.",
+        "Sie geben Deutschland Elsass-Lothringen.",
+        "Sie lassen Deutschland mitverhandeln."
+       ],
+       "richtig": 0,
+       "erklaerung": "Die Sieger drohen sogar, Deutschland zu besetzen. Erst dann unterschreibt Deutschland.",
+       "hinweis": "Lies den Text «Ein Diktat?».",
+       "beleg": "Dossier Teil 1, S. 39"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "lehrerPin": "2709",
+ "fantasieVorschlaege": [
+  "Komet",
+  "Falke",
+  "Luchs",
+  "Orkan",
+  "Blitz",
+  "Eule",
+  "Fuchs",
+  "Nebel",
+  "Adler",
+  "Wolke"
+ ],
+ "lernziele": [
+  {
+   "id": "EZ1",
+   "du": "Du kannst erklären, wie das Attentat von Sarajevo und die Bündnisse 1914 zum Weltkrieg führten."
+  },
+  {
+   "id": "EZ2",
+   "du": "Du kannst mit einem Feldpostbrief oder Foto den Alltag im Schützengraben beschreiben."
+  },
+  {
+   "id": "EZ3",
+   "du": "Du kannst drei Folgen des Ersten Weltkriegs für die Schweiz nennen."
+  },
+  {
+   "id": "EZ4",
+   "du": "Du kannst auf einer Karte Gebietsverluste von 1919 zeigen und begründen, warum viele Deutsche den Vertrag ablehnten."
+  }
+ ],
+ "anzahlSus": 8,
+ "klassenziel": 750,
+ "maxTotal": 157
+};
+
+/* ========================================================================
+   2. SPEICHER: localStorage, wenn vorhanden, sonst Arbeitsspeicher.
+   Schlüssel mit App-Kennung, damit zwei Apps auf derselben Seite
+   (GitHub Pages) sich nicht in die Quere kommen.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false; const ersatz = {};
+  const v = (s) => DATEN.appId + ":" + s;
+  try {
+    window.localStorage.setItem("__test__", "1");
+    window.localStorage.removeItem("__test__");
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(v(schluessel)) : ersatz[v(schluessel)];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(v(schluessel), roh); else ersatz[v(schluessel)] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try { if (vorhanden) window.localStorage.removeItem(v(schluessel)); else delete ersatz[v(schluessel)]; } catch (e) {}
+    }
+  };
+})();
+
+/* ==========================================================================
+   Synchronisierungsschicht für Firebase Realtime Database (REST)
+
+   Zum Einsetzen in das Grundgerüst des Skills «lernapp», direkt nach der
+   Speicherschicht. Ersetzt sie nicht - localStorage bleibt für alles, was
+   auf dem Gerät bleiben darf und beim Netzausfall weiterlaufen muss.
+
+   Kein Firebase-SDK: eine einzige fetch-Anbindung an die REST-Schnittstelle.
+   Damit bleibt die App eine einzelne Datei und lädt nichts nach.
+
+   WICHTIG: Ohne Anmeldung gilt für die Datenbank jeder Zugriff als derselbe.
+   Was hier hochgeht, kann jeder mit der URL lesen, sofern die Regeln es
+   erlauben. Die Regeln sind der Schutz, nicht dieser Code.
+   ========================================================================== */
+
+const CONFIG = {
+  // Aus der Firebase-Konsole, Projekteinstellungen → Allgemein
+  datenbank: "https://PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
+  projekt: "PROJEKT",          // oberster Pfad, muss zur Regeldatei passen
+  taktMs: 4000,                // Abgleichtakt für die Klassenansicht
+  // Nur für Stufe 2 (Lehrerkonto). In der Klassenansicht leer lassen.
+  apiKey: "",                  // Web-API-Schlüssel aus der Firebase-Konsole
+};
+
+const Sync = (() => {
+  let idToken = null;          // nur nach erfolgreicher Anmeldung gesetzt
+  let abmeldeTimer = null;
+  let taktId = null;
+  let letzterFehler = null;
+  let aktiverTakt = null;      // {pfad, rueckruf} - bleibt bei Pause im Hintergrund erhalten
+  let beiAbmeldung = null;     // Rückruf, wenn die Anmeldung (Token) abläuft
+
+  const WARTESCHLANGE = "syncWarteschlange";
+
+  // Speicherschicht des lernapp-Grundgerüsts verwenden, wenn vorhanden (sonst localStorage mit Absicherung)
+  const ablage = {
+    lies(schluessel, standard) {
+      if (typeof Speicher !== "undefined") return Speicher.lies(schluessel, standard);
+      try { const roh = window.localStorage.getItem(schluessel); return roh == null ? standard : JSON.parse(roh); }
+      catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      if (typeof Speicher !== "undefined") return Speicher.schreib(schluessel, wert);
+      try { window.localStorage.setItem(schluessel, JSON.stringify(wert)); } catch (e) {}
+    },
+  };
+
+  const url = (pfad) => {
+    const basis = `${CONFIG.datenbank.replace(/\/$/, "")}/${CONFIG.projekt}/` +
+                  `${pfad.replace(/^\//, "")}.json`;
+    return idToken ? `${basis}?auth=${encodeURIComponent(idToken)}` : basis;
+  };
+
+  const ZEITLIMIT_MS = 10000;   // hängt eine Anfrage länger, gilt sie als gescheitert wie bei fehlendem Netz
+
+  async function anfrage(pfad, methode, koerper) {
+    if (!CONFIG.datenbank || /PROJEKT/i.test(CONFIG.datenbank)) return { ok: false, status: 0 };   // nicht eingerichtet
+    const mitKoerper = koerper !== undefined;
+    const abbruch = typeof AbortController === "function" ? new AbortController() : null;
+    const uhr = abbruch ? setTimeout(() => abbruch.abort(), ZEITLIMIT_MS) : null;
+    try {
+      const antwort = await fetch(url(pfad), {
+        method: methode,
+        headers: mitKoerper ? { "Content-Type": "application/json" } : undefined,
+        body: mitKoerper ? JSON.stringify(koerper) : undefined,
+        signal: abbruch ? abbruch.signal : undefined,
+      });
+      if (!antwort.ok) {
+        letzterFehler = `HTTP ${antwort.status}`;
+        // 401/403 heisst: die Regeln greifen. Das ist kein Programmfehler.
+        return { ok: false, status: antwort.status };
+      }
+      letzterFehler = null;
+      return { ok: true, daten: await antwort.json() };
+    } catch (e) {
+      letzterFehler = "kein Netz";
+      return { ok: false, status: 0 };
+    } finally {
+      clearTimeout(uhr);
+    }
+  }
+
+  /* Geräte-Kennung: zufällig, bleibt auf dem Gerät, kommt nie aus einem Namen.
+     Sie ist zugleich die einzige Absicherung dagegen, dass ein Gerät den
+     Eintrag eines anderen überschreibt - darum lang und zufällig. */
+  function geraeteId() {
+    let id = ablage.lies("geraeteId", null);
+    if (!id) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = [...bytes].map(b => b.toString(36).padStart(2, "0")).join("").slice(0, 24);
+      ablage.schreib("geraeteId", id);
+    }
+    return id;
+  }
+
+  /* Offline-Rückfall: Schreibvorgänge, die am Netz scheitern (nicht an den Regeln),
+     kommen in eine Warteschlange auf dem Gerät und werden beim nächsten
+     erfolgreichen Zugriff in der ursprünglichen Reihenfolge nachgeliefert.
+     Höchstens eine Nachlieferung läuft gleichzeitig, und die Warteschlange wird nach
+     jedem Schritt frisch gelesen: was währenddessen dazukommt, geht nicht verloren.
+     Serverfehler (408, 429, alle 5xx) gelten wie fehlendes Netz: der Eintrag bleibt in der
+     Warteschlange und wird so rasch wie möglich nachgeliefert (nach 2, 4, 8, dann alle 15
+     Sekunden, auch ohne Takt). Lehnen die Regeln ab (400, 401, 403), wird nicht wiederholt,
+     sondern den Lernenden angezeigt, was nicht gespeichert wurde. */
+  let liefert = false, lieferung = Promise.resolve(0);
+  const abgelehnt = new Map();          // Nummer des Eintrags -> HTTP-Status (Regeln lehnen ab)
+  const gleich = (a, b) => a.pfad === b.pfad && a.zeit === b.zeit && a.nr === b.nr;
+  const voruebergehend = (s) => s === 0 || s === 408 || s === 429 || (s >= 500 && s <= 599);
+  const WARTEZEIT_MS = 8000;            // so lange wartet schreibSicher höchstens auf die Lieferung
+
+  /* Nicht gespeicherte Eingaben (abgelehnt oder nirgends ablegbar): bleiben auf dem Gerät vermerkt, bis für
+     denselben Pfad etwas angenommen wird. */
+  const ABGELEHNT = "syncNichtGespeichert";   // Speicher trennt schon pro App
+  let abgelehntImSpeicher = [];          // falls die Ablage nichts annimmt
+  let beiAblehnung = null;
+  let gemerkt = ablage.lies(ABGELEHNT, []);
+
+  function merkeAblehnung(liste) {
+    gemerkt = abgelehntImSpeicher = liste;
+    ablage.schreib(ABGELEHNT, liste);
+    if (typeof beiAblehnung === "function") beiAblehnung(liste);
+    zeigeNichtGespeichert();
+  }
+  function nichtGespeichert(pfad, aufgaben, status) {
+    const alt = gemerkt.find(e => e.pfad === pfad);
+    merkeAblehnung([...gemerkt.filter(e => e.pfad !== pfad),
+      { pfad, status, zeit: Date.now(), aufgaben: Object.assign({}, alt && alt.aufgaben, aufgaben) }]);
+  }
+  function dochGespeichert(pfad) {
+    if (gemerkt.some(e => e.pfad === pfad)) merkeAblehnung(gemerkt.filter(e => e.pfad !== pfad));
+  }
+
+  // Sichtbarer Hinweis: oben eine Liste, dazu bei jeder betroffenen Aufgabe (Element mit data-aufgabe="3")
+  function zeigeNichtGespeichert() {
+    if (typeof document === "undefined" || !document.body || !document.createElement) return;
+    for (const alt of [...document.querySelectorAll(".sync-nicht-gespeichert")]) alt.remove();
+    if (!gemerkt.length || !CONFIG.datenbank) return;   // ohne Datenbank gibt es nichts zu melden
+    const stil = "margin:8px 0;padding:10px 14px;border:3px solid #b3261e;border-radius:8px;" +
+                 "background:#fdecea;color:#410e0b;font-weight:600";
+    const kasten = (text) => {
+      const k = document.createElement("div");
+      k.className = "sync-nicht-gespeichert"; k.setAttribute("role", "alert"); k.style.cssText = stil;
+      k.textContent = text;
+      return k;
+    };
+    const kurz = (t) => { t = String(t == null ? "" : t); return t.length > 200 ? t.slice(0, 200) + " …" : t; };
+    const zeilen = [];
+    for (const e of gemerkt) for (const [aufgabe, antwort] of Object.entries(e.aufgaben || {})) {
+      if (!aufgabe && !antwort) {          // Übungsergebnis oder Fokus: nichts verloren, nur nicht online
+        zeilen.push(e.pfad === "oeffentlich/steuerung"
+          ? "Der Fokus ist bei der Klasse nicht angekommen: Die Datenbank lehnt ab, bitte die Regeln prüfen."
+          : "Dein Ergebnis ist noch nicht in der Klassenansicht. Auf diesem Gerät ist es gespeichert. Zeig das deiner Lehrperson.");
+        continue;
+      }
+      const name = aufgabe ? `Aufgabe ${aufgabe}` : "Eine Eingabe";
+      const text = `Nicht gespeichert: ${name}${antwort ? `, deine Antwort «${kurz(antwort)}»` : ""}.`;
+      zeilen.push(text);
+      const feld = aufgabe && [...document.querySelectorAll("[data-aufgabe]")].find(x => x.getAttribute("data-aufgabe") === aufgabe);
+      if (feld) feld.appendChild(kasten(text + " Zeig sie deiner Lehrperson."));
+    }
+    const oben = kasten((zeilen.join(" ") || "Nicht gespeichert: eine Eingabe.") + (/^(Dein Ergebnis|Der Fokus)/.test(zeilen[0] || "") ? "" : " Zeig das deiner Lehrperson."));
+    oben.id = "syncNichtGespeichert";
+    document.body.insertBefore(oben, document.body.firstChild);
+  }
+
+  /* Eigener Nachliefer-Zeitgeber, solange etwas wegen Netz oder Server wartet. */
+  let nochmalUhr = null, nochmalMs = 2000;
+  function spaeterNochmal() {
+    if (nochmalUhr) return;
+    nochmalUhr = setTimeout(() => { nochmalUhr = null; nachliefern(); }, nochmalMs);
+    if (nochmalUhr && typeof nochmalUhr.unref === "function") nochmalUhr.unref();
+    nochmalMs = Math.min(nochmalMs * 2, 15000);
+  }
+
+  function puffern(pfad, wert, neu) {
+    // PUT überschreibt: ein älterer wartender Wert für denselben Pfad ist überholt.
+    const nr = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const vorher = ablage.lies(WARTESCHLANGE, []);
+    const zaehler = !!(wert && wert[".sv"]);          // Zähler (increment) ersetzen einander nicht
+    const rest = zaehler ? vorher : vorher.filter(e => e.pfad !== pfad);
+    // Welche Aufgaben in diesem Wert stecken: auch die des ersetzten Eintrags nicht vergessen
+    const alt = vorher.find(e => e.pfad === pfad);
+    const aufgaben = Object.assign({}, alt && alt.aufgaben, neu);
+    ablage.schreib(WARTESCHLANGE, [...rest, { pfad, wert, zeit: Date.now(), nr, aufgaben }]);
+    if (ablage.lies(WARTESCHLANGE, []).some(e => e.nr === nr)) return nr;
+    ablage.schreib(WARTESCHLANGE, rest);  // Ablage nimmt nichts an (voll): überholte Werte trotzdem entfernen
+    return null;
+  }
+
+  function nachliefern() {
+    if (liefert) return lieferung;
+    liefert = true;
+    lieferung = (async () => {
+      let geliefert = 0;
+      try {
+        for (;;) {
+          const eintrag = ablage.lies(WARTESCHLANGE, [])[0];
+          if (!eintrag) break;
+          const r = await anfrage(eintrag.pfad, "PUT", eintrag.wert);
+          if (!r.ok && voruebergehend(r.status)) { spaeterNochmal(); break; }  // kein Netz oder Serverfehler
+          nochmalMs = 2000;
+          if (r.ok) { geliefert++; dochGespeichert(eintrag.pfad); }
+          else abgelehnt.set(eintrag.nr, r.status);        // von den Regeln abgelehnt: nicht endlos wiederholen
+          const rest = ablage.lies(WARTESCHLANGE, []);
+          const i = rest.findIndex(e => gleich(e, eintrag));
+          if (i < 0) continue;                             // inzwischen durch einen neueren Wert ersetzt
+          if (!r.ok) nichtGespeichert(eintrag.pfad, eintrag.aufgaben || { "": "" }, r.status);
+          rest.splice(i, 1);
+          ablage.schreib(WARTESCHLANGE, rest);
+          if (ablage.lies(WARTESCHLANGE, []).some(e => gleich(e, eintrag))) break;  // Ablage nimmt nichts an
+        }
+      } finally {
+        liefert = false;
+      }
+      return geliefert;
+    })();
+    return lieferung;
+  }
+
+  // Beim Laden: was nicht gespeichert wurde, wieder anzeigen; was noch wartet, nach 2 Sekunden versuchen
+  if (ablage.lies(WARTESCHLANGE, []).length) spaeterNochmal();
+  if (typeof setTimeout === "function") {
+    const uhr = setTimeout(zeigeNichtGespeichert, 0);
+    if (uhr && typeof uhr.unref === "function") uhr.unref();
+  }
+
+  function abmeldenIntern(grund) {
+    idToken = null;
+    if (abmeldeTimer) { clearTimeout(abmeldeTimer); abmeldeTimer = null; }
+    if (grund && typeof beiAbmeldung === "function") beiAbmeldung(grund);
+  }
+
+  function takt() {
+    if (!aktiverTakt) return;
+    const { pfad, rueckruf } = aktiverTakt;
+    const holen = async () => {
+      await nachliefern();
+      const r = await Sync.lies(pfad);
+      if (r.ok) rueckruf(r.daten);
+    };
+    holen();
+    taktId = setInterval(holen, CONFIG.taktMs);
+  }
+
+  function pausieren() {
+    if (taktId) { clearInterval(taktId); taktId = null; }
+  }
+
+  // Ein einziger, dauerhafter Listener: im Hintergrund pausieren, bei Rückkehr fortsetzen.
+  // (Ein Listener mit {once: true} würde nach dem ersten Wechsel nie wieder anspringen.)
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pausieren();
+      else if (aktiverTakt && !taktId) takt();
+    });
+  }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("online", () => { nachliefern(); });
+  }
+
+  const Sync = {
+    get fehler() { return letzterFehler; },
+    get angemeldet() { return idToken !== null; },
+    get wartend() { return ablage.lies(WARTESCHLANGE, []).length; },
+    geraeteId,
+
+    lies: (pfad) => anfrage(pfad, "GET"),
+    schreib: (pfad, wert) => anfrage(pfad, "PUT", wert),
+    ergaenze: (pfad, wert) => anfrage(pfad, "PATCH", wert),
+    loesche: (pfad) => anfrage(pfad, "DELETE"),
+
+    /* Schreiben mit Offline-Rückfall: bei Netzausfall lokal puffern und später nachliefern.
+       Läuft immer über die Warteschlange, damit die Werte in der Reihenfolge ankommen, in der
+       sie entstanden: eine spätere Nachlieferung überschreibt nie einen neueren Wert.
+       Hängt die Verbindung, kommt die Antwort nach höchstens WARTEZEIT_MS (gepuffert).
+       Rückgabe {ok:true} | {ok:false, gepuffert:true} | {ok:false, status} (Regeln lehnen ab;
+       status 0 = weder geschrieben noch gepuffert, weil die Ablage nichts annimmt).
+       info = {aufgabe: "3", antwort: "Lava"}: wird angezeigt, falls diese Eingabe nicht gespeichert wird. */
+    async schreibSicher(pfad, wert, info) {
+      const aufgaben = info && info.aufgabe != null
+        ? { [String(info.aufgabe)]: info.antwort == null ? "" : String(info.antwort) } : { "": "" };
+      const nr = puffern(pfad, wert, aufgaben);
+      if (nr === null) {
+        const r = await anfrage(pfad, "PUT", wert);
+        if (r.ok) { dochGespeichert(pfad); return { ok: true }; }
+        nichtGespeichert(pfad, aufgaben, r.status);
+        return { ok: false, status: r.status };
+      }
+      let uhr;
+      await Promise.race([nachliefern(), new Promise(fertig => { uhr = setTimeout(fertig, WARTEZEIT_MS); })]);
+      clearTimeout(uhr);
+      if (abgelehnt.has(nr)) {
+        const status = abgelehnt.get(nr);
+        abgelehnt.delete(nr);
+        return { ok: false, status };
+      }
+      return ablage.lies(WARTESCHLANGE, []).some(e => e.pfad === pfad)
+        ? { ok: false, gepuffert: true } : { ok: true };
+    },
+    nachliefern,
+
+    /* Rückruf beim Ablauf der Anmeldung, z.B. Sync.beiAbmeldung = (grund) => zeigeHinweis(grund); */
+    get beiAbmeldung() { return beiAbmeldung; },
+    set beiAbmeldung(f) { beiAbmeldung = f; },
+
+    /* Stufe 2: Anmeldung der Lehrperson mit E-Mail und Passwort.
+       Das Passwort wird nie gespeichert und steht nicht im Quelltext. */
+    async anmelden(email, passwort) {
+      if (!CONFIG.apiKey) return { ok: false, grund: "kein apiKey gesetzt" };
+      try {
+        const a = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CONFIG.apiKey}`,
+          { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password: passwort, returnSecureToken: true }) });
+        if (!a.ok) return { ok: false, grund: "Anmeldung fehlgeschlagen" };
+        const d = await a.json();
+        idToken = d.idToken;
+        // Token läuft nach einer Stunde ab - rechtzeitig abmelden und die Oberfläche
+        // über Sync.beiAbmeldung informieren, statt mitten in der Lektion
+        // stillschweigend Rechte zu verlieren.
+        if (abmeldeTimer) clearTimeout(abmeldeTimer);
+        abmeldeTimer = setTimeout(() => abmeldenIntern("Anmeldung abgelaufen - bitte neu anmelden"),
+                                  55 * 60 * 1000);
+        return { ok: true, uid: d.localId };
+      } catch (e) {
+        return { ok: false, grund: "kein Netz" };
+      }
+    },
+
+    abmelden() { abmeldenIntern(null); },
+
+    /* Takt für die Klassenansicht. rueckruf(daten) wird bei jeder Antwort
+       aufgerufen - auch bei unveränderten Daten, darum im Aufrufer prüfen,
+       ob sich etwas geändert hat, bevor neu gezeichnet wird. Im Hintergrund
+       (gesperrtes iPad, anderer Tab) pausiert der Takt und läuft bei der
+       Rückkehr von selbst weiter. Gepufferte Eingaben werden bei jedem Takt
+       nachgeliefert. */
+    starteTakt(pfad, rueckruf) {
+      pausieren();
+      aktiverTakt = { pfad, rueckruf };
+      if (typeof document === "undefined" || !document.hidden) takt();
+    },
+
+    stoppeTakt() {
+      pausieren();
+      aktiverTakt = null;
+    },
+  };
+  return Sync;
+})();
+
+/* ==========================================================================
+   Zwei Fallen, die beim Takt zuverlässig auftreten
+   ========================================================================== */
+
+/* 1. Eingabefelder werden mitten im Tippen geleert, wenn der Takt den
+      Bildschirm neu zeichnet. Vor dem Neuzeichnen prüfen, ob gerade ein
+      Feld den Fokus hat - und dann aussetzen. */
+function darfNeuZeichnen() {
+  const aktiv = document.activeElement;
+  return !(aktiv && (aktiv.tagName === "INPUT" || aktiv.tagName === "TEXTAREA"));
+}
+
+/* 2. Der Takt zeichnet auch dann neu, wenn sich nichts geändert hat, und
+      lässt die Ansicht flackern. Vergleich über eine einfache Signatur. */
+let letzteSignatur = null;
+function hatSichGeaendert(daten) {
+  const s = JSON.stringify(daten);
+  if (s === letzteSignatur) return false;
+  letzteSignatur = s;
+  return true;
+}
+
+/* Verwendung in der Klassenansicht:
+
+   Sync.starteTakt("oeffentlich", (daten) => {
+     if (!daten || !hatSichGeaendert(daten) || !darfNeuZeichnen()) return;
+     zeichneKlassenansicht(daten);
+   });
+
+   «zeichneKlassenansicht» gibt es im lernapp-Grundgerüst nicht: als eigenen
+   Bildschirm anlegen (Zustand "klassenansicht" in zeichnen()).
+
+   Verwendung beim Schreiben einer Eingabe (mit Offline-Rückfall):
+
+   const r = await Sync.schreibSicher(`eingaben/${Sync.geraeteId()}`,
+                                      { wert: text, zeit: Date.now() });
+   if (r.gepuffert) zeigeHinweis("offline - deine Eingabe wird nachgeliefert");
+
+   Ablauf der Lehrer-Anmeldung (Stufe 2) sichtbar machen:
+
+   Sync.beiAbmeldung = (grund) => zeigeHinweis(grund);
+
+   Die Lektion darf am Netz nicht scheitern: Sync.wartend zeigt, wie viele
+   Eingaben noch auf dem Gerät warten.
+*/
+
+
+/* Konfiguration aus firebase-config.js übernehmen. Ohne gültige
+   Datenbank-URL bleibt die App im lokalen Modus. */
+const KONF = (typeof window !== "undefined" && window.FIREBASE_KONFIG && typeof window.FIREBASE_KONFIG === "object") ? window.FIREBASE_KONFIG : {};
+if (typeof KONF.datenbank === "string") CONFIG.datenbank = KONF.datenbank.trim();
+CONFIG.projekt = (typeof KONF.projekt === "string" && /^[a-z0-9-]{3,40}$/.test(KONF.projekt)) ? KONF.projekt : DATEN.appId;
+if (Number(KONF.taktMs) >= 3000) CONFIG.taktMs = Number(KONF.taktMs);
+CONFIG.apiKey = "";
+const ONLINE = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebasedatabase\.app|firebaseio\.com)\/?$/i.test(CONFIG.datenbank)
+               && !/PROJEKT/i.test(CONFIG.datenbank);
+const PIN = String(KONF.lehrerPin || DATEN.lehrerPin);
+
+/* ========================================================================
+   3. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (w === true) k.setAttribute(n, "");
+    else if (w !== null && w !== undefined && w !== false) k.setAttribute(n, w);
+  }
+  for (const kind of kinder.flat(Infinity)) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Ersatz für confirm(): eingebettete Ansichten blockieren die Browserdialoge. */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken", role: "dialog", "aria-modal": "true" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog" },
+    el("p", {}, text),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+function mischen(liste) {
+  const a = liste.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function csvHerunterladen(dateiname, zeilen) {
+  const inhalt = "﻿" + zeilen.map(z =>
+    z.map(f => `"${String(f).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([inhalt], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: dateiname });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const zeitText = (ms) => ms ? new Date(ms).toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const balken = (anteil) => el("div", { class: "leiste", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(anteil * 100)) },
+  el("i", { style: `width:${Math.max(0, Math.min(100, Math.round(anteil * 100)))}%` }));
+const SYMBOL = { zuordnen: "⇄", ordnen: "↕", einordnen: "▦", quiz: "?", mut: "★" };
+const lernziel = (id) => (DATEN.lernziele.find(z => z.id === id) || {}).du || "";
+
+function maxPunkte(b) {
+  if (b.typ === "zuordnen") return b.paare.length;
+  if (b.typ === "ordnen" || b.typ === "einordnen") return b.elemente.length;
+  if (b.typ === "mut") return b.fragen.length * 2;
+  return b.fragen.length;
+}
+
+/* ========================================================================
+   4. ZUSTAND UND FORTSCHRITT
+   ======================================================================== */
+const Zustand = { bildschirm: "start", a: 0, b: 0, lauf: null, lpOffen: false, letzteMeldung: "" };
+
+const profil = () => Speicher.lies("profil", { name: "", team: "" });
+const fortschritt = () => Speicher.lies("fortschritt", {});
+
+function speichereErgebnis(aIdx, bIdx, punkte, max) {
+  const a = DATEN.abschnitte[aIdx], b = a.bausteine[bIdx];
+  const f = fortschritt();
+  f[a.id] = f[a.id] || {};
+  const alt = f[a.id][bIdx] || { best: 0, n: 0 };
+  f[a.id][bIdx] = { best: Math.max(alt.best, punkte), max, n: alt.n + 1, zeit: Date.now() };
+  Speicher.schreib("fortschritt", f);
+  const p = profil();
+  const verlauf = Speicher.lies("verlauf", []);
+  verlauf.push({ zeit: Date.now(), name: p.name, team: p.team, abschnitt: `${DATEN.abschnittWort} ${a.nr}`, uebung: b.titel, punkte, max });
+  Speicher.schreib("verlauf", verlauf.slice(-300));
+  hochladen();
+}
+
+function abschnittStand(aIdx) {
+  const a = DATEN.abschnitte[aIdx], f = fortschritt()[a.id] || {};
+  let erledigt = 0, punkte = 0, max = 0;
+  a.bausteine.forEach((b, i) => { max += maxPunkte(b); if (f[i]) { erledigt++; punkte += f[i].best; } });
+  return { erledigt, total: a.bausteine.length, punkte, max };
+}
+
+/* ========================================================================
+   5. LIVE: gemeinsamer Stand über Firebase (Stufe 1, ohne Anmeldung).
+   In der Datenbank stehen nur Fantasienamen und Übungspunkte, keine Noten.
+   ======================================================================== */
+const Live = { daten: null };
+
+async function hochladen() {
+  if (!ONLINE) return;
+  const p = profil();
+  if (!p.name) return;
+  const pkt = DATEN.abschnitte.map(a => a.bausteine.map((b, i) => {
+    const e = (fortschritt()[a.id] || {})[i]; return e ? e.best : -1; }));
+  let wert = JSON.stringify({ n: (p.name || "?").slice(0, 16), t: (p.team || "").slice(0, 12), p: pkt });
+  if (wert.length > 300) wert = JSON.stringify({ n: (p.name || "?").slice(0, 8), t: "", p: pkt }).slice(0, 300);
+  const r = await Sync.schreibSicher("oeffentlich/g_" + Sync.geraeteId(), { wert, zeit: Date.now() });
+  Zustand.letzteMeldung = r.ok ? "Dein Ergebnis ist in der Klassenansicht."
+    : r.gepuffert ? "Noch nicht gesendet: Dein Ergebnis wird automatisch nachgeliefert."
+    : "Dein Ergebnis ist auf diesem Gerät gespeichert, aber nicht in der Klassenansicht.";
+  statusZeigen();
+}
+
+function liveEintraege() {
+  const d = Live.daten || {}, liste = [];
+  for (const [k, v] of Object.entries(d)) {
+    if (!k.startsWith("g_") || !v || typeof v.wert !== "string") continue;
+    try {
+      const w = JSON.parse(v.wert);
+      if (typeof w.n !== "string" || !Array.isArray(w.p)) continue;
+      liste.push({ id: k, name: w.n.slice(0, 16), team: typeof w.t === "string" ? w.t.slice(0, 12) : "", p: w.p, zeit: Number(v.zeit) || 0 });
+    } catch (e) { /* ungültiger Eintrag wird übergangen */ }
+  }
+  return liste;
+}
+
+function punkteVon(eintrag) {
+  let s = 0;
+  DATEN.abschnitte.forEach((a, ai) => a.bausteine.forEach((b, bi) => {
+    const x = Number(((eintrag.p || [])[ai] || [])[bi]);
+    if (x > 0) s += Math.min(x, maxPunkte(b));
+  }));
+  return s;
+}
+
+function fokusIndex() {
+  const s = (Live.daten || {}).steuerung;
+  if (!s || typeof s.wert !== "string") return -1;
+  try { const w = JSON.parse(s.wert); return Number.isInteger(w.fokus) && w.fokus < DATEN.abschnitte.length ? w.fokus : -1; }
+  catch (e) { return -1; }
+}
+
+function statusZeigen() {
+  const s = $("#status");
+  if (!s) return;
+  if (!ONLINE) { s.setAttribute("class", "status"); s.textContent = "nur dieses Gerät"; return; }
+  const f = Sync.fehler, w = Sync.wartend;
+  if (f === "kein Netz") { s.setAttribute("class", "status warn"); s.textContent = w ? `offline, ${w} warten` : "offline"; }
+  else if (f && /401|403/.test(f)) { s.setAttribute("class", "status err"); s.textContent = "Online-Zugriff gesperrt"; }
+  else if (f) { s.setAttribute("class", "status warn"); s.textContent = "Verbindung gestört"; }
+  else { s.setAttribute("class", "status on"); s.textContent = "online mit der Klasse"; }
+}
+
+function liveStart() {
+  statusZeigen();
+  if (!ONLINE) return;
+  Sync.starteTakt("oeffentlich", (daten) => {
+    Live.daten = daten || {};
+    statusZeigen();
+    liveAktualisieren();
+  });
+  setInterval(statusZeigen, 4000);
+  hochladen();
+}
+
+/* Nur die Live-Bereiche neu zeichnen, nie den ganzen Bildschirm:
+   so verliert kein Eingabefeld mitten im Tippen seinen Inhalt. */
+let liveSignatur = "";
+function liveAktualisieren() {
+  const sig = JSON.stringify(Live.daten);
+  if (sig === liveSignatur) return;
+  liveSignatur = sig;
+  const banner = $("#fokus-banner");
+  if (banner) fokusBannerZeichnen(banner);
+  const kb = $("#klassen-bereich");
+  if (kb) klassenBereichZeichnen(kb);
+  const lt = $("#live-bereich");
+  if (lt) liveTabelleZeichnen(lt);
+}
+
+/* ========================================================================
+   6. BILDSCHIRME
+   ======================================================================== */
+function zeichnen(nachOben = true) {
+  buehne.replaceChildren();
+  ({ start: startBild, abschnitt: abschnittBild, zuordnen: zuordnenBild, ordnen: ordnenBild,
+     einordnen: einordnenBild, quiz: quizBild, mut: quizBild, mutStart: mutStartBild,
+     ergebnis: ergebnisBild, merkblatt: merkblattBild, klasse: klassenBild,
+     dashboard: dashboardBild, name: nameBild }[Zustand.bildschirm])();
+  if (nachOben) window.scrollTo(0, 0);
+}
+const gehe = (b) => { Zustand.bildschirm = b; zeichnen(); };
+
+/* ---------- Name ---------- */
+function nameBild() {
+  const p = profil();
+  const feld = el("input", { type: "text", id: "fantasiename", maxlength: "16", autocomplete: "off",
+                             autocapitalize: "words", spellcheck: "false", value: p.name || "" });
+  const meldung = el("p", { class: "rueckmeldung nein verborgen" });
+  let team = p.team || "";
+  const teamKnoepfe = DATEN.teams.length ? el("div", { class: "vorschlaege" },
+    ["", ...DATEN.teams].map(t => el("button", {
+      class: t === team ? "gewaehlt" : "", "aria-pressed": String(t === team),
+      onclick: (e) => { team = t; [...e.currentTarget.parentNode.children].forEach(x => { x.classList.remove("gewaehlt"); x.setAttribute("aria-pressed", "false"); });
+                        e.currentTarget.classList.add("gewaehlt"); e.currentTarget.setAttribute("aria-pressed", "true"); } },
+      t || "ohne Team"))) : null;
+  const speichern = () => {
+    const n = feld.value.replace(/[^\p{L}\p{N} \-]/gu, "").trim().slice(0, 16);
+    if (n.length < 2) { meldung.textContent = "Gib einen Fantasienamen mit mindestens 2 Zeichen ein."; meldung.classList.remove("verborgen"); return; }
+    Speicher.schreib("profil", { name: n, team });
+    hochladen();
+    gehe("start");
+  };
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, "Wie willst du heissen?"),
+    el("p", {}, "Wähle einen Fantasienamen. Bitte keinen echten Namen."),
+    el("label", { for: "fantasiename" }, "Fantasiename"),
+    feld,
+    el("div", { class: "vorschlaege" }, DATEN.fantasieVorschlaege.map(v =>
+      el("button", { onclick: () => { feld.value = v; } }, v))),
+    teamKnoepfe ? el("label", {}, "Dein Team (wenn ihr im Team spielt)") : null,
+    teamKnoepfe,
+    meldung,
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: speichern }, "Name speichern"),
+      p.name ? el("button", { onclick: () => gehe("start") }, "Zurück") : el("button", { onclick: () => gehe("dashboard") }, "Für die Lehrperson"))));
+}
+
+/* ---------- Start ---------- */
+function startBild() {
+  const p = profil();
+  if (!p.name) { Zustand.bildschirm = "name"; nameBild(); return; }
+  let gp = 0, gm = 0;
+  DATEN.abschnitte.forEach((_, i) => { const s = abschnittStand(i); gp += s.punkte; gm += s.max; });
+  const banner = el("div", { id: "fokus-banner" });
+  fokusBannerZeichnen(banner);
+  buehne.append(
+    el("div", { class: "karte" },
+      el("div", { class: "zeile", style: "margin-top:0;justify-content:space-between" },
+        el("strong", {}, `Hallo, ${p.name}` + (p.team ? ` (${p.team})` : "")),
+        el("button", { class: "leise", onclick: () => gehe("name") }, "Name ändern")),
+      el("p", { class: "gedaempft" }, `Deine Punkte: ${gp} von ${gm}`),
+      balken(gm ? gp / gm : 0)),
+    banner,
+    ...DATEN.abschnitte.map((a, i) => {
+      const s = abschnittStand(i);
+      return el("button", { class: "kachel" + (fokusIndex() === i ? " fokus" : ""), "data-abschnitt": String(i),
+                            onclick: () => { Zustand.a = i; gehe("abschnitt"); } },
+        el("strong", {}, `${DATEN.abschnittWort} ${a.nr}: ${a.titel}`),
+        el("span", { class: "gedaempft" }, `${a.dl} · ${s.erledigt} von ${s.total} Übungen · ${s.punkte} von ${s.max} Punkten`),
+        balken(s.max ? s.punkte / s.max : 0));
+    }),
+    el("div", { class: "zeile" },
+      ONLINE ? el("button", { onclick: () => gehe("klasse") }, "Klassenansicht") : null,
+      el("button", { onclick: () => gehe("dashboard") }, "Für die Lehrperson")));
+}
+
+function fokusBannerZeichnen(banner) {
+  const f = fokusIndex();
+  banner.replaceChildren();
+  banner.className = f >= 0 ? "banner" : "";
+  if (f >= 0) banner.append(`Heute üben wir: ${DATEN.abschnittWort} ${DATEN.abschnitte[f].nr}, ${DATEN.abschnitte[f].titel}` + (/[.?!]$/.test(DATEN.abschnitte[f].titel) ? "" : "."));
+  document.querySelectorAll(".kachel[data-abschnitt]").forEach(k =>
+    k.classList.toggle("fokus", Number(k.getAttribute("data-abschnitt")) === f));
+}
+
+/* ---------- Abschnitt (Kapitel oder Modul) ---------- */
+function abschnittBild() {
+  const a = DATEN.abschnitte[Zustand.a], f = fortschritt()[a.id] || {};
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, `${DATEN.abschnittWort} ${a.nr}: ${a.titel}`),
+    a.hinweisSchwer ? el("p", { class: "schwer" }, a.hinweisSchwer) : null,
+    el("h3", {}, "Das lernst du"),
+    el("ul", {}, a.lz.map(id => el("li", {}, lernziel(id)))),
+    el("h3", {}, "Deine Übungen"),
+    a.bausteine.map((b, i) => {
+      const e = f[i];
+      return el("button", { class: "baustein", onclick: () => bausteinStarten(i) },
+        el("span", {}, el("span", { class: "sym", "aria-hidden": "true" }, SYMBOL[b.typ]), b.titel,
+          b.typ === "mut" ? el("span", { class: "gedaempft" }, " (freiwillig)") : null),
+        el("span", { class: "marke" + (e ? " ok" : "") }, e ? `✓ ${e.best} von ${maxPunkte(b)}` : "offen"));
+    }),
+    el("div", { class: "zeile" },
+      el("button", { onclick: () => gehe("merkblatt") }, "Merkblatt ansehen"),
+      el("button", { onclick: () => gehe("start") }, "Zur Übersicht"))));
+}
+
+function bausteinStarten(bIdx) {
+  Zustand.b = bIdx;
+  const b = DATEN.abschnitte[Zustand.a].bausteine[bIdx];
+  Zustand.lauf = { punkte: 0, max: maxPunkte(b), details: [] };
+  if (b.typ === "zuordnen") {
+    const n = b.paare.length, runden = Math.ceil(n / 6), groesse = Math.ceil(n / runden);
+    const idx = mischen(b.paare.map((_, i) => i));
+    Zustand.lauf.runden = [];
+    for (let i = 0; i < n; i += groesse) Zustand.lauf.runden.push(idx.slice(i, i + groesse));
+    Zustand.lauf.runde = 0; Zustand.lauf.gefunden = []; Zustand.lauf.fehler = []; Zustand.lauf.wahl = null;
+    zuordnenRundeVorbereiten();
+  } else if (b.typ === "ordnen") {
+    let r;
+    do { r = mischen(b.elemente.map((_, i) => i)); } while (r.filter((x, i) => x === i).length > Math.floor(r.length / 3));
+    Zustand.lauf.reihe = r; Zustand.lauf.geprueft = false; Zustand.lauf.jahre = false;
+  } else if (b.typ === "einordnen") {
+    Zustand.lauf.reihe = mischen(b.elemente.map((_, i) => i)); Zustand.lauf.wahl = {};
+  } else {
+    Zustand.lauf.reihe = mischen(b.fragen.map((_, i) => i)); Zustand.lauf.index = 0;
+    Zustand.lauf.antwortReihe = b.fragen.map(q => q.fest ? q.antworten.map((_, i) => i) : mischen(q.antworten.map((_, i) => i)));
+    Zustand.lauf.faktor = b.typ === "mut" ? 2 : 1;
+    if (b.typ === "mut") { gehe("mutStart"); return; }
+  }
+  gehe(b.typ);
+}
+
+function kopf(b) {
+  const a = DATEN.abschnitte[Zustand.a];
+  return el("p", { class: "gedaempft" }, `${DATEN.abschnittWort} ${a.nr} · ${b.titel}`);
+}
+const abbrechenKnopf = () => el("button", { class: "leise nicht-drucken", onclick: () => frage("Übung abbrechen? Die Punkte dieser Runde werden nicht gespeichert.", () => gehe("abschnitt"), "Abbrechen", "Weiter üben") }, "Übung abbrechen");
+const belegZeile = (text) => text ? el("span", { class: "beleg" }, "Nachlesen: " + text) : null;
+
+/* ---------- Zuordnen ---------- */
+function zuordnenRundeVorbereiten() {
+  const L = Zustand.lauf, ids = L.runden[L.runde];
+  L.links = mischen(ids); L.rechts = mischen(ids); L.wahl = null; L.falschRechts = null; L.falschLinks = null;
+}
+
+function zuordnenBild() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b], L = Zustand.lauf;
+  const rundeFertig = L.runden[L.runde].every(i => L.gefunden.includes(i));
+  const meldung = el("div", { class: "rueckmeldung", "aria-live": "polite" },
+    L.meldung || "Tippe einen Begriff an. Tippe dann die passende Erklärung an.");
+  if (L.meldungArt) meldung.classList.add(L.meldungArt);
+  const knopf = (seite, i, text) => {
+    const fertig = L.gefunden.includes(i);
+    const gewaehlt = L.wahl && L.wahl.seite === seite && L.wahl.i === i;
+    const falsch = (seite === "r" && L.falschRechts === i) || (seite === "l" && L.falschLinks === i);
+    return el("button", { class: (fertig ? "richtig" : gewaehlt ? "gewaehlt" : falsch ? "falsch" : ""),
+      disabled: fertig, "aria-pressed": String(!!gewaehlt), onclick: () => zuordnenTippen(seite, i) }, text);
+  };
+  buehne.append(kopf(b),
+    el("div", { class: "karte" },
+      el("h2", {}, b.anleitung || "Was gehört zusammen?"),
+      L.runden.length > 1 ? el("p", { class: "gedaempft" }, `Runde ${L.runde + 1} von ${L.runden.length}`) : null,
+      el("p", { class: "gedaempft klein" }, "Jedes Paar, das beim ersten Versuch stimmt, gibt 1 Punkt."),
+      el("div", { class: "spalten" },
+        el("div", { class: "spalte", "aria-label": "Begriffe" }, L.links.map(i => knopf("l", i, b.paare[i][0]))),
+        el("div", { class: "spalte", "aria-label": "Erklärungen" }, L.rechts.map(i => knopf("r", i, b.paare[i][1])))),
+      meldung,
+      rundeFertig ? el("div", { class: "zeile" },
+        el("button", { class: "primaer", onclick: zuordnenWeiter }, L.runde + 1 < L.runden.length ? "Nächste Runde" : "Ergebnis ansehen")) : null,
+      el("div", { class: "zeile" }, abbrechenKnopf())));
+}
+
+function zuordnenTippen(seite, i) {
+  const L = Zustand.lauf, b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b];
+  L.falschRechts = null; L.falschLinks = null;
+  if (!L.wahl || L.wahl.seite === seite) { L.wahl = { seite, i }; L.meldung = ""; L.meldungArt = ""; zeichnen(false); return; }
+  const links = seite === "l" ? i : L.wahl.i, rechts = seite === "r" ? i : L.wahl.i;
+  if (links === rechts) {
+    L.gefunden.push(links);
+    L.meldung = `Richtig: ${b.paare[links][0]} = ${b.paare[links][1]}`; L.meldungArt = "ok";
+    if (L.runden[L.runde].every(x => L.gefunden.includes(x))) L.meldung = "Runde geschafft!";
+  } else {
+    if (!L.fehler.includes(links)) L.fehler.push(links);
+    if (seite === "r") L.falschRechts = i; else L.falschLinks = i;
+    L.meldung = "Noch nicht. Versuch es nochmals."; L.meldungArt = "nein";
+  }
+  L.wahl = null;
+  zeichnen(false);
+}
+
+function zuordnenWeiter() {
+  const L = Zustand.lauf, b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b];
+  if (L.runde + 1 < L.runden.length) { L.runde++; L.meldung = ""; L.meldungArt = ""; zuordnenRundeVorbereiten(); zeichnen(); return; }
+  L.punkte = b.paare.length - L.fehler.length;
+  L.details = b.paare.map((p, i) => ({ text: `${p[0]}: ${p[1]}`, ok: !L.fehler.includes(i), info: L.fehler.includes(i) ? "mit zweitem Versuch" : "beim ersten Versuch" }));
+  L.beleg = b.beleg || "";
+  abschliessen();
+}
+
+/* ---------- Ordnen ---------- */
+function ordnenBild() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b], L = Zustand.lauf;
+  const jahr = (d) => (String(d).match(/\d{4}/) || [""])[0];
+  const liste = el("ol", { class: "ordnen-liste" }, L.reihe.map((ei, pos) => {
+    const [text, datum] = b.elemente[ei];
+    const stimmt = L.geprueft && ei === pos;
+    return el("li", { class: L.geprueft ? (stimmt ? "richtig" : "falsch") : "" },
+      el("span", { class: "nr" }, String(pos + 1)),
+      el("span", { class: "txt" }, text,
+        L.geprueft ? el("span", { class: "datum" }, datum) : L.jahre ? el("span", { class: "datum" }, "Jahr: " + jahr(datum)) : null),
+      L.geprueft ? el("span", { "aria-hidden": "true" }, stimmt ? "✓" : "✗") :
+      el("span", { class: "pfeile" },
+        el("button", { "aria-label": `${text}: nach oben`, disabled: pos === 0, onclick: () => ordnenSchieben(pos, -1) }, "▲"),
+        el("button", { "aria-label": `${text}: nach unten`, disabled: pos === L.reihe.length - 1, onclick: () => ordnenSchieben(pos, 1) }, "▼")));
+  }));
+  const teile = [kopf(b), el("div", { class: "karte" },
+    el("h2", {}, b.titel),
+    el("p", {}, b.anleitung),
+    el("p", { class: "gedaempft klein" }, "Mit ▲ und ▼ verschiebst du ein Ereignis. Jedes Ereignis am richtigen Platz gibt 1 Punkt."),
+    liste,
+    L.geprueft ? el("div", { class: "rueckmeldung " + (L.punkte === L.max ? "ok" : "nein") },
+        el("strong", {}, `${L.punkte} von ${L.max} am richtigen Platz.`), " ",
+        L.punkte === L.max ? "Alles richtig!" : "So ist die richtige Reihenfolge:",
+        L.punkte === L.max ? null : el("ol", {}, b.elemente.map(([t, d]) => el("li", {}, `${d}: ${t}`))),
+        belegZeile(b.beleg)) : null,
+    el("div", { class: "zeile" },
+      L.geprueft ? el("button", { class: "primaer", onclick: abschliessen }, "Ergebnis ansehen") :
+        el("button", { class: "primaer", onclick: ordnenPruefen }, "Reihenfolge prüfen"),
+      !L.geprueft && !L.jahre ? el("button", { onclick: () => { L.jahre = true; zeichnen(false); } }, "Tipp: Jahreszahlen zeigen") : null),
+    el("div", { class: "zeile" }, L.geprueft ? null : abbrechenKnopf()))];
+  buehne.append(...teile);
+}
+
+function ordnenSchieben(pos, richtung) {
+  const r = Zustand.lauf.reihe, ziel = pos + richtung;
+  if (ziel < 0 || ziel >= r.length) return;
+  [r[pos], r[ziel]] = [r[ziel], r[pos]];
+  zeichnen(false);
+  const knoepfe = buehne.querySelectorAll(".ordnen-liste li")[ziel];
+  if (knoepfe) { const k = knoepfe.querySelectorAll("button")[richtung < 0 ? 0 : 1]; if (k && !k.disabled) k.focus(); }
+}
+
+function ordnenPruefen() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b], L = Zustand.lauf;
+  L.geprueft = true;
+  L.punkte = L.reihe.filter((x, i) => x === i).length;
+  L.details = L.reihe.map((ei, pos) => ({ text: `${pos + 1}. ${b.elemente[ei][0]}`, ok: ei === pos, info: b.elemente[ei][1] }));
+  L.beleg = b.beleg || "";
+  zeichnen(false);
+}
+
+/* ---------- Einordnen ---------- */
+function einordnenBild() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b], L = Zustand.lauf;
+  const fertig = L.reihe.every(i => L.wahl[i] !== undefined);
+  buehne.append(kopf(b), el("div", { class: "karte" },
+    el("h2", {}, b.titel),
+    el("p", {}, b.anleitung),
+    el("p", { class: "gedaempft klein" }, "Jede richtige Antwort gibt 1 Punkt."),
+    L.reihe.map(ei => {
+      const [text, kat, erkl] = b.elemente[ei], gew = L.wahl[ei];
+      return el("div", { class: "element" },
+        el("strong", {}, text),
+        el("div", { class: "wahl" }, b.kategorien.map((k, ki) => el("button", {
+          class: gew === undefined ? "" : ki === kat ? "richtig" : ki === gew ? "falsch" : "",
+          disabled: gew !== undefined, onclick: () => { L.wahl[ei] = ki; zeichnen(false); } }, k))),
+        gew === undefined ? null : el("div", { class: "erkl " + (gew === kat ? "" : "") },
+          el("strong", {}, gew === kat ? "Richtig. " : "Noch nicht. "), erkl || ""));
+    }),
+    fertig ? el("div", { class: "zeile" }, el("button", { class: "primaer", onclick: () => {
+      L.punkte = L.reihe.filter(i => L.wahl[i] === b.elemente[i][1]).length;
+      L.details = b.elemente.map((e, i) => ({ text: e[0], ok: L.wahl[i] === e[1], info: b.kategorien[e[1]] }));
+      L.beleg = b.beleg || "";
+      abschliessen(); } }, "Ergebnis ansehen")) : null,
+    fertig ? belegZeile(b.beleg) : null,
+    el("div", { class: "zeile" }, fertig ? null : abbrechenKnopf())));
+}
+
+/* ---------- Mut-Runde ---------- */
+function mutStartBild() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b];
+  buehne.append(kopf(b), el("div", { class: "karte" },
+    el("h2", {}, "★ Mut-Runde"),
+    el("p", {}, "Die Mut-Runde ist freiwillig. Die Fragen sind schwieriger."),
+    el("ul", {},
+      el("li", {}, "Richtige Antwort: 2 Punkte."),
+      el("li", {}, "Falsche Antwort: 0 Punkte. Du verlierst nichts."),
+      el("li", {}, `${b.fragen.length} Fragen, ohne Zeitdruck.`)),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: () => gehe("mut") }, "Ich wage es"),
+      el("button", { onclick: () => gehe("abschnitt") }, "Lieber nicht"))));
+}
+
+/* ---------- Quiz (auch Mut-Runde) ---------- */
+function quizBild() {
+  const b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b], L = Zustand.lauf;
+  const qi = L.reihe[L.index], q = b.fragen[qi];
+  const tipp = el("p", { class: "tipp verborgen" }, "Tipp: " + (q.hinweis || ""));
+  const rueck = el("div", { class: "rueckmeldung verborgen", "aria-live": "polite" });
+  const weiter = el("button", { class: "primaer verborgen", onclick: quizWeiter },
+    L.index + 1 < b.fragen.length ? "Nächste Frage" : "Ergebnis ansehen");
+  const knoepfe = [];
+  L.antwortReihe[qi].forEach(ai => {
+    knoepfe.push(el("button", { class: "antwort", "data-i": String(ai), onclick: () => quizAntworten(ai, q, knoepfe, rueck, weiter, tipp) }, q.antworten[ai]));
+  });
+  buehne.append(kopf(b),
+    balken(L.index / b.fragen.length),
+    el("p", { class: "gedaempft" }, `Frage ${L.index + 1} von ${b.fragen.length}` + (L.faktor > 1 ? " · Mut-Runde: 2 Punkte pro Frage" : "")),
+    el("div", { class: "karte" },
+      el("h2", {}, q.frage),
+      q.hinweis ? el("button", { class: "leise", onclick: (e) => { tipp.classList.remove("verborgen"); e.currentTarget.remove(); } }, "Tipp anzeigen") : null,
+      tipp,
+      el("div", { class: "antworten" }, knoepfe),
+      rueck, weiter,
+      el("div", { class: "zeile" }, abbrechenKnopf())));
+}
+
+function quizAntworten(gewaehlt, q, knoepfe, rueck, weiter, tipp) {
+  const L = Zustand.lauf, korrekt = gewaehlt === q.richtig;
+  knoepfe.forEach(k => {
+    const i = Number(k.getAttribute("data-i"));
+    k.disabled = true;
+    if (i === q.richtig) k.classList.add("richtig"); else if (i === gewaehlt) k.classList.add("falsch");
+  });
+  if (korrekt) L.punkte += L.faktor;
+  L.details.push({ text: q.frage, ok: korrekt, info: korrekt ? "" : "Richtig: " + q.antworten[q.richtig] });
+  rueck.className = "rueckmeldung " + (korrekt ? "ok" : "nein");
+  rueck.replaceChildren(
+    el("strong", {}, korrekt ? (L.faktor > 1 ? "Richtig! +2 Punkte. " : "Richtig. ") : "Noch nicht. "),
+    q.erklaerung || "", belegZeile(q.beleg));
+  weiter.classList.remove("verborgen");
+  weiter.focus();
+}
+
+function quizWeiter() {
+  const L = Zustand.lauf, b = DATEN.abschnitte[Zustand.a].bausteine[Zustand.b];
+  L.index++;
+  if (L.index >= b.fragen.length) { abschliessen(); return; }
+  zeichnen();
+}
+
+/* ---------- Ergebnis ---------- */
+function abschliessen() {
+  const L = Zustand.lauf;
+  Zustand.letzteMeldung = "";
+  speichereErgebnis(Zustand.a, Zustand.b, L.punkte, L.max);
+  gehe("ergebnis");
+}
+
+function ergebnisBild() {
+  const a = DATEN.abschnitte[Zustand.a], b = a.bausteine[Zustand.b], L = Zustand.lauf;
+  const anteil = L.max ? L.punkte / L.max : 0;
+  const lob = anteil >= 0.8 ? "Stark gemacht!" : anteil >= 0.5 ? "Gut gemacht. Mit einer zweiten Runde wird es noch besser." : "Du bist dran. Lies das Merkblatt und versuch es nochmals.";
+  const naechste = Zustand.b + 1 < a.bausteine.length ? Zustand.b + 1 : -1;
+  buehne.append(
+    el("p", { class: "nur-druck" }, `${DATEN.titel} · ${profil().name} · ${zeitText(Date.now())}`),
+    kopf(b),
+    el("div", { class: "karte" },
+      el("h2", {}, `${L.punkte} von ${L.max} Punkten`),
+      balken(anteil),
+      el("p", {}, lob),
+      ONLINE ? el("p", { class: "gedaempft", id: "upload-meldung" }, Zustand.letzteMeldung || "Dein Ergebnis wird gesendet ...") : null,
+      el("div", { class: "tabelle-huelle" }, el("table", {}, el("tbody", {}, L.details.map(d =>
+        el("tr", {}, el("td", { "aria-label": d.ok ? "richtig" : "noch nicht" }, d.ok ? "✓" : "✗"),
+          el("td", {}, d.text, d.info ? el("span", { class: "beleg" }, d.info) : null)))))),
+      belegZeile(L.beleg)),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", onclick: () => bausteinStarten(Zustand.b) }, "Nochmals üben"),
+      naechste >= 0 ? el("button", { onclick: () => bausteinStarten(naechste) }, "Nächste Übung") :
+        el("button", { onclick: () => gehe("merkblatt") }, "Merkblatt ansehen"),
+      el("button", { onclick: () => gehe("abschnitt") }, `Zurück zu ${DATEN.abschnittWort} ${a.nr}`),
+      el("button", { onclick: () => window.print() }, "Ergebnis drucken")));
+  if (ONLINE) setTimeout(() => { const m = $("#upload-meldung"); if (m && Zustand.letzteMeldung) m.textContent = Zustand.letzteMeldung; }, 1500);
+}
+
+/* ---------- Merkblatt ---------- */
+function merkblattBild() {
+  const a = DATEN.abschnitte[Zustand.a];
+  buehne.append(
+    el("p", { class: "nur-druck" }, `RZG 9KK · ${DATEN.titel}`),
+    el("div", { class: "karte" },
+      el("h2", {}, `Merkblatt ${DATEN.abschnittWort} ${a.nr}: ${a.titel}`),
+      el("h3", {}, "Das lernst du"),
+      el("ul", {}, a.lz.map(id => el("li", {}, lernziel(id)))),
+      a.merksaetze ? [el("h3", {}, "Die Merksätze"), a.merksaetze.map(([nr, s]) => el("p", { class: "merksatz" }, el("strong", {}, `Feld ${nr}: `), s))]
+                   : [el("h3", {}, "Das merke ich mir"), el("p", { class: "merksatz" }, a.merksatz)],
+      el("h3", {}, "Wortspeicher"),
+      el("div", { class: "tabelle-huelle" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Begriff"), el("th", {}, "Das bedeutet"))),
+        el("tbody", {}, a.wortspeicher.map(([w, e]) => el("tr", {}, el("td", {}, el("strong", {}, w)), el("td", {}, e)))))),
+      el("h3", {}, "Wichtige Daten"),
+      el("div", { class: "tabelle-huelle" }, el("table", {}, el("tbody", {}, a.daten.map(([d, t]) => el("tr", {}, el("td", { style: "white-space:nowrap" }, d), el("td", {}, t)))))),
+      el("p", { class: "gedaempft" }, "Mehr dazu: " + a.dossier)),
+    el("div", { class: "zeile nicht-drucken" },
+      el("button", { class: "primaer", onclick: () => window.print() }, "Merkblatt drucken"),
+      el("button", { onclick: () => gehe("abschnitt") }, "Zurück")));
+}
+
+/* ---------- Klassenansicht (für alle, z.B. am Beamer) ---------- */
+function klassenBild() {
+  const bereich = el("div", { id: "klassen-bereich" });
+  klassenBereichZeichnen(bereich);
+  buehne.append(el("div", { class: "karte" }, el("h2", {}, "Klassenansicht"), bereich),
+    el("div", { class: "zeile" }, el("button", { onclick: () => gehe("start") }, "Zur Übersicht")));
+}
+
+function klassenBereichZeichnen(bereich) {
+  bereich.replaceChildren();
+  if (!ONLINE) { bereich.append(el("p", {}, "Die Klassenansicht braucht die Online-Verbindung. Deine Lehrperson richtet sie ein.")); return; }
+  if (!Live.daten) { bereich.append(el("p", {}, "Die Daten werden geladen ...")); return; }
+  const eintraege = liveEintraege();
+  const summe = eintraege.reduce((s, e) => s + punkteVon(e), 0);
+  bereich.append(
+    el("h3", {}, "Unser Klassenziel"),
+    el("p", {}, `Gemeinsam: ${summe} von ${DATEN.klassenziel} Punkten`),
+    balken(Math.min(1, summe / DATEN.klassenziel)),
+    el("p", { class: "gedaempft" }, summe >= DATEN.klassenziel ? "Klassenziel erreicht. Bravo!" : `${eintraege.length} Geräte machen mit. Jede Übung hilft der ganzen Klasse.`));
+  if (DATEN.teams.length) {
+    const teams = DATEN.teams.map(t => {
+      const m = eintraege.filter(e => e.team === t);
+      return { t, n: m.length, schnitt: m.length ? Math.round(m.reduce((s, e) => s + punkteVon(e), 0) / m.length) : 0 };
+    }).filter(x => x.n > 0).sort((x, y) => y.schnitt - x.schnitt).slice(0, 3);
+    bereich.append(el("h3", {}, "Team-Rangliste"),
+      teams.length ? el("ol", {}, teams.map(x => el("li", {}, `${x.t}: ${x.schnitt} Punkte pro Person`))) : el("p", {}, "Noch keine Teams aktiv."),
+      el("p", { class: "gedaempft klein" }, "Gezählt wird der Durchschnitt pro Person. Es werden nur die ersten drei Plätze gezeigt."));
+  }
+}
+
+/* ---------- Lehrperson ---------- */
+function dashboardBild() {
+  if (!Zustand.lpOffen) {
+    const feld = el("input", { type: "password", inputmode: "numeric", id: "pin", autocomplete: "off", "aria-label": "PIN" });
+    const meldung = el("p", { class: "rueckmeldung nein verborgen" }, "PIN stimmt nicht.");
+    const pruefen = () => { if (feld.value === PIN) { Zustand.lpOffen = true; zeichnen(); } else { meldung.classList.remove("verborgen"); feld.value = ""; } };
+    feld.addEventListener("keydown", (e) => { if (e.key === "Enter") pruefen(); });
+    buehne.append(el("div", { class: "karte" },
+      el("h2", {}, "Für die Lehrperson"),
+      el("label", { for: "pin" }, "PIN"), feld, meldung,
+      el("div", { class: "zeile" },
+        el("button", { class: "primaer", onclick: pruefen }, "Öffnen"),
+        el("button", { onclick: () => gehe("start") }, "Zurück"))));
+    return;
+  }
+  const verlauf = Speicher.lies("verlauf", []);
+  const live = el("div", { id: "live-bereich" });
+  liveTabelleZeichnen(live);
+  buehne.append(
+    el("div", { class: "karte" },
+      el("h2", {}, "Klasse live"),
+      ONLINE ? live : el("div", {},
+        el("p", {}, "Die App läuft im lokalen Modus. Ergebnisse bleiben auf jedem Gerät."),
+        el("p", { class: "gedaempft" }, "Für die Live-Übersicht die Datei firebase-config.js ausfüllen (Anleitung in README.md)."))),
+    el("div", { class: "karte" },
+      el("h2", {}, "Dieses Gerät"),
+      el("p", {}, `${verlauf.length} gespeicherte Übungen auf diesem Gerät.`),
+      el("p", { class: "gedaempft" }, Speicher.dauerhaft ? "Die Daten bleiben auf diesem Gerät gespeichert." : "Achtung: In dieser Ansicht wird nichts dauerhaft gespeichert."),
+      el("div", { class: "zeile" },
+        el("button", { onclick: () => csvHerunterladen(`${DATEN.appId}_geraet.csv`,
+          [["Datum", "Fantasiename", "Team", DATEN.abschnittWort, "Übung", "Punkte", "Max"]].concat(
+            verlauf.map(v => [new Date(v.zeit).toLocaleString("de-CH"), v.name, v.team, v.abschnitt, v.uebung, v.punkte, v.max]))) }, "CSV dieses Geräts"),
+        el("button", { onclick: () => frage("Alle Übungsdaten auf diesem Gerät löschen? Der Fantasiename bleibt.", () => {
+          Speicher.loesche("verlauf"); Speicher.loesche("fortschritt"); hochladen(); zeichnen(); }, "Löschen") }, "Gerät zurücksetzen"))),
+    el("div", { class: "karte" },
+      el("h2", {}, "Einstellungen"),
+      el("p", { class: "gedaempft" }, ONLINE ? `Online: ${CONFIG.datenbank.replace("https://", "")} · Pfad /${CONFIG.projekt}` : "Online: aus (keine Datenbank-URL in firebase-config.js)"),
+      el("p", { class: "gedaempft" }, `Geräte-Kennung: ${Sync.geraeteId().slice(0, 4)} … · PIN ändern in firebase-config.js (lehrerPin).`)),
+    el("div", { class: "zeile" },
+      el("button", { onclick: () => { Zustand.lpOffen = false; gehe("start"); } }, "Schliessen")));
+}
+
+function liveTabelleZeichnen(bereich) {
+  bereich.replaceChildren();
+  if (!ONLINE) return;
+  const e = liveEintraege().sort((x, y) => x.name.localeCompare(y.name, "de"));
+  const f = fokusIndex();
+  bereich.append(
+    el("p", { class: "gedaempft" }, Live.daten ? `${e.length} Geräte · aktualisiert ${zeitText(Date.now())}` : "Die Daten werden geladen ..."),
+    el("div", { class: "tabelle-huelle" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", {}, "Fantasiename"), DATEN.teams.length ? el("th", {}, "Team") : null,
+        DATEN.abschnitte.map(a => el("th", {}, `${DATEN.abschnittWort.slice(0, 3)}. ${a.nr}`)), el("th", {}, "zuletzt"))),
+      el("tbody", {}, e.map(x => el("tr", {},
+        el("td", {}, x.name), DATEN.teams.length ? el("td", {}, x.team || "-") : null,
+        DATEN.abschnitte.map((a, ai) => {
+          let p = 0, m = 0, n = 0;
+          a.bausteine.forEach((b, bi) => { const v = Number(((x.p[ai]) || [])[bi]); m += maxPunkte(b); if (v >= 0) { p += Math.min(v, maxPunkte(b)); n++; } });
+          return el("td", {}, n ? `${p}/${m}` : "-", n ? el("span", { class: "beleg" }, `${n} von ${a.bausteine.length} Übungen`) : null);
+        }),
+        el("td", { class: "klein" }, zeitText(x.zeit))))))),
+    el("h3", {}, "Fokus für die Klasse"),
+    el("p", { class: "gedaempft klein" }, "Der Fokus erscheint als Hinweis auf allen Geräten."),
+    el("div", { class: "vorschlaege" },
+      DATEN.abschnitte.map((a, i) => el("button", { class: f === i ? "gewaehlt" : "", onclick: () => fokusSetzen(i) }, `${DATEN.abschnittWort} ${a.nr}`)),
+      el("button", { class: f < 0 ? "gewaehlt" : "", onclick: () => fokusSetzen(-1) }, "kein Fokus")),
+    el("div", { class: "zeile" },
+      el("button", { onclick: () => {
+        const z = [["Fantasiename", "Team", DATEN.abschnittWort, "Übung", "Punkte", "Max", "zuletzt aktiv"]];
+        liveEintraege().forEach(x => DATEN.abschnitte.forEach((a, ai) => a.bausteine.forEach((b, bi) => {
+          const v = Number(((x.p[ai]) || [])[bi]);
+          z.push([x.name, x.team, `${DATEN.abschnittWort} ${a.nr}`, b.titel, v >= 0 ? Math.min(v, maxPunkte(b)) : "", maxPunkte(b), new Date(x.zeit).toLocaleString("de-CH")]); })));
+        csvHerunterladen(`${DATEN.appId}_klasse.csv`, z); } }, "CSV der Klasse"),
+      el("button", { onclick: () => frage("Alle Live-Daten der Klasse in der Datenbank löschen? Das geht nicht rückgängig. Vorher die CSV speichern.", async () => {
+        const r = await Sync.loesche("oeffentlich");
+        Live.daten = r.ok ? {} : Live.daten; liveSignatur = ""; liveAktualisieren(); statusZeigen(); }, "Löschen") }, "Live-Daten löschen")));
+}
+
+async function fokusSetzen(i) {
+  await Sync.schreibSicher("oeffentlich/steuerung", { wert: JSON.stringify({ fokus: i }), zeit: Date.now() });
+  const r = await Sync.lies("oeffentlich");
+  if (r.ok) { Live.daten = r.daten || {}; liveSignatur = ""; liveAktualisieren(); }
+}
+
+/* ========================================================================
+   7. START
+   ======================================================================== */
+$("#titel").textContent = DATEN.titel;
+$("#untertitel").textContent = DATEN.untertitel || "";
+document.title = DATEN.titel;
+zeichnen();
+liveStart();
+</script>
+</body>
+</html>
